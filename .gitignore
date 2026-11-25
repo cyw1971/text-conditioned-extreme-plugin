@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+*.pt
+*.pth
+*.ckpt
+data/**/*.npy
+data/**/*.npz
+outputs/**/cttp_cache/
+outputs/**/gen_test.npy
+.DS_Store
+Thumbs.db
