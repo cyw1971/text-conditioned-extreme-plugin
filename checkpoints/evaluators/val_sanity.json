@@ -1,0 +1,11 @@
+{
+  "cttp": {
+    "best_val_loss": 0.19674767926335335
+  },
+  "attr_evaluator_val_recovery": {
+    "dir_acc": 1.0,
+    "cyc_acc": 0.996,
+    "seg_topo_acc": 0.999,
+    "seg_reg_acc": 1.0
+  }
+}

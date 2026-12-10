@@ -1,0 +1,9 @@
+{
+  "n_kernels": 16,
+  "shape": [
+    15,
+    9
+  ],
+  "mean_istft_stft_energy_retention": 0.7684056237339973,
+  "min_istft_stft_energy_retention": 0.6175791621208191
+}
