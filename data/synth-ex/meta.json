@@ -1,0 +1,74 @@
+{
+  "length": 128,
+  "segments": [
+    [
+      0,
+      42
+    ],
+    [
+      42,
+      85
+    ],
+    [
+      85,
+      128
+    ]
+  ],
+  "theta_vis": 0.45,
+  "theta_ext": 1.8,
+  "regimes": {
+    "none": 0,
+    "sub_threshold": 1,
+    "extreme": 2
+  },
+  "splits": {
+    "train": {
+      "n_samples": 20000,
+      "n_events": 26833,
+      "n_sub_threshold": 20854,
+      "n_extreme": 5979,
+      "ts_min": -5.669423580169678,
+      "ts_max": 5.811489105224609
+    },
+    "val": {
+      "n_samples": 2000,
+      "n_events": 2696,
+      "n_sub_threshold": 2097,
+      "n_extreme": 599,
+      "ts_min": -5.418039321899414,
+      "ts_max": 5.574471473693848
+    },
+    "test_id": {
+      "n_samples": 1000,
+      "n_events": 1355,
+      "n_sub_threshold": 1047,
+      "n_extreme": 308,
+      "ts_min": -5.43968391418457,
+      "ts_max": 5.631521224975586
+    },
+    "test_extreme": {
+      "n_samples": 1000,
+      "n_events": 1833,
+      "n_sub_threshold": 530,
+      "n_extreme": 1303,
+      "ts_min": -5.434183597564697,
+      "ts_max": 5.726807594299316
+    },
+    "test_morph_sub": {
+      "n_samples": 1000,
+      "n_events": 1299,
+      "n_sub_threshold": 1299,
+      "n_extreme": 0,
+      "ts_min": -3.172701835632324,
+      "ts_max": 3.184669256210327
+    },
+    "test_cf": {
+      "n_samples": 1000,
+      "n_events": 750,
+      "n_sub_threshold": 500,
+      "n_extreme": 250,
+      "ts_min": -1.8422174453735352,
+      "ts_max": 5.54044246673584
+    }
+  }
+}

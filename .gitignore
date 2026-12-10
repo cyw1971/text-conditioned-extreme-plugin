@@ -1,13 +1,18 @@
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
+venv/
 .env
+.DS_Store
+Thumbs.db
+
+# weights & generated arrays (rebuild with scripts/)
 *.pt
 *.pth
 *.ckpt
-data/**/*.npy
-data/**/*.npz
+*.npy
+*.npz
+
+# local caches
+.ipynb_checkpoints/
 outputs/**/cttp_cache/
-outputs/**/gen_test.npy
-.DS_Store
-Thumbs.db
