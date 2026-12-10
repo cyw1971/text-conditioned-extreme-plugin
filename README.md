@@ -57,7 +57,35 @@ Length 128, three stages, dual thresholds \(\theta_{\mathrm{vis}}=0.45\), \(\the
 
 ## Results
 
-Frozen VerbalTS host on Synth-EX. **V0** = host only; **Plugin V1** = fixed window + soft addressing; **Plugin V2** = SBD/SEE + hard addressing. Bold = best of the three on that split (CTTP / ACCR higher better; J-FTSD lower better). Source JSON: `outputs/verbalts_host/`, `outputs/verbalts_plus_plugin/`, `outputs/verbalts_plus_plugin_v2/`.
+### 120-step host + Plugin V3 (latest)
+
+Same frozen host, **120-step** DDIM. **V0** = host only (`outputs/verbalts_host/eval120_*.json`); **Plugin V3** = SBD/SEE + hard addressing + `t_lock` anti-pushback (`outputs/host120_plugin_v3/`). Bold = better of the two on that split.
+
+| 测试集 | 版本 | CTTP ↑ | J-FTSD ↓ | ACCR-All ↑ | ACCR-Seg ↑ |
+|--------|------|--------:|---------:|-----------:|-----------:|
+| test_id | VerbalTS V0 (120-step) | 56.02 | 0.332 | 0.606 | 0.424 |
+| test_id | + Plugin V3（SBD/SEE +硬寻址 + t_lock） | **62.39** | **0.271** | **0.654** | **0.499** |
+| test_extreme | VerbalTS V0 (120-step) | 47.36 | 0.660 | 0.460 | 0.262 |
+| test_extreme | + Plugin V3（SBD/SEE +硬寻址 + t_lock） | **53.29** | **0.607** | **0.511** | **0.360** |
+| test_morph_sub | VerbalTS V0 (120-step) | 53.67 | 0.527 | 0.590 | 0.392 |
+| test_morph_sub | + Plugin V3（SBD/SEE +硬寻址 + t_lock） | **62.61** | **0.468** | **0.674** | **0.502** |
+| test_cf | VerbalTS V0 (120-step) | 57.03 | 0.573 | 0.670 | 0.551 |
+| test_cf | + Plugin V3（SBD/SEE +硬寻址 + t_lock） | **61.93** | **0.530** | **0.724** | **0.633** |
+
+| 测试集 | 版本 | Extreme-Hit ↑ | Sub-Compliance ↑ | Double-Peak-Recall ↑ | False-Trigger-Rate ↓ | FID ↓ |
+|--------|------|-------------:|-----------------:|---------------------:|---------------------:|------:|
+| test_id | VerbalTS V0 (120-step) | 0.221 | 0.553 | 0.152 | **0.357** | **0.066** |
+| test_id | + Plugin V3 | **0.251** | **0.786** | **0.269** | 0.362 | 0.088 |
+| test_extreme | VerbalTS V0 (120-step) | 0.281 | 0.543 | 0.241 | 0.632 | **0.161** |
+| test_extreme | + Plugin V3 | **0.287** | **0.651** | **0.315** | **0.585** | 0.193 |
+| test_morph_sub | VerbalTS V0 (120-step) | — | 0.525 | 0.136 | **0.420** | **0.085** |
+| test_morph_sub | + Plugin V3 | — | **0.811** | **0.326** | 0.437 | 0.112 |
+| test_cf | VerbalTS V0 (120-step) | **0.244** | 0.440 | 0.148 | 0.323 | **0.094** |
+| test_cf | + Plugin V3 | 0.216 | **0.832** | **0.408** | **0.316** | 0.110 |
+
+### 50-step host + Plugin V1 / V2
+
+Frozen VerbalTS host on Synth-EX, **50-step** DDIM. **V0** = host only; **Plugin V1** = fixed window + soft addressing; **Plugin V2** = SBD/SEE + hard addressing. Bold = best of the three on that split (CTTP / ACCR higher better; J-FTSD lower better). Source JSON: `outputs/verbalts_host/`, `outputs/verbalts_plus_plugin/`, `outputs/verbalts_plus_plugin_v2/`.
 
 | 测试集 | 版本 | CTTP ↑ | J-FTSD ↓ | ACCR-All ↑ | ACCR-Seg ↑ |
 |--------|------|--------:|---------:|-----------:|-----------:|
