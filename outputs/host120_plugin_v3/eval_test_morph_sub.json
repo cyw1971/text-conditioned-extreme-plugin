@@ -1,0 +1,14 @@
+{
+  "split": "test_morph_sub",
+  "CTTP": 62.61001968383789,
+  "FID": 0.11154244984824646,
+  "J-FTSD": 0.468487121679547,
+  "ACCR-All": 0.67425,
+  "ACCR-Seg": 0.502,
+  "ACCR-Regime": 0.666,
+  "ACCR-Bg": 0.9450000000000001,
+  "Extreme-Hit": NaN,
+  "Sub-Compliance": 0.8106235565819861,
+  "Double-Peak-Recall": 0.32597623089983024,
+  "False-Trigger-Rate": 0.43738977072310403
+}

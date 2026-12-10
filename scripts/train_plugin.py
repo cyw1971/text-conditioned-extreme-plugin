@@ -109,7 +109,11 @@ def sample_with_plugin(
     t_ca: int,
     device: torch.device,
     seed: int = 0,
+    t_lock: int = 0,
 ) -> np.ndarray:
+    """t_lock > 0 enables V3 anti-pushback: for step <= t_lock, inside the text-specified
+    event frames the host's x0_hat is replaced by the plugin's previous x0_tilde, so the
+    frozen host can no longer shave the injected peak back down."""
     torch.manual_seed(seed)
     host.eval()
     plugin.eval()
@@ -128,6 +132,10 @@ def sample_with_plugin(
         tokens, pad = host.attr_en(ib, mb)
 
         x = torch.randn((B, 1, 128), device=device)
+        # Time-domain event mask from segment frame mask (frame tau covers t ~ 4*tau)
+        m_time = intent["frame_mask"].repeat_interleave(4, dim=1)[:, :128]
+        m_time = (m_time * intent["g_txt"].view(B, 1)).clamp(0.0, 1.0)
+        x0_prev: torch.Tensor | None = None
         scheduler = SpectralScheduler(tau_sbd=0.08, tau_see=1.50, t_max_gate=t_ca, t_min_always=4)
         for step in range(host.generator.num_steps - 1, -1, -1):
             noise = torch.randn_like(x)
@@ -139,8 +147,11 @@ def sample_with_plugin(
             g_time, _ = scheduler.step(x0_hat, step, intent["frame_mask"])
 
             if step <= t_ca and float(g_time.max()) > 0.0:
+                if t_lock > 0 and step <= t_lock and x0_prev is not None:
+                    x0_hat = (1.0 - m_time) * x0_hat + m_time * x0_prev
                 out = plugin(x0_hat, t, ib, mb, intent, g_time=g_time)
                 x0_tilde = out["x0_tilde"]
+                x0_prev = x0_tilde
 
                 if step == 0:
                     x = x0_tilde.unsqueeze(1)
@@ -164,8 +175,12 @@ def main() -> None:
     parser.add_argument("--batch_size", type=int, default=128)
     parser.add_argument("--lr", type=float, default=2e-4)
     parser.add_argument("--draws", type=int, default=2)
+    parser.add_argument("--t_lock", type=int, default=0)
+    parser.add_argument("--out_name", type=str, default="verbalts_plus_plugin_v2")
     args = parser.parse_args()
 
+    global OUT
+    OUT = ROOT / "outputs" / args.out_name
     OUT.mkdir(parents=True, exist_ok=True)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -281,7 +296,12 @@ def main() -> None:
     # 4. Closed-loop DDIM sampling on all 4 test splits
     for split in ("test_id", "test_extreme", "test_morph_sub", "test_cf"):
         caps = [str(c) for c in np.load(DATA / f"{split}_text_caps.npy", allow_pickle=True)]
-        gen_arr = sample_with_plugin(host, plugin, caps, vocab, args.t_ca, device, seed=0)
+        gen_arr = sample_with_plugin(host, plugin, caps, vocab, args.t_ca, device, seed=0, t_lock=args.t_lock)
+        if args.t_lock > 0:
+            # Ablation arm with the same trained plugin but no anti-pushback lock (pure V2 sampling)
+            abl_dir = OUT / "no_lock"
+            abl_dir.mkdir(parents=True, exist_ok=True)
+            np.save(abl_dir / f"gen_{split}.npy", sample_with_plugin(host, plugin, caps, vocab, args.t_ca, device, seed=0, t_lock=0))
         np.save(OUT / f"gen_{split}.npy", gen_arr)
         print(f"Sampled +Plugin {split}: {gen_arr.shape}", flush=True)
 
