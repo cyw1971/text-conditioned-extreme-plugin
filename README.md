@@ -48,7 +48,7 @@ python scripts/train_plugin.py
 python scripts/eval_synthex.py
 ```
 
-Visual checks: `vis_synthex_samples.py`, `check_synthex_stft_separation.py`, `vis_verbalts_v0.py`, `vis_plugin_vs_v0.py`.
+Visual checks: `vis_synthex_samples.py`, `check_synthex_stft_separation.py`, `vis_verbalts_v0.py`, `vis_plugin_vs_v0.py`, `vis_v31_rescue_cases.py`.
 
 ## Synth-EX splits
 
@@ -82,6 +82,10 @@ Same frozen host, **120-step** DDIM. **V0** = host only (`outputs/verbalts_host/
 | test_morph_sub | + Plugin V3 | — | **0.811** | **0.326** | 0.437 | 0.112 |
 | test_cf | VerbalTS V0 (120-step) | **0.244** | 0.440 | 0.148 | 0.323 | **0.094** |
 | test_cf | + Plugin V3 | 0.216 | **0.832** | **0.408** | **0.316** | 0.110 |
+
+Plugin V3.1 rescue cases: frozen VerbalTS misses the captioned event in the pink window; gated STFT affine recovers it. Grey dashed = host, red = host + plugin, red dotted = \(\theta_{\mathrm{ext}}=1.8\).
+
+![Plugin V3.1 six-panel rescue cases](outputs/synthex_diag/v31_rescue_cases.png)
 
 ### 50-step host + Plugin V1 / V2
 
