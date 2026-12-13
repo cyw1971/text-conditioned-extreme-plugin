@@ -1,18 +1,16 @@
 # Benchmark Results Summary (V3.1, k-Shape -> STFT)
 
-> Legacy V1/V2 prototype tables removed. Only **V3.1** (`smooth_out`, `val`-optimal `t_lock`, and `PosRefine`) results vs. **VerbalTS** / **T2S** / **Latent-Steering** are listed.
+> Legacy V1/V2 prototype tables removed. Only **V3.1** (`smooth_out`, `val`-optimal `t_lock`, and `PosRefine`) results vs. **VerbalTS** and **T2S** are listed.
 
 ## 1. Synth-EX — `VerbalTS-Qwen3` Host (`test_id` & `test_extreme`)
 
 | Split | Method | CTTP ↑ | J-FTSD ↓ | FID ↓ | ACCR-All ↑ | Extreme-Hit ↑ | Sub-Comp ↑ | Dbl-Recall ↑ | FTR ↓ |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `test_id` | `V0 (VerbalTS-Qwen3)` | 38.68 | 0.627 | 0.273 | 0.4574 | 0.2766 | 0.6979 | 0.1330 | 0.6322 |
-| `test_id` | `Latent-Steering (val-best)` | 35.98 | 0.687 | 0.324 | 0.4244 | 0.3447 | 0.6855 | 0.1809 | 0.7100 |
 | `test_id` | `V3.1 (t_lock=4)` | 42.14 | 0.646 | 0.353 | 0.4975 | **0.9660** | 0.6841 | 0.3883 | **0.6152** |
 | `test_id` | `V3.1 (smooth_out)` | 44.26 | 0.571 | 0.271 | 0.5064 | 0.7660 | **0.8290** | 0.2580 | 0.6231 |
 | `test_id` | **`V3.1 (smooth_out) + PosRefine`** | **45.61** | **0.533** | **0.250** | **0.5138** | 0.4894 | 0.8207 | **0.4202** | 0.6237 |
 | `test_extreme` | `V0 (VerbalTS-Qwen3)` | 34.88 | 0.912 | **0.364** | 0.3820 | 0.2878 | 0.6377 | 0.1698 | 0.7849 |
-| `test_extreme` | `Latent-Steering (val-best)` | 32.52 | 1.009 | 0.443 | 0.3701 | 0.3492 | 0.6321 | 0.1866 | 0.8672 |
 | `test_extreme` | `V3.1 (t_lock=4)` | 40.19 | 1.178 | 0.693 | 0.5030 | **0.9662** | 0.5189 | **0.5784** | **0.7438** |
 | `test_extreme` | `V3.1 (smooth_out)` | **44.81** | 0.941 | 0.445 | **0.5061** | 0.8173 | 0.7453 | 0.3116 | 0.7746 |
 | `test_extreme` | **`V3.1 (smooth_out) + PosRefine`** | 41.50 | **0.872** | 0.391 | 0.4734 | 0.5288 | **0.8094** | 0.3694 | 0.7849 |

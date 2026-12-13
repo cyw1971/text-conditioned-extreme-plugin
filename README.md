@@ -38,7 +38,6 @@ Same frozen `VerbalTS` diffusion backbone with pretrained **`Qwen3-Embedding-0.6
 | Method | `CTTP ↑` | `J-FTSD ↓` | `FID ↓` | `ACCR-All ↑` | `Extreme-Hit ↑` | `Sub-Comp ↑` | `Dbl-Recall ↑` | `FTR ↓` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `V0 (VerbalTS-Qwen3)` | `38.68` | `0.627` | `0.273` | `0.4574` | `0.2766` | `0.6979` | `0.1330` | `0.6322` |
-| `Latent-Steering (val-best)` | `35.98` (`-2.70`) | `0.687` (`+0.060`) | `0.324` (`+0.051`) | `0.4244` (`-3.30 pp`) | `0.3447` (`+6.81 pp`) | `0.6855` (`-1.24 pp`) | `0.1809` (`+4.79 pp`) | `0.7100` (`+7.78 pp`) |
 | `V3.1 (t_lock=4)` | `42.14` (`+3.46`) | `0.646` (`+0.019`) | `0.353` (`+0.080`) | `0.4975` (`+4.01 pp`) | **`0.9660`** (`+68.94 pp`) | `0.6841` (`-1.38 pp`) | `0.3883` (`+25.53 pp`) | **`0.6152`** (`-1.70 pp`) |
 | `V3.1 (smooth_out)` | `44.26` (`+5.58`) | `0.571` (`-0.056`) | `0.271` (`-0.002`) | `0.5064` (`+4.90 pp`) | `0.7660` (`+48.94 pp`) | **`0.8290`** (`+13.11 pp`) | `0.2580` (`+12.50 pp`) | `0.6231` (`-0.91 pp`) |
 | **`V3.1 (smooth_out) + PosRefine`** | **`45.61`** (`+6.93`) | **`0.533`** (`-0.094`) | **`0.250`** (`-0.023`) | **`0.5138`** (`+5.64 pp`) | `0.4894` (`+21.28 pp`) | `0.8207` (`+12.28 pp`) | **`0.4202`** (`+28.72 pp`) | `0.6237` (`-0.85 pp`) |
@@ -47,7 +46,6 @@ Same frozen `VerbalTS` diffusion backbone with pretrained **`Qwen3-Embedding-0.6
 | Method | `CTTP ↑` | `J-FTSD ↓` | `FID ↓` | `ACCR-All ↑` | `Extreme-Hit ↑` | `Sub-Comp ↑` | `Dbl-Recall ↑` | `FTR ↓` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `V0 (VerbalTS-Qwen3)` | `34.88` | `0.912` | **`0.364`** | `0.3820` | `0.2878` | `0.6377` | `0.1698` | `0.7849` |
-| `Latent-Steering (val-best)` | `32.52` (`-2.36`) | `1.009` (`+0.097`) | `0.443` (`+0.079`) | `0.3701` (`-1.19 pp`) | `0.3492` (`+6.14 pp`) | `0.6321` (`-0.56 pp`) | `0.1866` (`+1.68 pp`) | `0.8672` (`+8.23 pp`) |
 | `V3.1 (t_lock=4)` | `40.19` (`+5.31`) | `1.178` (`+0.266`) | `0.693` (`+0.329`) | `0.5030` (`+12.10 pp`) | **`0.9662`** (`+67.84 pp`) | `0.5189` (`-11.88 pp`) | **`0.5784`** (`+40.86 pp`) | **`0.7438`** (`-4.11 pp`) |
 | `V3.1 (smooth_out)` | **`44.81`** (`+9.93`) | `0.941` (`+0.029`) | `0.445` (`+0.081`) | **`0.5061`** (`+12.41 pp`) | `0.8173` (`+52.95 pp`) | `0.7453` (`+10.76 pp`) | `0.3116` (`+14.18 pp`) | `0.7746` (`-1.03 pp`) |
 | **`V3.1 (smooth_out) + PosRefine`** | `41.50` (`+6.62`) | **`0.872`** (`-0.040`) | `0.391` (`+0.027`) | `0.4734` (`+9.14 pp`) | `0.5288` (`+24.10 pp`) | **`0.8094`** (`+17.17 pp`) | `0.3694` (`+19.96 pp`) | `0.7849` (`0.00 pp`) |
@@ -105,11 +103,10 @@ Official `T2S` LA-VAE (`va_mse = 0.00038`) + Rectified Flow DiT conditioned on s
 # Kernel library (default: k-Shape -> STFT; legacy switch: --method stft_kmeans)
 python scripts/build_spectral_kernels.py --method kshape
 
-# Synth-EX: VerbalTS-Qwen3 host + V3.1 (smooth_out / PosRefine) + SIST baseline
+# Synth-EX: VerbalTS-Qwen3 host + V3.1 (smooth_out / PosRefine)
 python scripts/train_verbalts_qwen_host.py
 python scripts/train_plugin_qwen_host.py
 python scripts/train_verbalts_qwen_pos_refine.py
-python scripts/run_sist_baseline_synthex.py
 
 # Synth-EX: T2S (Flow Matching) host + V3.1 (t_lock=2 / PosRefine)
 python scripts/train_t2s_synthex.py
