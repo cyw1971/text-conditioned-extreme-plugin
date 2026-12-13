@@ -9,7 +9,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "synth-ex"
 V0 = ROOT / "outputs" / "verbalts_host"
-PLG = ROOT / "outputs" / "verbalts_plus_plugin_v2"
+PLG = ROOT / "outputs" / "host120_v3_2_tlock2"
 OUT = ROOT / "outputs" / "synthex_diag"
 
 
@@ -67,8 +67,8 @@ def main() -> None:
     axes[1, 1].legend(fontsize=8)
     axes[1, 1].grid(alpha=0.25)
 
-    fig.suptitle("V2 Plugin (SBD/SEE + Sharp Frame Stamp): Real GT vs V0 vs +Plugin", fontsize=11.5)
-    out_png = OUT / "plugin_v2_vs_v0_waveforms.png"
+    fig.suptitle("V3.2 (t_lock=2): Balanced Extreme-Hit (81-86%) & Sub-Compliance (81-85%)", fontsize=11.5)
+    out_png = OUT / "plugin_v3_2_tlock2_waveforms.png"
     fig.savefig(out_png, dpi=180)
     plt.close(fig)
     print(f"Wrote {out_png}")

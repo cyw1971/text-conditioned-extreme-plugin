@@ -1,0 +1,32 @@
+{
+  "test_id": {
+    "CTTP": 45.613460540771484,
+    "FID": 0.24965468215562225,
+    "J-FTSD": 0.5331661962099421,
+    "ACCR-All": 0.5138083333333333,
+    "ACCR-Seg": 0.3626666666666667,
+    "ACCR-Regime": 0.4952015355086372,
+    "ACCR-Bg": 0.774,
+    "Extreme-Hit": 0.48936170212765956,
+    "Sub-Compliance": 0.8206896551724138,
+    "Double-Peak-Recall": 0.42021276595744683,
+    "False-Trigger-Rate": 0.6237082066869301,
+    "in_seg_peak_loc_mae": 10.46789667896679,
+    "in_seg_peak_loc_median": 9.0
+  },
+  "test_extreme": {
+    "CTTP": 41.500667572021484,
+    "FID": 0.39115794252299807,
+    "J-FTSD": 0.8722506736419744,
+    "ACCR-All": 0.473375,
+    "ACCR-Seg": 0.299,
+    "ACCR-Regime": 0.44533333333333336,
+    "ACCR-Bg": 0.777,
+    "Extreme-Hit": 0.5287797390636991,
+    "Sub-Compliance": 0.809433962264151,
+    "Double-Peak-Recall": 0.3694029850746269,
+    "False-Trigger-Rate": 0.7849185946872322,
+    "in_seg_peak_loc_mae": 9.925259138025096,
+    "in_seg_peak_loc_median": 9.0
+  }
+}

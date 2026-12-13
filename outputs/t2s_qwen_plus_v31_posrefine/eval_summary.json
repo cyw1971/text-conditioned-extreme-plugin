@@ -1,0 +1,32 @@
+{
+  "test_id": {
+    "CTTP": 59.0233039855957,
+    "FID": 0.21086812612837735,
+    "J-FTSD": 0.4205469036777352,
+    "ACCR-All": 0.72585,
+    "ACCR-Seg": 0.646,
+    "ACCR-Regime": 0.891746641074856,
+    "ACCR-Bg": 0.648,
+    "Extreme-Hit": 0.8297872340425532,
+    "Sub-Compliance": 0.9517241379310345,
+    "Double-Peak-Recall": 0.574468085106383,
+    "False-Trigger-Rate": 0.10030395136778116,
+    "in_seg_peak_loc_mae": 9.659778597785978,
+    "in_seg_peak_loc_median": 8.0
+  },
+  "test_extreme": {
+    "CTTP": 47.891685485839844,
+    "FID": 0.4751214331442888,
+    "J-FTSD": 0.935548537082405,
+    "ACCR-All": 0.577,
+    "ACCR-Seg": 0.37533333333333335,
+    "ACCR-Regime": 0.7343333333333333,
+    "ACCR-Bg": 0.6435,
+    "Extreme-Hit": 0.8449731389102072,
+    "Sub-Compliance": 0.879245283018868,
+    "Double-Peak-Recall": 0.4832089552238806,
+    "False-Trigger-Rate": 0.39417309340188517,
+    "in_seg_peak_loc_mae": 9.277686852154938,
+    "in_seg_peak_loc_median": 8.0
+  }
+}

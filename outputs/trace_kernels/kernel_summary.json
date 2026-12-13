@@ -1,0 +1,10 @@
+{
+  "method": "kshape",
+  "n_kernels": 8,
+  "shape": [
+    15,
+    9
+  ],
+  "mean_istft_stft_energy_retention": 0.9264045804738998,
+  "min_istft_stft_energy_retention": 0.8009003400802612
+}

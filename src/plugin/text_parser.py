@@ -21,6 +21,7 @@ _SEG_PATTERNS = {
 _EXTREME_WORDS = ("extreme", "severe", "abruptly large", "threshold-exceeding")
 _SUB_WORDS = ("mild", "moderate", "normal-range", "visible yet sub-threshold")
 _NO_EVENT_WORDS = ("no local spikes", "remains smooth", "no localized peaks")
+_NEG_WORDS = ("sag", "dip", "drop", "plunge", "fall", "trough", "valley")
 
 
 def parse_caption_intent(caption: str) -> Dict[str, object]:
@@ -34,12 +35,14 @@ def parse_caption_intent(caption: str) -> Dict[str, object]:
             "has_extreme": 0,
             "seg_active": [0, 0, 0],
             "seg_regime": [0, 0, 0],
+            "seg_polarity": [1, 1, 1],
         }
 
     # Split into sentences to isolate per-segment regime modifiers
     sentences = [s.strip() for s in re.split(r"[.!?]+", low) if s.strip()]
     seg_active = [0, 0, 0]
     seg_regime = [0, 0, 0]
+    seg_polarity = [1, 1, 1]
 
     for sent in sentences:
         matched_seg = None
@@ -56,12 +59,17 @@ def parse_caption_intent(caption: str) -> Dict[str, object]:
             seg_regime[matched_seg] = 1
         else:
             seg_regime[matched_seg] = 0
+        if any(w in sent for w in _NEG_WORDS):
+            seg_polarity[matched_seg] = -1
+        else:
+            seg_polarity[matched_seg] = 1
 
     has_extreme = 1 if sum(seg_active) > 0 else 0
     return {
         "has_extreme": has_extreme,
         "seg_active": seg_active,
         "seg_regime": seg_regime,
+        "seg_polarity": seg_polarity,
     }
 
 
@@ -83,11 +91,13 @@ def parse_batch_intents(captions: List[str], device: torch.device) -> Dict[str, 
     has_ext = []
     seg_act = []
     seg_reg = []
+    seg_pol = []
     for c in captions:
         d = parse_caption_intent(c)
         has_ext.append(d["has_extreme"])
         seg_act.append(d["seg_active"])
         seg_reg.append(d["seg_regime"])
+        seg_pol.append(d["seg_polarity"])
 
     seg_masks_np = build_segment_frame_masks(33, taper=1)  # (3, 33)
     seg_act_t = torch.tensor(seg_act, dtype=torch.float32, device=device)  # (B, 3)
@@ -99,6 +109,7 @@ def parse_batch_intents(captions: List[str], device: torch.device) -> Dict[str, 
         "g_txt": torch.tensor(has_ext, dtype=torch.float32, device=device),  # (B,)
         "seg_active": seg_act_t,  # (B, 3)
         "seg_regime": torch.tensor(seg_reg, dtype=torch.long, device=device),  # (B, 3)
+        "seg_polarity": torch.tensor(seg_pol, dtype=torch.long, device=device),  # (B, 3)
         "frame_mask": frame_mask,  # (B, 33)
         "seg_frame_masks": seg_masks_t,  # (3, 33)
     }

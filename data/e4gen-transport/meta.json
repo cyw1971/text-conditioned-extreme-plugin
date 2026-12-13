@@ -1,0 +1,46 @@
+{
+  "source": "d:\\\u6781\u503c\u589e\u5f3a\u6587\u672c\u751f\u6210\u63d2\u4ef6\\_archives\\E4GEN\\Data\\Extreme_Data\\Transportation\\transportation_seq_144_sample_1320.npy",
+  "n_total": 1320,
+  "length": 128,
+  "mu": 0.05704392492771149,
+  "sd": 0.042426835745573044,
+  "raw_threshold": 0.097,
+  "splits": {
+    "train": {
+      "n": 960,
+      "frac_annotated_event": 0.6145833333333334,
+      "frac_raw_gt_097": 0.7125,
+      "total_events": 924,
+      "topo_counts": {
+        "1": 294,
+        "2": 355,
+        "3": 225,
+        "4": 50
+      }
+    },
+    "val": {
+      "n": 120,
+      "frac_annotated_event": 0.5333333333333333,
+      "frac_raw_gt_097": 0.6916666666666667,
+      "total_events": 104,
+      "topo_counts": {
+        "1": 38,
+        "2": 31,
+        "3": 30,
+        "4": 5
+      }
+    },
+    "test": {
+      "n": 240,
+      "frac_annotated_event": 0.5541666666666667,
+      "frac_raw_gt_097": 0.675,
+      "total_events": 201,
+      "topo_counts": {
+        "1": 58,
+        "2": 81,
+        "3": 49,
+        "4": 13
+      }
+    }
+  }
+}

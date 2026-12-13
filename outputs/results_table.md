@@ -1,63 +1,49 @@
-# Synth-EX results
+# Benchmark Results Summary (V3.1, k-Shape -> STFT)
 
-## 120-step host + Plugin V3 (latest)
+> Legacy V1/V2 prototype tables removed. Only **V3.1** (`smooth_out`, `val`-optimal `t_lock`, and `PosRefine`) results vs. **VerbalTS** / **T2S** / **SIST** are listed.
 
-Source JSON: `verbalts_host/eval120_*.json`, `host120_plugin_v3/eval_*.json`.
-Bold = better of the two on that split.
+## 1. Synth-EX — `VerbalTS-Qwen3` Host (`test_id` & `test_extreme`)
 
-| 测试集 | 版本 | CTTP ↑ | J-FTSD ↓ | ACCR-All ↑ | ACCR-Seg ↑ |
-|--------|------|--------:|---------:|-----------:|-----------:|
-| test_id | VerbalTS V0 (120-step) | 56.02 | 0.332 | 0.606 | 0.424 |
-| test_id | + Plugin V3（SBD/SEE +硬寻址 + t_lock） | **62.39** | **0.271** | **0.654** | **0.499** |
-| test_extreme | VerbalTS V0 (120-step) | 47.36 | 0.660 | 0.460 | 0.262 |
-| test_extreme | + Plugin V3（SBD/SEE +硬寻址 + t_lock） | **53.29** | **0.607** | **0.511** | **0.360** |
-| test_morph_sub | VerbalTS V0 (120-step) | 53.67 | 0.527 | 0.590 | 0.392 |
-| test_morph_sub | + Plugin V3（SBD/SEE +硬寻址 + t_lock） | **62.61** | **0.468** | **0.674** | **0.502** |
-| test_cf | VerbalTS V0 (120-step) | 57.03 | 0.573 | 0.670 | 0.551 |
-| test_cf | + Plugin V3（SBD/SEE +硬寻址 + t_lock） | **61.93** | **0.530** | **0.724** | **0.633** |
+| Split | Method | CTTP ↑ | J-FTSD ↓ | FID ↓ | ACCR-All ↑ | Extreme-Hit ↑ | Sub-Comp ↑ | Dbl-Recall ↑ | FTR ↓ |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `test_id` | `V0 (VerbalTS-Qwen3)` | 38.68 | 0.627 | 0.273 | 0.4574 | 0.2766 | 0.6979 | 0.1330 | 0.6322 |
+| `test_id` | `SIST (val-best)` | 35.98 | 0.687 | 0.324 | 0.4244 | 0.3447 | 0.6855 | 0.1809 | 0.7100 |
+| `test_id` | `V3.1 (t_lock=4)` | 42.14 | 0.646 | 0.353 | 0.4975 | **0.9660** | 0.6841 | 0.3883 | **0.6152** |
+| `test_id` | `V3.1 (smooth_out)` | 44.26 | 0.571 | 0.271 | 0.5064 | 0.7660 | **0.8290** | 0.2580 | 0.6231 |
+| `test_id` | **`V3.1 (smooth_out) + PosRefine`** | **45.61** | **0.533** | **0.250** | **0.5138** | 0.4894 | 0.8207 | **0.4202** | 0.6237 |
+| `test_extreme` | `V0 (VerbalTS-Qwen3)` | 34.88 | 0.912 | **0.364** | 0.3820 | 0.2878 | 0.6377 | 0.1698 | 0.7849 |
+| `test_extreme` | `SIST (val-best)` | 32.52 | 1.009 | 0.443 | 0.3701 | 0.3492 | 0.6321 | 0.1866 | 0.8672 |
+| `test_extreme` | `V3.1 (t_lock=4)` | 40.19 | 1.178 | 0.693 | 0.5030 | **0.9662** | 0.5189 | **0.5784** | **0.7438** |
+| `test_extreme` | `V3.1 (smooth_out)` | **44.81** | 0.941 | 0.445 | **0.5061** | 0.8173 | 0.7453 | 0.3116 | 0.7746 |
+| `test_extreme` | **`V3.1 (smooth_out) + PosRefine`** | 41.50 | **0.872** | 0.391 | 0.4734 | 0.5288 | **0.8094** | 0.3694 | 0.7849 |
 
-| 测试集 | 版本 | Extreme-Hit ↑ | Sub-Compliance ↑ | Double-Peak-Recall ↑ | False-Trigger-Rate ↓ | FID ↓ |
-|--------|------|-------------:|-----------------:|---------------------:|---------------------:|------:|
-| test_id | VerbalTS V0 (120-step) | 0.221 | 0.553 | 0.152 | **0.357** | **0.066** |
-| test_id | + Plugin V3 | **0.251** | **0.786** | **0.269** | 0.362 | 0.088 |
-| test_extreme | VerbalTS V0 (120-step) | 0.281 | 0.543 | 0.241 | 0.632 | **0.161** |
-| test_extreme | + Plugin V3 | **0.287** | **0.651** | **0.315** | **0.585** | 0.193 |
-| test_morph_sub | VerbalTS V0 (120-step) | — | 0.525 | 0.136 | **0.420** | **0.085** |
-| test_morph_sub | + Plugin V3 | — | **0.811** | **0.326** | 0.437 | 0.112 |
-| test_cf | VerbalTS V0 (120-step) | **0.244** | 0.440 | 0.148 | 0.323 | **0.094** |
-| test_cf | + Plugin V3 | 0.216 | **0.832** | **0.408** | **0.316** | 0.110 |
+## 2. Synth-EX — `T2S` Flow Matching Host
 
-## 50-step host + Plugin V1 / V2
+| Split | Method | CTTP ↑ | J-FTSD ↓ | ACCR-All ↑ | Extreme-Hit ↑ | Sub-Comp ↑ |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `test_id` | `T2S (V0)` | 51.33 | 0.504 | 0.6630 | 0.2936 | 0.7614 |
+| `test_id` | `T2S + V3.1 (smooth_out)` | 51.19 | 0.492 | 0.6661 | 0.4298 | 0.7338 |
+| `test_id` | `T2S + V3.1 (t_lock=2)` | 55.42 | 0.498 | 0.7076 | **0.9362** | 0.9021 |
+| `test_id` | **`T2S + V3.1 (t_lock=2) + PosRefine`** | **59.02** | **0.421** | **0.7258** | 0.8298 | **0.9517** |
+| `test_extreme` | `T2S (V0)` | 38.87 | 0.897 | 0.4701 | 0.3131 | 0.7340 |
+| `test_extreme` | `T2S + V3.1 (smooth_out)` | 42.75 | **0.857** | 0.5105 | 0.4428 | 0.8094 |
+| `test_extreme` | `T2S + V3.1 (t_lock=2)` | 47.51 | 1.021 | **0.5879** | **0.9432** | 0.7340 |
+| `test_extreme` | **`T2S + V3.1 (t_lock=2) + PosRefine`** | **47.89** | 0.936 | 0.5770 | 0.8450 | **0.8792** |
 
-Source JSON: `verbalts_host/`, `verbalts_plus_plugin/`, `verbalts_plus_plugin_v2/`.
-Bold = best of the three on that split.
+## 3. E4GEN-Transportation (`TCEP-Bench`, `N=240`)
 
-| 测试集 | 版本 | CTTP ↑ | J-FTSD ↓ | ACCR-All ↑ | ACCR-Seg ↑ |
-|--------|------|--------:|---------:|-----------:|-----------:|
-| test_id | VerbalTS V0 | 33.11 | 0.765 | 0.390 | 0.203 |
-| test_id | + Plugin V1（固定窗+软寻址） | **41.39** | **0.650** | 0.444 | 0.286 |
-| test_id | + Plugin V2（SBD/SEE +硬寻址） | 41.31 | **0.650** | **0.446** | **0.294** |
-| test_extreme | VerbalTS V0 | 32.49 | 1.104 | 0.344 | 0.150 |
-| test_extreme | + Plugin V1 | 39.55 | **0.987** | 0.399 | **0.242** |
-| test_extreme | + Plugin V2（SBD/SEE +硬寻址） | **39.67** | 0.998 | **0.404** | 0.233 |
-| test_morph_sub | VerbalTS V0 | 25.82 | 0.899 | 0.405 | 0.173 |
-| test_morph_sub | + Plugin V1 | 35.18 | 0.811 | 0.469 | 0.291 |
-| test_morph_sub | + Plugin V2（SBD/SEE +硬寻址） | **36.17** | **0.806** | **0.475** | **0.299** |
-| test_cf | VerbalTS V0 | 23.33 | 0.911 | 0.393 | 0.226 |
-| test_cf | + Plugin V1 | 29.04 | 0.845 | 0.445 | 0.339 |
-| test_cf | + Plugin V2（SBD/SEE +硬寻址） | **29.93** | **0.839** | **0.452** | **0.353** |
+| Method | Ext-F1 ↑ | Norm-FAR ↓ | Sev-Hit ↑ | Delta-Sev ↑ | Seg-Acc ↑ | Peak-Amp-MAE ↓ | POT-Tail-W1 ↓ | TSTR-Ext-MSE ↓ | CTTP ↑ | J-FTSD ↓ | ACCR-All ↑ | ACF-MAE ↓ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `GT (Oracle)` | 1.0000 | 0.0000 | 1.0000 | +0.0893 | 1.0000 | 0.0000 | 0.0000 | 0.7080 | 73.28 | 0.0477 | 0.8368 | 0.0000 |
+| `VerbalTS` | 0.8246 | 0.5000 | 0.8396 | -0.0445 | 0.5038 | 0.3291 | 0.0491 | 0.7359 | **41.23** | **0.3109** | 0.6604 | **0.1415** |
+| `V3.1 (t_lock=4)` | **0.8596** | **0.4231** | **0.9811** | **+0.1064** | **0.6842** | 0.1872 | 0.0327 | **0.7119** | 36.40 | 0.4535 | **0.7007** | 0.2483 |
+| **`V3.1 (smooth_out)`** | 0.8323 | **0.4231** | 0.8208 | **+0.0960** | 0.5714 | **0.1727** | **0.0314** | 0.7265 | 39.65 | 0.3248 | 0.6674 | **0.1417** |
 
-| 测试集 | 版本 | Extreme-Hit ↑ | Sub-Compliance ↑ | Double-Peak-Recall ↑ | False-Trigger-Rate ↓ | FID ↓ |
-|--------|------|-------------:|-----------------:|---------------------:|---------------------:|------:|
-| test_id | VerbalTS V0 | 0.396 | 0.697 | 0.176 | 0.783 | 0.392 |
-| test_id | + Plugin V1 | 0.413 | **0.857** | 0.348 | **0.776** | **0.356** |
-| test_id | + Plugin V2 | **0.464** | 0.840 | **0.375** | 0.776 | 0.356 |
-| test_extreme | VerbalTS V0 | 0.378 | 0.591 | 0.179 | 0.913 | 0.545 |
-| test_extreme | + Plugin V1 | 0.421 | **0.719** | 0.379 | **0.907** | **0.508** |
-| test_extreme | + Plugin V2 | **0.493** | 0.679 | **0.384** | 0.908 | 0.510 |
-| test_morph_sub | VerbalTS V0 | — | 0.737 | 0.131 | **0.805** | 0.372 |
-| test_morph_sub | + Plugin V1 | — | 0.869 | 0.372 | **0.805** | **0.356** |
-| test_morph_sub | + Plugin V2 | — | **0.888** | **0.406** | 0.810 | 0.362 |
-| test_cf | VerbalTS V0 | 0.332 | 0.738 | 0.144 | 0.759 | 0.341 |
-| test_cf | + Plugin V1 | 0.336 | **0.906** | 0.556 | 0.743 | **0.313** |
-| test_cf | + Plugin V2 | **0.432** | 0.898 | **0.596** | **0.740** | 0.314 |
+## 4. TRACE-Precip (`TCEP-Bench`, `N=1000`)
+
+| Method | Ext-F1 ↑ | Norm-FAR ↓ | Seg-Acc ↑ | Peak-Loc-MAE ↓ | Peak-Amp-MAE ↓ | POT-Tail-W1 ↓ | TSTR-Ext-MSE ↓ | CTTP ↑ | J-FTSD ↓ | ACCR-All ↑ | ACF-MAE ↓ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `GT (Oracle)` | 1.0000 | 0.0000 | 1.0000 | 0.00 | 0.00 | 0.0000 | 1.1118 | 74.16 | 0.0161 | 0.9250 | 0.0000 |
+| `VerbalTS` | 0.8672 | **0.1854** | 0.3477 | 39.85 | 11.00 | 0.9619 | **1.1478** | 31.34 | **0.3721** | 0.6683 | 0.0550 |
+| `V3.1 (t_lock=4)` | **0.8942** | 0.1945 | **0.5038** | **31.57** | 7.53 | **0.7364** | 1.4377 | **31.51** | 0.4760 | **0.7030** | 0.0547 |
+| **`V3.1 (smooth_out)`** | 0.8408 | 0.1945 | 0.4023 | 36.48 | **7.06** | 0.7861 | 1.1962 | 29.96 | 0.3997 | 0.6720 | **0.0486** |

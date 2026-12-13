@@ -83,6 +83,9 @@ class ExtremeAffinePlugin(nn.Module):
         bin_std: np.ndarray,
         d_model: int = 64,
         n_steps: int = 50,
+        txt_in_dim: int = 0,
+        kernel_pol: np.ndarray | None = None,
+        use_pos_refine: bool = False,
     ):
         super().__init__()
         self.d_model = d_model
@@ -109,6 +112,11 @@ class ExtremeAffinePlugin(nn.Module):
 
         self.register_buffer("kernels_r", k_complex.real)  # (K, 15, 9)
         self.register_buffer("kernels_i", k_complex.imag)  # (K, 15, 9)
+        if kernel_pol is not None:
+            k_pol = torch.from_numpy(kernel_pol.astype(np.int64))
+        else:
+            k_pol = torch.tensor([1 if (i // 2) % 2 == 0 else -1 for i in range(self.n_kernels)], dtype=torch.long)
+        self.register_buffer("kernel_pol", k_pol)
         self.register_buffer("bin_std", torch.from_numpy(bin_std.astype(np.float32)).view(1, self.n_freq_ev, 1))
 
         # Normalized frequency bins f=2..16 for sub-frame phase shift exp(-j 2pi f dt / N_FFT)
@@ -120,13 +128,22 @@ class ExtremeAffinePlugin(nn.Module):
         t_coord = torch.linspace(-1.0, 1.0, N_FRAME).view(1, 1, 1, N_FRAME).expand(1, 1, self.n_freq_ev, N_FRAME)
         self.register_buffer("coords", torch.cat([f_coord, t_coord], dim=1))
 
-        # Lightweight dedicated text encoder for extreme intent & multi-event alignment
-        self.tok_emb = nn.Embedding(vocab_size, d_model, padding_idx=0)
-        self.txt_pos = nn.Parameter(torch.randn(1, 64, d_model) * 0.02)
-        enc_layer = nn.TransformerEncoderLayer(
-            d_model=d_model, nhead=4, dim_feedforward=d_model * 2, dropout=0.0, batch_first=True, norm_first=True, activation="gelu"
-        )
-        self.txt_enc = nn.TransformerEncoder(enc_layer, num_layers=2)
+        # Dedicated text encoder (closed-vocab Transformer OR frozen pretrained adapter)
+        self.txt_in_dim = int(txt_in_dim)
+        if self.txt_in_dim > 0:
+            self.txt_adapter = nn.Sequential(
+                nn.Linear(self.txt_in_dim, 256),
+                nn.LayerNorm(256),
+                nn.LeakyReLU(0.2),
+                nn.Linear(256, d_model),
+            )
+        else:
+            self.tok_emb = nn.Embedding(vocab_size, d_model, padding_idx=0)
+            self.txt_pos = nn.Parameter(torch.randn(1, 64, d_model) * 0.02)
+            enc_layer = nn.TransformerEncoderLayer(
+                d_model=d_model, nhead=4, dim_feedforward=d_model * 2, dropout=0.0, batch_first=True, norm_first=True, activation="gelu"
+            )
+            self.txt_enc = nn.TransformerEncoder(enc_layer, num_layers=2)
 
         # Diffusion step embedding
         self.step_emb = nn.Sequential(
@@ -149,7 +166,12 @@ class ExtremeAffinePlugin(nn.Module):
         nn.init.constant_(self.erasure_head.bias, -2.5)
 
         # Head 2: Per-segment kernel addressing, mixing, sub-frame phase, and dual-threshold gain
+        self.use_pos_refine = bool(use_pos_refine)
         self.addr_conv = nn.Conv1d(d_model, 1, kernel_size=3, padding=1)
+        if self.use_pos_refine:
+            self.pos_prior_head = nn.Conv1d(3, 1, kernel_size=5, padding=2)
+            nn.init.zeros_(self.pos_prior_head.weight)
+            nn.init.zeros_(self.pos_prior_head.bias)
         self.seg_mlp = nn.Sequential(
             nn.Linear(d_model, d_model),
             nn.GELU(),
@@ -210,9 +232,12 @@ class ExtremeAffinePlugin(nn.Module):
         inp = torch.cat([sr, si, lf, m_seg, coords], dim=1)  # (B, 8, 15, 33)
 
         # Text encoding
-        txt_h = self.tok_emb(txt_ids) + self.txt_pos[:, : txt_ids.shape[1], :]
         txt_pad = ~txt_mask
-        txt_h = self.txt_enc(txt_h, src_key_padding_mask=txt_pad)
+        if self.txt_in_dim > 0:
+            txt_h = self.txt_adapter(txt_ids.float())
+        else:
+            txt_h = self.tok_emb(txt_ids) + self.txt_pos[:, : txt_ids.shape[1], :]
+            txt_h = self.txt_enc(txt_h, src_key_padding_mask=txt_pad)
 
         t_vec = self.step_emb(t.clamp(0, 49))
         feat = self.in_conv(inp)
@@ -228,14 +253,23 @@ class ExtremeAffinePlugin(nn.Module):
         # 2) Per-segment differentiable prototype stamping
         f_frm = feat.mean(dim=2)  # (B, C, 33)
         addr_scores = self.addr_conv(f_frm).squeeze(1)  # (B, 33)
+        if self.use_pos_refine:
+            # Host-context energy & low-freq curvature cues (B, 3, 33)
+            ev_e = (S_ev.abs() / self.bin_std).mean(dim=1)  # (B, 33)
+            lf_mag = S[:, 1, :].abs()
+            lf_diff = F.pad((lf_mag[:, 1:] - lf_mag[:, :-1]).abs(), (1, 0))
+            ctx_pos = torch.stack([ev_e, lf_mag, lf_diff], dim=1)
+            addr_scores = addr_scores + self.pos_prior_head(ctx_pos).squeeze(1)
 
         seg_masks = intent["seg_frame_masks"]  # (3, 33)
         seg_active = intent["seg_active"]      # (B, 3)
         seg_regime = intent["seg_regime"]      # (B, 3)
+        seg_polarity = intent["seg_polarity"]  # (B, 3)
 
         proto_r = torch.zeros(B, self.n_freq_ev, N_FRAME, device=device)
         proto_i = torch.zeros(B, self.n_freq_ev, N_FRAME, device=device)
         gamma_list = []
+        addr_logits_list = []
 
         # Kernel stack as (K, 15, 9)
         half_w = self.w_loc // 2
@@ -243,6 +277,7 @@ class ExtremeAffinePlugin(nn.Module):
             sm = seg_masks[s]  # (33,)
             # Softmax addressing strictly inside segment s
             logits_s = addr_scores.masked_fill(sm.unsqueeze(0) < 0.1, -1e4)
+            addr_logits_list.append(logits_s)
             if self.training:
                 p_tau = F.softmax(logits_s / 0.15, dim=-1)  # (B, 33) sharp during training
             else:
@@ -254,7 +289,11 @@ class ExtremeAffinePlugin(nn.Module):
             h_s = (f_frm * p_tau.unsqueeze(1)).sum(dim=-1)  # (B, C)
             h_s = self.seg_mlp(h_s)
 
-            w_k = F.softmax(self.kernel_logits(h_s), dim=-1)  # (B, K)
+            k_logits = self.kernel_logits(h_s)
+            # Hard polarity mask: +1 only picks +1 kernels, -1 only picks -1 kernels
+            pol_match = (self.kernel_pol.unsqueeze(0) == seg_polarity[:, s].unsqueeze(1))
+            k_logits = k_logits.masked_fill(~pol_match, -1e4)
+            w_k = F.softmax(k_logits, dim=-1)  # (B, K)
             dt_s = 2.0 * torch.tanh(self.phase_head(h_s)).view(B, 1, 1)  # sub-frame shift in (-2, 2)
             z_s = self.gain_head(h_s).squeeze(-1)  # (B,)
             gamma_s = self._gain_from_regime(z_s, seg_regime[:, s])  # (B,)
@@ -314,4 +353,5 @@ class ExtremeAffinePlugin(nn.Module):
             "Y_ev": torch.complex(Y_ev_r, Y_ev_i),
             "rho": rho,
             "gammas": torch.stack(gamma_list, dim=1),
+            "addr_logits": torch.stack(addr_logits_list, dim=1),
         }

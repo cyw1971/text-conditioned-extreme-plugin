@@ -1,128 +1,125 @@
-# Text-Conditioned Extreme Event Plugin (v2)
+# Text-Conditioned Extreme Event Plugin (`V3.1`)
 
-Plug-and-play **frequency-domain** extreme & local-morphology plugin for a **frozen** text-conditioned time-series generator (VerbalTS). The host stays frozen; the plugin \(\Pi_\psi\) injects a gated 2D complex-affine correction in STFT space, then ISTFT-writes back into the sampling trajectory.
+Plug-and-play **STFT frequency-domain** extreme-value & local-morphology plugin (`Π_ψ`, `~0.48–0.68M` trainable params) for **frozen** text-conditioned time-series generators across **both Diffusion (`VerbalTS`) and Flow Matching (`T2S`)** paradigms.
 
-This repository is the **v2 code + Synth-EX benchmark**. It replaces the earlier Scheme C CellAffine prototype that previously lived in this GitHub repo.
+- **Shift-invariant prototypes**: `k-Shape (SBD) → STFT` unit-prominence complex kernels (`--method kshape` default; legacy `--method stft_kmeans` retained behind switch).
+- **Decoupled intervention**: low-frequency trend frozen (`f=0, 1`), event-band (`f≥2`) erasure + prototype stamping + bounded complex residual, strictly isolated to text-specified event windows.
+- **Anti-pushback modes**: hyperparameter-free output-side smooth trust handover (`smooth_out`, via remaining noise ratio `λ_t = 1 - ᾱ_t` or `1 - t_rf`) and `val`-calibrated short-window locking (`t_lock`).
+- **Intra-segment position refinement (`PosRefine`)**: optional `+16`-param host energy/curvature position prior head + explicit anchor localization loss (`l_pos`).
+- **Benchmark**: **TCEP-Bench** (Text-Conditioned Extreme Preservation Benchmark) bridging EVT tail statistics (`POT-Tail-W1`), E4GEN downstream utility (`TSTR-Ext-MSE`), conditional severity calibration (`Delta-Sev`), and ConTSG/VerbalTS alignment (`CTTP`, `J-FTSD`, `FID`, `ACCR-All`).
+
+> Previous V1/V2 prototype tables have been removed from display; this README presents only the latest **V3.1** (`k-Shape -> STFT`) results across **`Synth-EX`**, **`E4GEN-Transportation`**, and **`TRACE-Precip`**.
 
 ## Layout
 
 ```
 src/synthex/          Synth-EX generator & CTTP / J-FTSD / ACCR evaluators
-src/plugin/           text gate, STFT/ISTFT, SBD/SEE scheduler, affine injector Π_ψ
-scripts/              dataset, kernels, train, eval, visualisation
-data/synth-ex/        Synth-EX splits (arrays gitignored; meta.json tracked)
-checkpoints/evaluators
-outputs/              kernels, diag figures, eval JSON
+src/plugin/           text gate, STFT/ISTFT, SBD/SEE scheduler, affine injector Π_ψ (+ PosRefine)
+scripts/              dataset prep, k-Shape kernels, VerbalTS/T2S hosts, plugin training, TCEP-Bench, SIST baseline
+data/                 meta.json for Synth-EX, E4GEN-Transportation, TRACE-Precip (arrays gitignored)
+outputs/              tracked eval JSON summaries and diagnostic/distribution PNG figures
 ```
 
-| Path | Role |
-|------|------|
-| `src/synthex/generator.py` | Synth-EX generator and caption templates |
-| `src/synthex/eval_models.py` | CTTP / J-FTSD / ACCR models |
-| `src/plugin/text_parser.py` | text gate and segment parse |
-| `src/plugin/stft_utils.py` | STFT / ISTFT |
-| `src/plugin/scheduler.py` | SBD / SEE dynamic windows |
-| `src/plugin/affine_learner.py` | 2D extreme affine injector \(\Pi_\psi\) |
+## Main Results
 
-## Not in this repo
+### 1. Why Global Continuous Conditioning Smooths Out Local Extremes
 
-- **VerbalTS host source** — set `VERBALTS_DIR` or use the default `D:\FINEGRAINED\ts-sae-control\project\vendor\VerbalTS`. `train_verbalts_host.py` and `train_plugin.py` import it.
-- **Reference PDFs** — local `_e4gen_ref_github/papers` next to this project, not uploaded.
-- **Weights / `.npy` / `.npz`** — gitignored. Rebuild with the scripts below. Eval JSON and diagnostic PNGs are tracked.
+On `Synth-EX test_extreme` (`N=1000`), native **T2S (Flow Matching)** retains only **`0.43×`** of ground-truth high-frequency energy (`f≥2`) and **`0.77×`** max slope; **V3.1** restores both to **`0.97×` / `1.01×`**.
 
-## Setup
+![Introduction spike-smoothing evidence](outputs/intro_evidence/fig1_spike_smoothing.png)
+
+---
+
+### 2. `Synth-EX` — Frozen `VerbalTS-Qwen3` Host (Diffusion)
+
+Same frozen `VerbalTS` diffusion backbone with pretrained **`Qwen3-Embedding-0.6B`** (`1024→512→64` MLP adapter). Deltas in parentheses are relative to `V0`.
+
+#### `test_id` (`N=1000`)
+| Method | `CTTP ↑` | `J-FTSD ↓` | `FID ↓` | `ACCR-All ↑` | `Extreme-Hit ↑` | `Sub-Comp ↑` | `Dbl-Recall ↑` | `FTR ↓` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `V0 (VerbalTS-Qwen3)` | `38.68` | `0.627` | `0.273` | `0.4574` | `0.2766` | `0.6979` | `0.1330` | `0.6322` |
+| `SIST (val-best)` | `35.98` (`-2.70`) | `0.687` (`+0.060`) | `0.324` (`+0.051`) | `0.4244` (`-3.30 pp`) | `0.3447` (`+6.81 pp`) | `0.6855` (`-1.24 pp`) | `0.1809` (`+4.79 pp`) | `0.7100` (`+7.78 pp`) |
+| `V3.1 (t_lock=4)` | `42.14` (`+3.46`) | `0.646` (`+0.019`) | `0.353` (`+0.080`) | `0.4975` (`+4.01 pp`) | **`0.9660`** (`+68.94 pp`) | `0.6841` (`-1.38 pp`) | `0.3883` (`+25.53 pp`) | **`0.6152`** (`-1.70 pp`) |
+| `V3.1 (smooth_out)` | `44.26` (`+5.58`) | `0.571` (`-0.056`) | `0.271` (`-0.002`) | `0.5064` (`+4.90 pp`) | `0.7660` (`+48.94 pp`) | **`0.8290`** (`+13.11 pp`) | `0.2580` (`+12.50 pp`) | `0.6231` (`-0.91 pp`) |
+| **`V3.1 (smooth_out) + PosRefine`** | **`45.61`** (`+6.93`) | **`0.533`** (`-0.094`) | **`0.250`** (`-0.023`) | **`0.5138`** (`+5.64 pp`) | `0.4894` (`+21.28 pp`) | `0.8207` (`+12.28 pp`) | **`0.4202`** (`+28.72 pp`) | `0.6237` (`-0.85 pp`) |
+
+#### `test_extreme` (`N=1000`)
+| Method | `CTTP ↑` | `J-FTSD ↓` | `FID ↓` | `ACCR-All ↑` | `Extreme-Hit ↑` | `Sub-Comp ↑` | `Dbl-Recall ↑` | `FTR ↓` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `V0 (VerbalTS-Qwen3)` | `34.88` | `0.912` | **`0.364`** | `0.3820` | `0.2878` | `0.6377` | `0.1698` | `0.7849` |
+| `SIST (val-best)` | `32.52` (`-2.36`) | `1.009` (`+0.097`) | `0.443` (`+0.079`) | `0.3701` (`-1.19 pp`) | `0.3492` (`+6.14 pp`) | `0.6321` (`-0.56 pp`) | `0.1866` (`+1.68 pp`) | `0.8672` (`+8.23 pp`) |
+| `V3.1 (t_lock=4)` | `40.19` (`+5.31`) | `1.178` (`+0.266`) | `0.693` (`+0.329`) | `0.5030` (`+12.10 pp`) | **`0.9662`** (`+67.84 pp`) | `0.5189` (`-11.88 pp`) | **`0.5784`** (`+40.86 pp`) | **`0.7438`** (`-4.11 pp`) |
+| `V3.1 (smooth_out)` | **`44.81`** (`+9.93`) | `0.941` (`+0.029`) | `0.445` (`+0.081`) | **`0.5061`** (`+12.41 pp`) | `0.8173` (`+52.95 pp`) | `0.7453` (`+10.76 pp`) | `0.3116` (`+14.18 pp`) | `0.7746` (`-1.03 pp`) |
+| **`V3.1 (smooth_out) + PosRefine`** | `41.50` (`+6.62`) | **`0.872`** (`-0.040`) | `0.391` (`+0.027`) | `0.4734` (`+9.14 pp`) | `0.5288` (`+24.10 pp`) | **`0.8094`** (`+17.17 pp`) | `0.3694` (`+19.96 pp`) | `0.7849` (`0.00 pp`) |
+
+---
+
+### 3. `Synth-EX` — Frozen `T2S` Host (Flow Matching / Rectified Flow DiT)
+
+Official `T2S` LA-VAE (`va_mse = 0.00038`) + Rectified Flow DiT conditioned on ConTSG-style pooled `Qwen3-Embedding-0.6B` (`1024→128`). Optimal `t_lock = 2` selected strictly on `val` (`N=512`).
+
+| Split | Method | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` | `Extreme-Hit ↑` | `Sub-Comp ↑` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`test_id`** | `T2S (V0)` | `51.33` | `0.504` | `0.6630` | `0.2936` | `0.7614` |
+| | `T2S + V3.1 (smooth_out)` | `51.19` (`-0.14`) | `0.492` (`-0.012`) | `0.6661` (`+0.31 pp`) | `0.4298` (`+13.62 pp`) | `0.7338` (`-2.76 pp`) |
+| | `T2S + V3.1 (t_lock=2)` | `55.42` (`+4.09`) | `0.498` (`-0.006`) | `0.7076` (`+4.46 pp`) | **`0.9362`** (`+64.26 pp`) | `0.9021` (`+14.07 pp`) |
+| | **`T2S + V3.1 (t_lock=2) + PosRefine`** | **`59.02`** (`+7.69`) | **`0.421`** (`-0.083`) | **`0.7258`** (`+6.28 pp`) | `0.8298` (`+53.62 pp`) | **`0.9517`** (`+19.03 pp`) |
+| **`test_extreme`** | `T2S (V0)` | `38.87` | `0.897` | `0.4701` | `0.3131` | `0.7340` |
+| | `T2S + V3.1 (smooth_out)` | `42.75` (`+3.88`) | **`0.857`** (`-0.040`) | `0.5105` (`+4.04 pp`) | `0.4428` (`+12.97 pp`) | `0.8094` (`+7.54 pp`) |
+| | `T2S + V3.1 (t_lock=2)` | `47.51` (`+8.64`) | `1.021` (`+0.124`) | **`0.5879`** (`+11.78 pp`) | **`0.9432`** (`+63.01 pp`) | `0.7340` (`0.00 pp`) |
+| | **`T2S + V3.1 (t_lock=2) + PosRefine`** | **`47.89`** (`+9.02`) | `0.936` (`+0.039`) | `0.5770` (`+10.69 pp`) | `0.8450` (`+53.19 pp`) | **`0.8792`** (`+14.52 pp`) |
+| **`test_morph_sub`** | `T2S (V0)` | `55.70` | `0.669` | `0.7349` | — | `0.7898` |
+| | `T2S + V3.1 (smooth_out)` | `53.73` (`-1.97`) | `0.680` (`+0.011`) | `0.7291` (`-0.58 pp`) | — | `0.7521` (`-3.77 pp`) |
+| | **`T2S + V3.1 (t_lock=2)`** | **`61.96`** (`+6.26`) | **`0.668`** (`-0.001`) | **`0.7871`** (`+5.22 pp`) | — | **`0.9584`** (`+16.86 pp`) |
+| **`test_cf`** | `T2S (V0)` | `57.25` | `0.724` | `0.7818` | `0.4440` | `0.8840` |
+| | `T2S + V3.1 (smooth_out)` | `54.16` (`-3.09`) | `0.742` (`+0.018`) | `0.7611` (`-2.07 pp`) | `0.4200` (`-2.40 pp`) | `0.7360` (`-14.80 pp`) |
+| | **`T2S + V3.1 (t_lock=2)`** | **`60.07`** (`+2.82`) | **`0.698`** (`-0.026`) | **`0.8174`** (`+3.56 pp`) | **`0.9800`** (`+53.60 pp`) | **`0.9860`** (`+10.20 pp`) |
+
+---
+
+### 4. Real Heavy-Tailed Benchmarks (`TCEP-Bench`, Frozen `VerbalTS` Host)
+
+#### `E4GEN-Transportation` (`train=960 / val=120 / test=240`, official threshold `0.097`)
+| Method | `Ext-F1 ↑` | `Norm-FAR ↓` | `Sev-Hit ↑` | `Delta-Sev ↑` | `Seg-Acc ↑` | `Peak-Amp-MAE ↓` | `POT-Tail-W1 ↓` | `TSTR-Ext-MSE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` | `ACF-MAE ↓` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `GT (Oracle)` | `1.0000` | `0.0000` | `1.0000` | `+0.0893` | `1.0000` | `0.0000` | `0.0000` | `0.7080` | `73.28` | `0.0477` | `0.8368` | `0.0000` |
+| `VerbalTS` | `0.8246` | `0.5000` | `0.8396` | **`-0.0445`** | `0.5038` | `0.3291` | `0.0491` | `0.7359` | **`41.23`** | **`0.3109`** | `0.6604` | **`0.1415`** |
+| `V3.1 (t_lock=4)` | **`0.8596`** | **`0.4231`** | **`0.9811`** | **`+0.1064`** | **`0.6842`** | `0.1872` | `0.0327` | **`0.7119`** | `36.40` | `0.4535` | **`0.7007`** | `0.2483` |
+| **`V3.1 (smooth_out)`** | `0.8323` | **`0.4231`** | `0.8208` | **`+0.0960`** | `0.5714` | **`0.1727`** | **`0.0314`** | `0.7265` | `39.65` | `0.3248` | `0.6674` | **`0.1417`** |
+
+![E4GEN-Transportation extreme preservation distributions](outputs/transport_plugin_v31/extreme_preservation_distributions.png)
+
+#### `TRACE-Precip` (`train=16000 / val=1500 / test=1000`, threshold `2.0 mm/hr`)
+| Method | `Ext-F1 ↑` | `Norm-FAR ↓` | `Seg-Acc ↑` | `Peak-Loc-MAE ↓` | `Peak-Amp-MAE ↓` | `POT-Tail-W1 ↓` | `TSTR-Ext-MSE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` | `ACF-MAE ↓` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `GT (Oracle)` | `1.0000` | `0.0000` | `1.0000` | `0.00` | `0.00` | `0.0000` | `1.1118` | `74.16` | `0.0161` | `0.9250` | `0.0000` |
+| `VerbalTS` | `0.8672` | **`0.1854`** | `0.3477` | `39.85` | `11.00` | `0.9619` | **`1.1478`** | `31.34` | **`0.3721`** | `0.6683` | `0.0550` |
+| `V3.1 (t_lock=4)` | **`0.8942`** | `0.1945` | **`0.5038`** | **`31.57`** | `7.53` | **`0.7364`** | `1.4377` | **`31.51`** | `0.4760` | **`0.7030`** | `0.0547` |
+| **`V3.1 (smooth_out)`** | `0.8408` | `0.1945` | `0.4023` | `36.48` | **`7.06`** | `0.7861` | `1.1962` | `29.96` | `0.3997` | `0.6720` | **`0.0486`** |
+
+![TRACE-Precip extreme preservation distributions](outputs/trace_plugin_v31/extreme_preservation_distributions.png)
+
+## Reproducibility
 
 ```bash
-pip install -r requirements.txt
-# plus a local VerbalTS checkout; export VERBALTS_DIR if it is not the default path
+# Kernel library (default: k-Shape -> STFT; legacy switch: --method stft_kmeans)
+python scripts/build_spectral_kernels.py --method kshape
+
+# Synth-EX: VerbalTS-Qwen3 host + V3.1 (smooth_out / PosRefine) + SIST baseline
+python scripts/train_verbalts_qwen_host.py
+python scripts/train_plugin_qwen_host.py
+python scripts/train_verbalts_qwen_pos_refine.py
+python scripts/run_sist_baseline_synthex.py
+
+# Synth-EX: T2S (Flow Matching) host + V3.1 (t_lock=2 / PosRefine)
+python scripts/train_t2s_synthex.py
+python scripts/train_plugin_t2s_host.py
+python scripts/search_val_t2s_tlock.py
+python scripts/train_t2s_pos_refine.py
+
+# Real benchmarks (TCEP-Bench)
+python scripts/prepare_e4gen_transport.py && python scripts/eval_tcep_bench.py
+python scripts/prepare_trace_precip.py && python scripts/eval_trace_tcep.py
 ```
 
-Suggested run order:
-
-```bash
-python scripts/build_synthex.py
-python scripts/build_spectral_kernels.py
-python scripts/train_synthex_evaluators.py
-python scripts/train_verbalts_host.py
-python scripts/train_plugin.py
-python scripts/eval_synthex.py
-```
-
-Visual checks: `vis_synthex_samples.py`, `check_synthex_stft_separation.py`, `vis_verbalts_v0.py`, `vis_plugin_vs_v0.py`, `vis_v31_rescue_cases.py`.
-
-## Synth-EX splits
-
-`train` / `val` / `test_id` / `test_extreme` / `test_morph_sub` / `test_cf`  
-Length 128, three stages, dual thresholds \(\theta_{\mathrm{vis}}=0.45\), \(\theta_{\mathrm{ext}}=1.8\). See `data/synth-ex/meta.json`.
-
-## Results
-
-### 120-step host + Plugin V3 (latest)
-
-Same frozen host, **120-step** DDIM. **V0** = host only (`outputs/verbalts_host/eval120_*.json`); **Plugin V3** = SBD/SEE + hard addressing + `t_lock` anti-pushback (`outputs/host120_plugin_v3/`). Bold = better of the two on that split.
-
-| 测试集 | 版本 | CTTP ↑ | J-FTSD ↓ | ACCR-All ↑ | ACCR-Seg ↑ |
-|--------|------|--------:|---------:|-----------:|-----------:|
-| test_id | VerbalTS V0 (120-step) | 56.02 | 0.332 | 0.606 | 0.424 |
-| test_id | + Plugin V3（SBD/SEE +硬寻址 + t_lock） | **62.39** | **0.271** | **0.654** | **0.499** |
-| test_extreme | VerbalTS V0 (120-step) | 47.36 | 0.660 | 0.460 | 0.262 |
-| test_extreme | + Plugin V3（SBD/SEE +硬寻址 + t_lock） | **53.29** | **0.607** | **0.511** | **0.360** |
-| test_morph_sub | VerbalTS V0 (120-step) | 53.67 | 0.527 | 0.590 | 0.392 |
-| test_morph_sub | + Plugin V3（SBD/SEE +硬寻址 + t_lock） | **62.61** | **0.468** | **0.674** | **0.502** |
-| test_cf | VerbalTS V0 (120-step) | 57.03 | 0.573 | 0.670 | 0.551 |
-| test_cf | + Plugin V3（SBD/SEE +硬寻址 + t_lock） | **61.93** | **0.530** | **0.724** | **0.633** |
-
-| 测试集 | 版本 | Extreme-Hit ↑ | Sub-Compliance ↑ | Double-Peak-Recall ↑ | False-Trigger-Rate ↓ | FID ↓ |
-|--------|------|-------------:|-----------------:|---------------------:|---------------------:|------:|
-| test_id | VerbalTS V0 (120-step) | 0.221 | 0.553 | 0.152 | **0.357** | **0.066** |
-| test_id | + Plugin V3 | **0.251** | **0.786** | **0.269** | 0.362 | 0.088 |
-| test_extreme | VerbalTS V0 (120-step) | 0.281 | 0.543 | 0.241 | 0.632 | **0.161** |
-| test_extreme | + Plugin V3 | **0.287** | **0.651** | **0.315** | **0.585** | 0.193 |
-| test_morph_sub | VerbalTS V0 (120-step) | — | 0.525 | 0.136 | **0.420** | **0.085** |
-| test_morph_sub | + Plugin V3 | — | **0.811** | **0.326** | 0.437 | 0.112 |
-| test_cf | VerbalTS V0 (120-step) | **0.244** | 0.440 | 0.148 | 0.323 | **0.094** |
-| test_cf | + Plugin V3 | 0.216 | **0.832** | **0.408** | **0.316** | 0.110 |
-
-Plugin V3.1 rescue cases: frozen VerbalTS misses the captioned event in the pink window; gated STFT affine recovers it. Grey dashed = host, red = host + plugin, red dotted = \(\theta_{\mathrm{ext}}=1.8\).
-
-![Plugin V3.1 six-panel rescue cases](outputs/synthex_diag/v31_rescue_cases.png)
-
-### 50-step host + Plugin V1 / V2
-
-Frozen VerbalTS host on Synth-EX, **50-step** DDIM. **V0** = host only; **Plugin V1** = fixed window + soft addressing; **Plugin V2** = SBD/SEE + hard addressing. Bold = best of the three on that split (CTTP / ACCR higher better; J-FTSD lower better). Source JSON: `outputs/verbalts_host/`, `outputs/verbalts_plus_plugin/`, `outputs/verbalts_plus_plugin_v2/`.
-
-| 测试集 | 版本 | CTTP ↑ | J-FTSD ↓ | ACCR-All ↑ | ACCR-Seg ↑ |
-|--------|------|--------:|---------:|-----------:|-----------:|
-| test_id | VerbalTS V0 | 33.11 | 0.765 | 0.390 | 0.203 |
-| test_id | + Plugin V1（固定窗+软寻址） | **41.39** | **0.650** | 0.444 | 0.286 |
-| test_id | + Plugin V2（SBD/SEE +硬寻址） | 41.31 | **0.650** | **0.446** | **0.294** |
-| test_extreme | VerbalTS V0 | 32.49 | 1.104 | 0.344 | 0.150 |
-| test_extreme | + Plugin V1 | 39.55 | **0.987** | 0.399 | **0.242** |
-| test_extreme | + Plugin V2（SBD/SEE +硬寻址） | **39.67** | 0.998 | **0.404** | 0.233 |
-| test_morph_sub | VerbalTS V0 | 25.82 | 0.899 | 0.405 | 0.173 |
-| test_morph_sub | + Plugin V1 | 35.18 | 0.811 | 0.469 | 0.291 |
-| test_morph_sub | + Plugin V2（SBD/SEE +硬寻址） | **36.17** | **0.806** | **0.475** | **0.299** |
-| test_cf | VerbalTS V0 | 23.33 | 0.911 | 0.393 | 0.226 |
-| test_cf | + Plugin V1 | 29.04 | 0.845 | 0.445 | 0.339 |
-| test_cf | + Plugin V2（SBD/SEE +硬寻址） | **29.93** | **0.839** | **0.452** | **0.353** |
-
-Event-level and FID (same JSON). Extreme-Hit is undefined on `test_morph_sub` (no extreme events).
-
-| 测试集 | 版本 | Extreme-Hit ↑ | Sub-Compliance ↑ | Double-Peak-Recall ↑ | False-Trigger-Rate ↓ | FID ↓ |
-|--------|------|-------------:|-----------------:|---------------------:|---------------------:|------:|
-| test_id | VerbalTS V0 | 0.396 | 0.697 | 0.176 | 0.783 | 0.392 |
-| test_id | + Plugin V1 | 0.413 | **0.857** | 0.348 | **0.776** | **0.356** |
-| test_id | + Plugin V2 | **0.464** | 0.840 | **0.375** | 0.776 | 0.356 |
-| test_extreme | VerbalTS V0 | 0.378 | 0.591 | 0.179 | 0.913 | 0.545 |
-| test_extreme | + Plugin V1 | 0.421 | **0.719** | 0.379 | **0.907** | **0.508** |
-| test_extreme | + Plugin V2 | **0.493** | 0.679 | **0.384** | 0.908 | 0.510 |
-| test_morph_sub | VerbalTS V0 | — | 0.737 | 0.131 | **0.805** | 0.372 |
-| test_morph_sub | + Plugin V1 | — | 0.869 | 0.372 | **0.805** | **0.356** |
-| test_morph_sub | + Plugin V2 | — | **0.888** | **0.406** | 0.810 | 0.362 |
-| test_cf | VerbalTS V0 | 0.332 | 0.738 | 0.144 | 0.759 | 0.341 |
-| test_cf | + Plugin V1 | 0.336 | **0.906** | 0.556 | 0.743 | **0.313** |
-| test_cf | + Plugin V2 | **0.432** | 0.898 | **0.596** | **0.740** | 0.314 |
-
-## License
-
-MIT. Third-party papers, VerbalTS, and E4GEN remain under their own terms.
+*Weights (`.pt`), arrays (`.npy`/`.npz`), and vendor host checkouts (`VerbalTS`, `T2S`) are not committed; all result JSON summaries and figures are tracked under `outputs/`.*

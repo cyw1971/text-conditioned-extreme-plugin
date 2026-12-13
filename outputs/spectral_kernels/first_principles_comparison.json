@@ -1,0 +1,50 @@
+{
+  "P1_sharpness": {
+    "stft_kmeans": {
+      "hf_energy_ratio_vs_ref": 1.1971601022842162,
+      "max_slope_vs_ref": 1.8729398385536036,
+      "istft_roundtrip_retention": 0.7671610116958618
+    },
+    "kshape_stft": {
+      "hf_energy_ratio_vs_ref": 2.0877478053743506,
+      "max_slope_vs_ref": 2.0897370406187146,
+      "istft_roundtrip_retention": 0.790156364440918
+    },
+    "cdl_stft": {
+      "hf_energy_ratio_vs_ref": 4.296930412476613,
+      "max_slope_vs_ref": 2.9730597627816135,
+      "istft_roundtrip_retention": 0.8612408638000488
+    }
+  },
+  "P2_val_reconstruction": {
+    "stft_kmeans": {
+      "top1_l1": 0.2764993438497186,
+      "top1_slope_l1": 0.065726656075567,
+      "top1_double_l1": 0.301807541847229,
+      "top3_omp_l1": 0.3003353477269411,
+      "top3_omp_slope_l1": 0.05733723628334701,
+      "top3_omp_double_l1": 0.32149085819721224
+    },
+    "kshape_stft": {
+      "top1_l1": 0.27623289249837396,
+      "top1_slope_l1": 0.0652445070631802,
+      "top1_double_l1": 0.3011902493238449,
+      "top3_omp_l1": 0.2989752887189388,
+      "top3_omp_slope_l1": 0.06530330812558532,
+      "top3_omp_double_l1": 0.3207757413387299
+    },
+    "cdl_stft": {
+      "top1_l1": 0.2763225264847279,
+      "top1_slope_l1": 0.07371564214117825,
+      "top1_double_l1": 0.3011851319670677,
+      "top3_omp_l1": 0.30330022413283586,
+      "top3_omp_slope_l1": 0.08300373212434352,
+      "top3_omp_double_l1": 0.32453867465257646
+    }
+  },
+  "P3_jitter_stress": {
+    "sharp_jitter_raw_peak_stft_kmeans": 0.16431953012943268,
+    "sharp_jitter_raw_peak_kshape": 0.7025302052497864,
+    "peak_retention_gain_ratio": 4.275390787062324
+  }
+}

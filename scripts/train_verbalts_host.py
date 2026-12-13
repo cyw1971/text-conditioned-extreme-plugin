@@ -163,21 +163,27 @@ def main() -> None:
     parser.add_argument("--batch_size", type=int, default=128)
     parser.add_argument("--lr", type=float, default=2e-3)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--data_dir", type=Path, default=DATA)
+    parser.add_argument("--out_dir", type=Path, default=OUT)
+    parser.add_argument("--test_splits", nargs="+", default=["test_id", "test_extreme", "test_morph_sub", "test_cf"])
     args = parser.parse_args()
+
+    data_dir: Path = args.data_dir
+    out_dir: Path = args.out_dir
 
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
-    OUT.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     device_str = "cuda:0" if torch.cuda.is_available() else "cpu"
     device = torch.device(device_str)
 
     # Load train/val
-    tr_x = np.load(DATA / "train_ts.npy").astype(np.float32)  # (N, 128, 1)
+    tr_x = np.load(data_dir / "train_ts.npy").astype(np.float32)  # (N, 128, 1)
     tr_x = np.transpose(tr_x, (0, 2, 1))  # (N, 1, 128) for VerbalTS
-    va_x = np.load(DATA / "val_ts.npy").astype(np.float32)
+    va_x = np.load(data_dir / "val_ts.npy").astype(np.float32)
     va_x = np.transpose(va_x, (0, 2, 1))
-    tr_caps = [str(c) for c in np.load(DATA / "train_text_caps.npy", allow_pickle=True)]
-    va_caps = [str(c) for c in np.load(DATA / "val_text_caps.npy", allow_pickle=True)]
+    tr_caps = [str(c) for c in np.load(data_dir / "train_text_caps.npy", allow_pickle=True)]
+    va_caps = [str(c) for c in np.load(data_dir / "val_text_caps.npy", allow_pickle=True)]
 
     tr_ids, tr_mask, vocab = tokenize_text(tr_caps)
     va_ids, va_mask, _ = tokenize_text(va_caps, vocab=vocab)
@@ -224,16 +230,16 @@ def main() -> None:
         va_loss = float(np.mean(va_losses))
         if va_loss < best_val:
             best_val = va_loss
-            torch.save({"model": model.state_dict(), "vocab": vocab, "diff_cfg": diff_cfg, "cond_cfg": cond_cfg}, OUT / "best.pt")
+            torch.save({"model": model.state_dict(), "vocab": vocab, "diff_cfg": diff_cfg, "cond_cfg": cond_cfg}, out_dir / "best.pt")
         if ep % 5 == 0 or ep == 1:
             print(f"[VerbalTS-Host] epoch {ep:02d}/{args.epochs} train={np.mean(tr_losses):.4f} val={va_loss:.4f}", flush=True)
 
-    # Sample all 4 test splits using best checkpoint
-    ckpt = torch.load(OUT / "best.pt", map_location=device, weights_only=False)
+    # Sample test splits using best checkpoint
+    ckpt = torch.load(out_dir / "best.pt", map_location=device, weights_only=False)
     model.load_state_dict(ckpt["model"])
     model.eval()
-    for split in ("test_id", "test_extreme", "test_morph_sub", "test_cf"):
-        caps = [str(c) for c in np.load(DATA / f"{split}_text_caps.npy", allow_pickle=True)]
+    for split in args.test_splits:
+        caps = [str(c) for c in np.load(data_dir / f"{split}_text_caps.npy", allow_pickle=True)]
         ids, mask, _ = tokenize_text(caps, vocab=vocab)
         gens = []
         for i in range(0, len(caps), 128):
@@ -243,7 +249,7 @@ def main() -> None:
             out = model.sample_ddim((ib.shape[0], 1, 128), tp, ib, mb)
             gens.append(out[:, 0, :].cpu().numpy())
         gen_arr = np.concatenate(gens, axis=0).astype(np.float32)
-        np.save(OUT / f"gen_{split}.npy", gen_arr)
+        np.save(out_dir / f"gen_{split}.npy", gen_arr)
         print(f"Sampled {split}: {gen_arr.shape}", flush=True)
 
 

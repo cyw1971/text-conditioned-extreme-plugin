@@ -1,0 +1,26 @@
+{
+  "mu": 0.5100312829017639,
+  "sd": 1.8101178407669067,
+  "raw_threshold": 2.0,
+  "raw_severe": 8.0,
+  "splits": {
+    "train": {
+      "n": 16000,
+      "frac_gt_thr": 0.5635625,
+      "frac_gt_sev": 0.1668125,
+      "total_events": 14252
+    },
+    "val": {
+      "n": 1500,
+      "frac_gt_thr": 0.5573333333333333,
+      "frac_gt_sev": 0.176,
+      "total_events": 1328
+    },
+    "test": {
+      "n": 1000,
+      "frac_gt_thr": 0.563,
+      "frac_gt_sev": 0.166,
+      "total_events": 874
+    }
+  }
+}

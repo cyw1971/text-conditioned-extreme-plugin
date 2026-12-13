@@ -1,0 +1,110 @@
+{
+  "smooth_out": {
+    "test_id": {
+      "CTTP": 44.25711441040039,
+      "FID": 0.27077850564363626,
+      "J-FTSD": 0.5711889919929725,
+      "ACCR-All": 0.506397619047619,
+      "ACCR-Seg": 0.323,
+      "ACCR-Regime": 0.5228406909788867,
+      "ACCR-Bg": 0.77,
+      "Extreme-Hit": 0.7659574468085106,
+      "Sub-Compliance": 0.8289655172413793,
+      "Double-Peak-Recall": 0.2579787234042553,
+      "False-Trigger-Rate": 0.6231003039513677
+    },
+    "test_extreme": {
+      "CTTP": 44.81008529663086,
+      "FID": 0.4446912140155832,
+      "J-FTSD": 0.9408980039344774,
+      "ACCR-All": 0.506125,
+      "ACCR-Seg": 0.26266666666666666,
+      "ACCR-Regime": 0.5626666666666666,
+      "ACCR-Bg": 0.7865,
+      "Extreme-Hit": 0.8173445894090561,
+      "Sub-Compliance": 0.7452830188679245,
+      "Double-Peak-Recall": 0.31156716417910446,
+      "False-Trigger-Rate": 0.7746358183376179
+    },
+    "test_morph_sub": {
+      "CTTP": 40.0142707824707,
+      "FID": 0.2815674148842766,
+      "J-FTSD": 0.7309297141760638,
+      "ACCR-All": 0.520375,
+      "ACCR-Seg": 0.319,
+      "ACCR-Regime": 0.5396666666666666,
+      "ACCR-Bg": 0.7935,
+      "Extreme-Hit": NaN,
+      "Sub-Compliance": 0.8606620477290223,
+      "Double-Peak-Recall": 0.2699490662139219,
+      "False-Trigger-Rate": 0.6731334509112287
+    },
+    "test_cf": {
+      "CTTP": 38.69939041137695,
+      "FID": 0.2332662797642564,
+      "J-FTSD": 0.728758089712449,
+      "ACCR-All": 0.54225,
+      "ACCR-Seg": 0.405,
+      "ACCR-Regime": 0.5033333333333333,
+      "ACCR-Bg": 0.8065,
+      "Extreme-Hit": 0.8,
+      "Sub-Compliance": 0.9,
+      "Double-Peak-Recall": 0.262,
+      "False-Trigger-Rate": 0.5813333333333334
+    }
+  },
+  "hard": {
+    "test_id": {
+      "CTTP": 42.13965606689453,
+      "FID": 0.3525695563140472,
+      "J-FTSD": 0.6456335325125986,
+      "ACCR-All": 0.4975309523809524,
+      "ACCR-Seg": 0.32066666666666666,
+      "ACCR-Regime": 0.49942418426103646,
+      "ACCR-Bg": 0.7705,
+      "Extreme-Hit": 0.9659574468085106,
+      "Sub-Compliance": 0.6841379310344827,
+      "Double-Peak-Recall": 0.3882978723404255,
+      "False-Trigger-Rate": 0.6151975683890577
+    },
+    "test_extreme": {
+      "CTTP": 40.188819885253906,
+      "FID": 0.6933569102748265,
+      "J-FTSD": 1.177804282146056,
+      "ACCR-All": 0.503,
+      "ACCR-Seg": 0.24366666666666667,
+      "ACCR-Regime": 0.5973333333333334,
+      "ACCR-Bg": 0.7505,
+      "Extreme-Hit": 0.9662317728319263,
+      "Sub-Compliance": 0.5188679245283019,
+      "Double-Peak-Recall": 0.5783582089552238,
+      "False-Trigger-Rate": 0.7437874892887746
+    },
+    "test_morph_sub": {
+      "CTTP": 37.714691162109375,
+      "FID": 0.3329590064898267,
+      "J-FTSD": 0.7699523771982557,
+      "ACCR-All": 0.49075,
+      "ACCR-Seg": 0.313,
+      "ACCR-Regime": 0.4716666666666667,
+      "ACCR-Bg": 0.786,
+      "Extreme-Hit": NaN,
+      "Sub-Compliance": 0.7082371054657429,
+      "Double-Peak-Recall": 0.3684210526315789,
+      "False-Trigger-Rate": 0.6807760141093474
+    },
+    "test_cf": {
+      "CTTP": 36.05328369140625,
+      "FID": 0.26303530937472663,
+      "J-FTSD": 0.7593457670706765,
+      "ACCR-All": 0.54375,
+      "ACCR-Seg": 0.431,
+      "ACCR-Regime": 0.485,
+      "ACCR-Bg": 0.8009999999999999,
+      "Extreme-Hit": 0.976,
+      "Sub-Compliance": 0.684,
+      "Double-Peak-Recall": 0.492,
+      "False-Trigger-Rate": 0.5804444444444444
+    }
+  }
+}
