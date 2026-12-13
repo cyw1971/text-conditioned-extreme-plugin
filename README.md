@@ -6,9 +6,9 @@ Plug-and-play **STFT frequency-domain** extreme-value & local-morphology plugin 
 - **Decoupled intervention**: low-frequency trend frozen (`f=0, 1`), event-band (`f≥2`) erasure + prototype stamping + bounded complex residual, strictly isolated to text-specified event windows.
 - **Anti-pushback modes**: hyperparameter-free output-side smooth trust handover (`smooth_out`, via remaining noise ratio `λ_t = 1 - ᾱ_t` or `1 - t_rf`) and `val`-calibrated short-window locking (`t_lock`).
 - **Intra-segment position refinement (`PosRefine`)**: optional `+16`-param host energy/curvature position prior head + explicit anchor localization loss (`l_pos`).
-- **Benchmark**: **TCEP-Bench** (Text-Conditioned Extreme Preservation Benchmark) bridging EVT tail statistics (`POT-Tail-W1`), E4GEN downstream utility (`TSTR-Ext-MSE`), conditional severity calibration (`Delta-Sev`), and ConTSG/VerbalTS alignment (`CTTP`, `J-FTSD`, `FID`, `ACCR-All`).
+- **Benchmark**: **TCEP-Bench** (Text-Conditioned Extreme Preservation Benchmark) combining EVT tail statistics (`POT-Tail-W1`), downstream extreme reconstruction utility (`TSTR-Ext-MSE`), conditional severity calibration (`Delta-Sev`), and semantic/distribution alignment (`CTTP`, `J-FTSD`, `FID`, `ACCR-All`).
 
-> Previous V1/V2 prototype tables have been removed from display; this README presents only the latest **V3.1** (`k-Shape -> STFT`) results across **`Synth-EX`**, **`E4GEN-Transportation`**, and **`TRACE-Precip`**.
+> Previous V1/V2 prototype tables have been removed from display; this README presents only the latest **V3.1** (`k-Shape -> STFT`) results across **`Synth-EX`**, **`Transportation`**, and **`Precipitation`**.
 
 ## Layout
 
@@ -16,7 +16,7 @@ Plug-and-play **STFT frequency-domain** extreme-value & local-morphology plugin 
 src/synthex/          Synth-EX generator & CTTP / J-FTSD / ACCR evaluators
 src/plugin/           text gate, STFT/ISTFT, SBD/SEE scheduler, affine injector Π_ψ (+ PosRefine)
 scripts/              dataset prep, k-Shape kernels, VerbalTS/T2S hosts, plugin training, TCEP-Bench, SIST baseline
-data/                 meta.json for Synth-EX, E4GEN-Transportation, TRACE-Precip (arrays gitignored)
+data/                 meta.json for Synth-EX, Transportation, Precipitation (arrays gitignored)
 outputs/              tracked eval JSON summaries and diagnostic/distribution PNG figures
 ```
 
@@ -38,7 +38,7 @@ Same frozen `VerbalTS` diffusion backbone with pretrained **`Qwen3-Embedding-0.6
 | Method | `CTTP ↑` | `J-FTSD ↓` | `FID ↓` | `ACCR-All ↑` | `Extreme-Hit ↑` | `Sub-Comp ↑` | `Dbl-Recall ↑` | `FTR ↓` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `V0 (VerbalTS-Qwen3)` | `38.68` | `0.627` | `0.273` | `0.4574` | `0.2766` | `0.6979` | `0.1330` | `0.6322` |
-| `SIST (val-best)` | `35.98` (`-2.70`) | `0.687` (`+0.060`) | `0.324` (`+0.051`) | `0.4244` (`-3.30 pp`) | `0.3447` (`+6.81 pp`) | `0.6855` (`-1.24 pp`) | `0.1809` (`+4.79 pp`) | `0.7100` (`+7.78 pp`) |
+| `Latent-Steering (val-best)` | `35.98` (`-2.70`) | `0.687` (`+0.060`) | `0.324` (`+0.051`) | `0.4244` (`-3.30 pp`) | `0.3447` (`+6.81 pp`) | `0.6855` (`-1.24 pp`) | `0.1809` (`+4.79 pp`) | `0.7100` (`+7.78 pp`) |
 | `V3.1 (t_lock=4)` | `42.14` (`+3.46`) | `0.646` (`+0.019`) | `0.353` (`+0.080`) | `0.4975` (`+4.01 pp`) | **`0.9660`** (`+68.94 pp`) | `0.6841` (`-1.38 pp`) | `0.3883` (`+25.53 pp`) | **`0.6152`** (`-1.70 pp`) |
 | `V3.1 (smooth_out)` | `44.26` (`+5.58`) | `0.571` (`-0.056`) | `0.271` (`-0.002`) | `0.5064` (`+4.90 pp`) | `0.7660` (`+48.94 pp`) | **`0.8290`** (`+13.11 pp`) | `0.2580` (`+12.50 pp`) | `0.6231` (`-0.91 pp`) |
 | **`V3.1 (smooth_out) + PosRefine`** | **`45.61`** (`+6.93`) | **`0.533`** (`-0.094`) | **`0.250`** (`-0.023`) | **`0.5138`** (`+5.64 pp`) | `0.4894` (`+21.28 pp`) | `0.8207` (`+12.28 pp`) | **`0.4202`** (`+28.72 pp`) | `0.6237` (`-0.85 pp`) |
@@ -47,7 +47,7 @@ Same frozen `VerbalTS` diffusion backbone with pretrained **`Qwen3-Embedding-0.6
 | Method | `CTTP ↑` | `J-FTSD ↓` | `FID ↓` | `ACCR-All ↑` | `Extreme-Hit ↑` | `Sub-Comp ↑` | `Dbl-Recall ↑` | `FTR ↓` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `V0 (VerbalTS-Qwen3)` | `34.88` | `0.912` | **`0.364`** | `0.3820` | `0.2878` | `0.6377` | `0.1698` | `0.7849` |
-| `SIST (val-best)` | `32.52` (`-2.36`) | `1.009` (`+0.097`) | `0.443` (`+0.079`) | `0.3701` (`-1.19 pp`) | `0.3492` (`+6.14 pp`) | `0.6321` (`-0.56 pp`) | `0.1866` (`+1.68 pp`) | `0.8672` (`+8.23 pp`) |
+| `Latent-Steering (val-best)` | `32.52` (`-2.36`) | `1.009` (`+0.097`) | `0.443` (`+0.079`) | `0.3701` (`-1.19 pp`) | `0.3492` (`+6.14 pp`) | `0.6321` (`-0.56 pp`) | `0.1866` (`+1.68 pp`) | `0.8672` (`+8.23 pp`) |
 | `V3.1 (t_lock=4)` | `40.19` (`+5.31`) | `1.178` (`+0.266`) | `0.693` (`+0.329`) | `0.5030` (`+12.10 pp`) | **`0.9662`** (`+67.84 pp`) | `0.5189` (`-11.88 pp`) | **`0.5784`** (`+40.86 pp`) | **`0.7438`** (`-4.11 pp`) |
 | `V3.1 (smooth_out)` | **`44.81`** (`+9.93`) | `0.941` (`+0.029`) | `0.445` (`+0.081`) | **`0.5061`** (`+12.41 pp`) | `0.8173` (`+52.95 pp`) | `0.7453` (`+10.76 pp`) | `0.3116` (`+14.18 pp`) | `0.7746` (`-1.03 pp`) |
 | **`V3.1 (smooth_out) + PosRefine`** | `41.50` (`+6.62`) | **`0.872`** (`-0.040`) | `0.391` (`+0.027`) | `0.4734` (`+9.14 pp`) | `0.5288` (`+24.10 pp`) | **`0.8094`** (`+17.17 pp`) | `0.3694` (`+19.96 pp`) | `0.7849` (`0.00 pp`) |
@@ -56,7 +56,7 @@ Same frozen `VerbalTS` diffusion backbone with pretrained **`Qwen3-Embedding-0.6
 
 ### 3. `Synth-EX` — Frozen `T2S` Host (Flow Matching / Rectified Flow DiT)
 
-Official `T2S` LA-VAE (`va_mse = 0.00038`) + Rectified Flow DiT conditioned on ConTSG-style pooled `Qwen3-Embedding-0.6B` (`1024→128`). Optimal `t_lock = 2` selected strictly on `val` (`N=512`).
+Official `T2S` LA-VAE (`va_mse = 0.00038`) + Rectified Flow DiT conditioned on sentence-pooled `Qwen3-Embedding-0.6B` (`1024→128`). Optimal `t_lock = 2` selected strictly on `val` (`N=512`).
 
 | Split | Method | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` | `Extreme-Hit ↑` | `Sub-Comp ↑` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -79,7 +79,7 @@ Official `T2S` LA-VAE (`va_mse = 0.00038`) + Rectified Flow DiT conditioned on C
 
 ### 4. Real Heavy-Tailed Benchmarks (`TCEP-Bench`, Frozen `VerbalTS` Host)
 
-#### `E4GEN-Transportation` (`train=960 / val=120 / test=240`, official threshold `0.097`)
+#### `Transportation` (`train=960 / val=120 / test=240`, threshold `0.097`)
 | Method | `Ext-F1 ↑` | `Norm-FAR ↓` | `Sev-Hit ↑` | `Delta-Sev ↑` | `Seg-Acc ↑` | `Peak-Amp-MAE ↓` | `POT-Tail-W1 ↓` | `TSTR-Ext-MSE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` | `ACF-MAE ↓` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `GT (Oracle)` | `1.0000` | `0.0000` | `1.0000` | `+0.0893` | `1.0000` | `0.0000` | `0.0000` | `0.7080` | `73.28` | `0.0477` | `0.8368` | `0.0000` |
@@ -87,9 +87,9 @@ Official `T2S` LA-VAE (`va_mse = 0.00038`) + Rectified Flow DiT conditioned on C
 | `V3.1 (t_lock=4)` | **`0.8596`** | **`0.4231`** | **`0.9811`** | **`+0.1064`** | **`0.6842`** | `0.1872` | `0.0327` | **`0.7119`** | `36.40` | `0.4535` | **`0.7007`** | `0.2483` |
 | **`V3.1 (smooth_out)`** | `0.8323` | **`0.4231`** | `0.8208` | **`+0.0960`** | `0.5714` | **`0.1727`** | **`0.0314`** | `0.7265` | `39.65` | `0.3248` | `0.6674` | **`0.1417`** |
 
-![E4GEN-Transportation extreme preservation distributions](outputs/transport_plugin_v31/extreme_preservation_distributions.png)
+![Transportation extreme preservation distributions](outputs/transport_plugin_v31/extreme_preservation_distributions.png)
 
-#### `TRACE-Precip` (`train=16000 / val=1500 / test=1000`, threshold `2.0 mm/hr`)
+#### `Precipitation` (`train=16000 / val=1500 / test=1000`, threshold `2.0 mm/hr`)
 | Method | `Ext-F1 ↑` | `Norm-FAR ↓` | `Seg-Acc ↑` | `Peak-Loc-MAE ↓` | `Peak-Amp-MAE ↓` | `POT-Tail-W1 ↓` | `TSTR-Ext-MSE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` | `ACF-MAE ↓` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `GT (Oracle)` | `1.0000` | `0.0000` | `1.0000` | `0.00` | `0.00` | `0.0000` | `1.1118` | `74.16` | `0.0161` | `0.9250` | `0.0000` |
@@ -97,7 +97,7 @@ Official `T2S` LA-VAE (`va_mse = 0.00038`) + Rectified Flow DiT conditioned on C
 | `V3.1 (t_lock=4)` | **`0.8942`** | `0.1945` | **`0.5038`** | **`31.57`** | `7.53` | **`0.7364`** | `1.4377` | **`31.51`** | `0.4760` | **`0.7030`** | `0.0547` |
 | **`V3.1 (smooth_out)`** | `0.8408` | `0.1945` | `0.4023` | `36.48` | **`7.06`** | `0.7861` | `1.1962` | `29.96` | `0.3997` | `0.6720` | **`0.0486`** |
 
-![TRACE-Precip extreme preservation distributions](outputs/trace_plugin_v31/extreme_preservation_distributions.png)
+![Precipitation extreme preservation distributions](outputs/trace_plugin_v31/extreme_preservation_distributions.png)
 
 ## Reproducibility
 
