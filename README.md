@@ -63,10 +63,10 @@ Deltas in parentheses are relative to each frozen host baseline **`V0`**.
 | Dataset | Setting | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` | `Extreme-Hit ↑` | `Sub-Comp ↑` | `FTR ↓` | `Seg-Acc ↑` | `ACF-MAE ↓` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`Transportation`** | Real morphological (**3-seed mean**) | **`+1.80`** (`27.38→29.18`) | **`-0.004`** (`0.379→0.375`) | **`+1.28 pp`** (`0.6606→0.6734`) | **`+9.92 pp`** (`0.6718→0.7710`) | `-0.52 pp` (`0.2344→0.2292`) | `+0.32 pp` (`0.2514→0.2546`) | **`+0.75 pp`** (`0.5113→0.5188`) | `+0.0135` (`0.1336→0.1471`) |
+| **`Precipitation`** | Real 16k w/ event cues (**3-seed mean**) | **`+0.76`** (`36.60→37.36`) | `+0.006` (`0.290→0.296`) | **`+0.55 pp`** (`0.6851→0.6906`) | **`+2.42 pp`** (`0.2995→0.3237`) | **`+2.01 pp`** (`0.4825→0.5026`) | **`-0.05 pp`** (`0.2136→0.2131`) | **`+4.45 pp`** (`0.3697→0.4142`) | `+0.0014` (`0.0481→0.0495`) |
 | **`Synth-EX`** | Synthetic `test_id` (1-seed) | **`+2.90`** (`38.68→41.58`) | **`-0.023`** (`0.627→0.604`) | **`+2.34 pp`** (`0.4574→0.4808`) | **`+28.51 pp`** (`0.2766→0.5617`) | **`+3.59 pp`** (`0.6979→0.7338`) | **`-1.15 pp`** (`0.6322→0.6207`) | — | `-0.0059` (vs `smooth_out`) |
-| **`Precip-Pure`** *(robustness)* | Unaugmented narratives (**3-seed mean**) | **`+0.29`** (`30.15→30.44`) | `+0.002` (`0.400→0.402`) | **`+0.01 pp`** (`0.6265→0.6266`) | **`+6.28 pp`** (`0.1618→0.2246`) | `-0.16 pp` (`0.3055→0.3039`) | `+0.14 pp` (`0.2539→0.2553`) | **`+0.07 pp`** (`0.3615→0.3622`) | `+0.0013` (`0.0143→0.0156`) |
 
-> On `Precip-Pure`, raw weather narratives omit explicit event locations (hard regex triggers only `3.70%` of the time). Even under this underspecified regime, unified `LSIH-Seg3` preserves intrinsic host quality while still lifting `Extreme-Hit` (`+6.28 pp`) and `CTTP` (`+0.29`).
+> On unaugmented `Precipitation` narratives without location cues (`Precip-Pure`, 3-seed mean), hard regex triggers only `3.70%` of the time; unified `LSIH-Seg3 + spec_tlock4` still preserves host quality (`J-FTSD +0.002`, `ACF-MAE +0.0013`) while improving `Extreme-Hit` (`+6.28 pp`) and `CTTP` (`+0.29`).
 
 ---
 

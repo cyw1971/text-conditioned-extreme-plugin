@@ -290,6 +290,17 @@
               <td>+0.32 pp</td>
             </tr>
             <tr class="highlight">
+              <td>Precipitation (16k)</td>
+              <td>3-seed mean</td>
+              <td class="pos">+0.76</td>
+              <td>+0.006</td>
+              <td class="pos">+0.55 pp</td>
+              <td class="pos">+2.42 pp</td>
+              <td class="pos">+2.01 pp</td>
+              <td class="pos">+4.45 pp</td>
+              <td class="pos">-0.05 pp</td>
+            </tr>
+            <tr class="highlight">
               <td>Synth-EX (test_id)</td>
               <td>1-seed</td>
               <td class="pos">+2.90</td>
@@ -300,22 +311,11 @@
               <td>—</td>
               <td class="pos">-1.15 pp</td>
             </tr>
-            <tr>
-              <td>Precip-Pure (robustness)</td>
-              <td>3-seed mean</td>
-              <td class="pos">+0.29</td>
-              <td>+0.002</td>
-              <td class="pos">+0.01 pp</td>
-              <td class="pos">+6.28 pp</td>
-              <td>-0.16 pp</td>
-              <td class="pos">+0.07 pp</td>
-              <td>+0.14 pp</td>
-            </tr>
           </tbody>
         </table>
       </div>
       <div class="note">
-        All deltas are relative to the frozen host baseline <code>V0</code>. On <code>Precip-Pure</code>, raw weather narratives omit explicit event locations (hard regex triggers only <code>3.70%</code>); SpecEX preserves intrinsic host quality while still lifting <code>Extreme-Hit</code> (+6.28 pp) and <code>CTTP</code> (+0.29).
+        All deltas are relative to the frozen host baseline <code>V0</code>. Even on unaugmented narratives without location cues (<code>Precip-Pure</code>, 3-seed mean), unified <code>LSIH-Seg3 + spec_tlock4</code> preserves intrinsic host quality (<code>J-FTSD +0.002</code>, <code>ACF-MAE +0.0013</code>) while improving <code>Extreme-Hit</code> (+6.28 pp) and <code>CTTP</code> (+0.29).
       </div>
 
       <h3>2. Extreme Preservation Distributions on Real Heavy-Tailed Benchmarks</h3>
