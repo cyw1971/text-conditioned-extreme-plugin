@@ -1,37 +1,36 @@
-# Version Evolution (`V1` → Current)
+# Version History (`V1` -> Current)
 
-记录各版本的核心改动与设计理由。
+Core changes and rationale for each iteration.
 
----
+## `V1` - Fixed window + soft addressing
+- Frozen-host STFT editing on `x0_hat` (low-freq `f=0, 1` kept fixed), fixed diffusion step window, `STFT-KMeans` kernel bank, and soft `softmax` stamping.
+- Validates plug-and-play frequency-domain control without retraining the host.
 
-## `V1` — 固定窗 + 软寻址原型
-- **改动**：在冻结宿主 `x0_hat` 上做 STFT 频域分离（冻结低频 `f=0,1`），固定扩散步窗介入，使用 `STFT-KMeans` 核库与软寻址 `softmax` 混合冲压。
-- **理由**：验证“零挂钩、仅编辑 `x0_hat` 频域事件带”即可在不重训宿主的前提下增强局部形态与极值。
+## `V2` - `SBD/SEE` gating + hard addressing
+- Replaced the fixed step window with spectral-band deviation/energy (`SBD/SEE`) gating and switched inference-time frame selection to 1-hot `argmax`.
+- Reduces early-step background drift and prevents cross-frame peak smearing.
 
-## `V2` — `SBD/SEE` 动态定窗 + 硬寻址
-- **改动**：用谱带偏差/能量（`SBD/SEE`）动态控制介入时机；推理期改为 1-hot 硬帧寻址 `argmax` 盖章。
-- **理由**：避免固定步窗过早干扰背景，消除训练软寻址在推理期跨帧平均导致的峰形展宽。
+## `V3` - Anti-pushback lock (`t_lock`) + peak prominence loss
+- Added `l_ext_peak` loss and short-window locking (`step <= t_lock`) inside the event mask.
+- Stops the frozen host from flattening injected spikes during the final denoising steps.
 
-## `V3` — 抗削峰锁定（`t_lock`）+ 强极值突出度损失
-- **改动**：新增 `l_ext_peak` 损失；采样末段（`step <= t_lock`）在事件窗内用上一步插件输出 `x0_prev` 覆盖输入 `x0_hat`。
-- **理由**：冻结宿主具有均值平滑惯性，会在最后几步把已注入的极值峰削平。
+## `V3.1` - Pretrained text adapter + cross-paradigm validation
+- Connected frozen `Qwen3-Embedding-0.6B` with a lightweight MLP adapter; validated across Diffusion (`VerbalTS`), Flow Matching (`T2S`), and real heavy-tailed datasets (`Transportation`, `Precipitation`).
+- Confirms extreme smoothing is shared across both paradigms and the plugin transfers without host retraining.
 
-## `V3.1` — 预训练文本编码器适配 + 跨范式验证
-- **改动**：宿主与插件前端接入冻结 `Qwen3-Embedding-0.6B` + MLP 适配器；在 `Diffusion (VerbalTS)` 与 `Flow Matching (T2S)` 两类宿主及真实重尾集（`Transportation`、`Precipitation`）上完成闭环验证。
-- **理由**：排除闭集小词表限制，证明“极值削峰”是跨范式共性问题，且插件具备即插即用通用性。
+## `V3.1` - `k-Shape (SBD) -> STFT` kernel bank
+- Replaced default complex `STFT-KMeans` with time-domain `k-Shape` shift-aligned centroids transformed to STFT (legacy `--method stft_kmeans` retained behind a switch).
+- Avoids phase cancellation under sub-frame jitter (`4.28x` peak retention).
 
-## `V3.1` 升级 A — `k-Shape (SBD) → STFT` 核库（保留开关）
-- **改动**：将默认核构建从复数 `STFT-KMeans` 替换为时域 `k-Shape` 互相关对齐求质心后再转 STFT（保留 `--method stft_kmeans` 开关）。
-- **理由**：直接对带亚帧抖动的复数谱做欧氏均值会发生相位相消；第一性原理测试显示 `k-Shape` 将抖动峰值保持率提升 `4.28×`。
+## `V3.1` - Output-side smooth handover (`smooth_out`)
+- Blends `x0_plugin` with `x0_prev` at the output using the remaining noise ratio (`1 - alpha_bar_t` for Diffusion, `1 - t_rf` for Flow Matching) while keeping the plugin input as fresh `x0_hat`.
+- Avoids input-side compounding overshoot and preserves autocorrelation (`ACF-MAE`).
 
-## `V3.1` 升级 B — 输出端平滑信任接管（`smooth_out`）
-- **改动**：在**输出端**用扩散/流匹配自带剩余噪声比例 `λ_t`（`1 - ᾱ_t` 或 `1 - t_rf`）混合 `x0_plugin` 与 `x0_prev`，输入端始终保留新鲜 `x0_hat`；与验证集校准的 `t_lock`（如 `T2S` 最优 `t_lock=2`）并存为工程开关。
-- **理由**：输入端长窗锁定会产生正反馈叠冲过冲与自相关破坏；输出端平滑接管无额外超参，可兼顾尾部分布保真与 `ACF-MAE`。
+## `V3.1` - Intra-segment refinement (`PosRefine`)
+- Added optional `use_pos_refine` (`+16` params) feeding host high-frequency energy and low-frequency slope cues into the frame scorer with explicit anchor supervision (`l_pos`).
+- Improves `CTTP`, `J-FTSD`, `ACCR-All`, and `Sub-Comp` with a conservative trade-off on `Extreme-Hit`.
 
-## `V3.1` 升级 C — 段内位置细化（`PosRefine`）
-- **改动**：新增 `use_pos_refine` 开关（仅 `+16` 参数）：为位置头注入宿主高频能量与低频曲率线索，并增加显式锚点帧交叉熵损失 `l_pos`。
-- **理由**：原位置头无显式监督且缺少宿主上下文线索，导致 `Peak-Loc-MAE` 偏大；加入后在两大宿主上显著改善 `CTTP`、`J-FTSD`、`ACCR-All` 与 `Sub-Comp`。
-
-## `V4 (In Progress)` — 可微语义意图头（`LSIH`）
-- **改动**：用基于冻结 `Qwen3` token 的轻量 `LearnableSemanticIntentHead` 替换硬正则 `text_parser.py`，同时支持可配置分段数（`n_segments=3/4`）与无固定分段帧级连续门控（`frame`，33 帧）。
-- **理由**：硬正则在同义改写、非形态学叙述与罕见长尾词上会直接失效；`LSIH` 以波形真值监督，在不引入外部大模型的前提下打通开放域自然语言控制。
+## `V4` - Unified single-stage `LSIH-Seg3` + `thresh_0.35` + `spec_tlock4`
+- Replaced brittle regex parsing with a lightweight waveform-supervised cross-attention head (`LSIH-Seg3`, `<40K` params), trained in one unweighted end-to-end stage on pure text (no `x0_hat` shortcut leakage).
+- Added inference-time `thresh_0.35` de-dilution (stops `p_none` from shrinking `g_ext`) and band-decoupled handover `spec_tlock4` (keeps `f <= 1` always fresh from host background, protects only `f >= 2`).
+- Improves `Transportation` (3-seed mean: `CTTP +1.80`, `J-FTSD -0.004`, `ACCR-All +1.28 pp`, `Extreme-Hit +9.92 pp`, `Seg-Acc +0.75 pp`), `Synth-EX`, and holds up on unaugmented `Precip-Pure` (`Extreme-Hit +6.28 pp`, `CTTP +0.29`).

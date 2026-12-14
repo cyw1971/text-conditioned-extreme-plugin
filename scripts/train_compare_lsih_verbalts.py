@@ -122,10 +122,20 @@ class LSIHExtremePlugin(nn.Module):
         n_steps: int = 50,
         mode: str = "segment",
         n_segments: int = 3,
+        gain_mode: str = "soft",
+        gain_temp: float = 0.25,
+        tau_ext: float = 0.30,
+        tau_sub: float = 0.35,
+        use_host_cue: bool = False,
     ):
         super().__init__()
         self.mode = mode
         self.n_segments = n_segments
+        self.gain_mode = gain_mode
+        self.gain_temp = float(gain_temp)
+        self.tau_ext = float(tau_ext)
+        self.tau_sub = float(tau_sub)
+        self.use_host_cue = bool(use_host_cue)
         self.d_model = d_model
         self.n_freq_ev = N_FREQ - 2
         self.n_kernels = kernels_real.shape[0]
@@ -158,7 +168,10 @@ class LSIHExtremePlugin(nn.Module):
             nn.LeakyReLU(0.2),
             nn.Linear(256, d_model),
         )
-        self.lsih = LearnableSemanticIntentHead(d_model=d_model, mode=mode, n_segments=n_segments, n_frames=N_FRAME)
+        self.lsih = LearnableSemanticIntentHead(
+            d_model=d_model, mode=mode, n_segments=n_segments, n_frames=N_FRAME,
+            use_host_cue=self.use_host_cue,
+        )
 
         self.step_emb = nn.Sequential(nn.Embedding(n_steps, d_model), nn.SiLU(), nn.Linear(d_model, d_model))
         self.in_conv = nn.Conv2d(8, d_model, kernel_size=3, padding=1)
@@ -184,12 +197,33 @@ class LSIHExtremePlugin(nn.Module):
         nn.init.zeros_(self.res_head.weight)
         nn.init.zeros_(self.res_head.bias)
 
-    def _soft_gain(self, z: torch.Tensor, reg_probs: torch.Tensor) -> torch.Tensor:
+    def _soft_gain(self, z: torch.Tensor, reg_probs: torch.Tensor, reg_logits: torch.Tensor | None = None) -> torch.Tensor:
         g_sub = THETA_VIS + (THETA_EXT - 0.10 - THETA_VIS) * torch.sigmoid(z)
         g_ext = THETA_EXT + 0.15 + F.softplus(z)
-        return reg_probs[:, 1] * g_sub + reg_probs[:, 2] * g_ext
+        if self.training or self.gain_mode == "soft":
+            return reg_probs[:, 1] * g_sub + reg_probs[:, 2] * g_ext
+        if self.gain_mode == "temp":
+            if reg_logits is not None:
+                p = F.softmax(reg_logits / self.gain_temp, dim=-1)
+            else:
+                p = F.softmax(torch.log(reg_probs.clamp_min(1e-6)) / self.gain_temp, dim=-1)
+            return p[:, 1] * g_sub + p[:, 2] * g_ext
+        if self.gain_mode == "thresh":
+            p_sub = reg_probs[:, 1]
+            p_ext = reg_probs[:, 2]
+            soft_val = p_sub * g_sub + p_ext * g_ext
+            out = torch.where(p_sub >= self.tau_sub, g_sub, soft_val)
+            out = torch.where(p_ext >= self.tau_ext, g_ext, out)
+            return out
+        if self.gain_mode == "argmax":
+            cls = reg_probs.argmax(dim=-1)
+            out = torch.zeros_like(g_sub)
+            out = torch.where(cls == 1, g_sub, out)
+            out = torch.where(cls == 2, g_ext, out)
+            return out
+        raise ValueError(f"Unsupported gain_mode: {self.gain_mode}")
 
-    def _stamp_one(self, f_frm, addr_scores, mask_1d, active_p, reg_p, pol_p, B, device):
+    def _stamp_one(self, f_frm, addr_scores, mask_1d, active_p, reg_p, pol_p, B, device, reg_logits=None):
         hw = self.w_loc // 2
         logits = addr_scores + torch.log(mask_1d.clamp_min(1e-4))
         if self.training:
@@ -203,7 +237,7 @@ class LSIHExtremePlugin(nn.Module):
         pol_prior = pol_p.unsqueeze(1) * is_pos + (1.0 - pol_p.unsqueeze(1)) * (1.0 - is_pos)
         w_k = F.softmax(k_logits + torch.log(pol_prior.clamp_min(1e-4)), dim=-1)
         dt_s = 2.0 * torch.tanh(self.phase_head(h_s)).view(B, 1, 1)
-        gamma_s = self._soft_gain(self.gain_head(h_s).squeeze(-1), reg_p)
+        gamma_s = self._soft_gain(self.gain_head(h_s).squeeze(-1), reg_p, reg_logits)
 
         P_r = torch.einsum("bk,kfw->bfw", w_k, self.kernels_r)
         P_i = torch.einsum("bk,kfw->bfw", w_k, self.kernels_i)
@@ -225,7 +259,13 @@ class LSIHExtremePlugin(nn.Module):
 
         txt_h = self.txt_adapter(q_feats.float())
         txt_pad = ~q_mask
-        intent_pred = self.lsih(txt_h, txt_pad)
+        host_ctx = None
+        if self.use_host_cue:
+            ev_e = (S_ev.abs() / self.bin_std).mean(dim=1)  # (B, 33)
+            lf_mag = S[:, 1, :].abs()
+            lf_diff = F.pad((lf_mag[:, 1:] - lf_mag[:, :-1]).abs(), (1, 0))
+            host_ctx = torch.stack([ev_e, lf_mag, lf_diff], dim=1)
+        intent_pred = self.lsih(txt_h, txt_pad, host_ctx=host_ctx)
 
         lf = torch.stack([S[:, 0, :].real, S[:, 1, :].real, S[:, 1, :].imag], dim=1).unsqueeze(2).expand(-1, -1, self.n_freq_ev, -1) / 3.0
         sr = (S_ev.real / self.bin_std).unsqueeze(1)
@@ -245,15 +285,17 @@ class LSIHExtremePlugin(nn.Module):
 
         proto_r = torch.zeros(B, self.n_freq_ev, N_FRAME, device=device)
         proto_i = torch.zeros(B, self.n_freq_ev, N_FRAME, device=device)
-        if self.mode == "segment":
+        if self.mode in ("segment", "gaussian"):
             smasks = intent_pred["seg_frame_masks"]
             for s in range(self.n_segments):
+                sm_b = smasks[s].unsqueeze(0).expand(B, -1) if smasks.ndim == 2 else smasks[:, s, :]
                 st_r, st_i = self._stamp_one(
-                    f_frm, addr_scores, smasks[s].unsqueeze(0).expand(B, -1),
+                    f_frm, addr_scores, sm_b,
                     intent_pred["active_prob"][:, s],
                     intent_pred["regime_probs"][:, s, :],
                     intent_pred["pol_prob"][:, s],
                     B, device,
+                    reg_logits=intent_pred["regime_logits"][:, s, :],
                 )
                 proto_r = proto_r + st_r
                 proto_i = proto_i + st_i

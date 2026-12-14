@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpecEX | Spectral Extreme-Event Control for Text-Conditioned Time-Series Generators</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --teal: #0f766e;
+      --purple: #7c3aed;
+      --good: #047857;
+      --soft-blue: #eff6ff;
+      --soft-teal: #f0fdfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%);
+      color: #fff;
+      padding: 64px 20px 56px;
+      text-align: center;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: 3rem;
+      letter-spacing: -0.02em;
+    }
+    .hero .subtitle {
+      max-width: 780px;
+      margin: 14px auto 24px;
+      font-size: 1.15rem;
+      color: #e2e8f0;
+      font-weight: 400;
+    }
+    .badges {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #f8fafc;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.92; }
+    .btn-primary { background: #fff; color: #0f172a; }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    main {
+      max-width: 1060px;
+      margin: -24px auto 64px;
+      padding: 0 20px;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.5rem;
+      color: var(--text);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+    }
+    h3 { margin: 22px 0 8px; font-size: 1.08rem; color: #1e293b; }
+    p { margin: 0 0 14px; color: var(--muted); }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      background: #f8fafc;
+    }
+    .card.intrinsic { background: var(--soft-blue); border-color: #bfdbfe; }
+    .card.extrinsic { background: var(--soft-teal); border-color: #99f6e4; }
+    .card .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .card.extrinsic .tag { color: var(--teal); }
+    .card h4 { margin: 0 0 6px; font-size: 1.02rem; }
+    .card p { font-size: 0.9rem; margin: 0; }
+    .figure {
+      margin: 18px 0 6px;
+      text-align: center;
+    }
+    .figure img {
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .caption {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    td:first-child, th:first-child { text-align: left; }
+    tr.highlight { background: #f0fdfa; font-weight: 600; }
+    .pos { color: var(--good); font-weight: 600; }
+    .note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      margin-top: 14px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 16px 20px 40px;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="badges">
+      <span class="badge">Diffusion · VerbalTS</span>
+      <span class="badge">Flow Matching · T2S</span>
+      <span class="badge">Benchmark · TCEP-Bench</span>
+      <span class="badge">Dataset · Synth-EX</span>
+    </div>
+    <h1>SpecEX</h1>
+    <p class="subtitle">
+      Plug-and-Play Spectral Extreme-Event Control for Frozen Text-Conditioned Time-Series Generators
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/cyw1971/text-conditioned-extreme-plugin">GitHub Repository</a>
+      <a class="btn btn-ghost" href="https://github.com/cyw1971/text-conditioned-extreme-plugin/blob/main/CHANGELOG.md">Changelog</a>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Overview &amp; Motivation</h2>
+      <p>
+        Global continuous text conditioning causes frozen time-series generators to smooth out sharp local spikes and collapse high-frequency energy. On <code>Synth-EX test_extreme</code> (<code>N=1000</code>), native Flow Matching (<code>T2S</code>) retains only <strong>0.43×</strong> of ground-truth high-frequency energy (<code>f ≥ 2</code>) and <strong>0.77×</strong> max slope. <strong>SpecEX</strong> restores both to <strong>0.97× / 1.01×</strong> without retraining host weights.
+      </p>
+      <div class="figure">
+        <img src="assets/fig1_spike_smoothing.png" alt="Spike smoothing evidence in text-conditioned time-series generation" />
+        <div class="caption">Figure 1: Spectral energy collapse of global continuous conditioning and restoration by SpecEX.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Method: Three Unified Components</h2>
+      <p>SpecEX operates solely on clean endpoint estimates <code>x̂₀</code> inside a frozen Diffusion or Flow Matching sampler, decoupling trend preservation from extreme-event control.</p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="tag">Component 1</div>
+          <h4>k-Shape → STFT Complex Injector</h4>
+          <p>Freezes low-frequency trend (<code>f = 0, 1</code>) and edits only event bands (<code>f ≥ 2</code>) via shift-aligned unit-prominence complex prototype kernels (<strong>4.28×</strong> peak retention under sub-frame jitter).</p>
+        </div>
+        <div class="card">
+          <div class="tag">Component 2</div>
+          <h4>Single-Stage LSIH-Seg3 + thresh_0.35</h4>
+          <p>Zero-regex cross-attention intent head (<code>&lt;40K</code> params) trained end-to-end on pure text (no <code>x̂₀</code> shortcut leakage). Inference-time <code>thresh_0.35</code> eliminates soft-probability gain dilution.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Component 3</div>
+          <h4>Band-Decoupled Handover (spec_tlock4)</h4>
+          <p>Keeps <code>f ≤ 1</code> always fresh from the host background while protecting <code>f ≥ 2</code> extreme structure during the final steps, eliminating seam artifacts from full-time locking.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>TCEP-Bench: Intrinsic vs. Extrinsic Evaluation</h2>
+      <p>
+        Mirroring STFT frequency decoupling, <strong>TCEP-Bench</strong> evaluates whether a generator keeps immutable background patterns intact while faithfully realizing mutable extreme events.
+      </p>
+      <div class="grid-2">
+        <div class="card intrinsic">
+          <div class="tag">Intrinsic Preservation (Immutable · f ≤ 1)</div>
+          <h4>Global Distribution &amp; Background</h4>
+          <p>Measures temporal continuity, background stability, and non-event restraint via <code>ACF-MAE ↓</code>, <code>FTR ↓</code>, <code>FID ↓</code>, <code>J-FTSD ↓</code>, and <code>Non-Target Drift MSE ↓</code>.</p>
+        </div>
+        <div class="card extrinsic">
+          <div class="tag">Extrinsic Fidelity (Mutable · f ≥ 2)</div>
+          <h4>Extreme Events &amp; Morphology</h4>
+          <p>Measures exceedance recall, calibration, and shape/tail alignment via <code>Extreme-Hit ↑</code>, <code>Sub-Comp ↑</code>, <code>Seg-Acc ↑</code>, <code>Peak-Amp-MAE ↓</code>, <code>POT-Tail-W1 ↓</code>, <code>Delta-Sev ↑</code>, and <code>TSTR-Ext-MSE ↓</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Main Results</h2>
+      <h3>1. Unified Zero-Regex SpecEX (LSIH-Seg3 + thresh_0.35 + spec_tlock4, Diffusion)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dataset</th>
+              <th>Protocol</th>
+              <th>CTTP ↑</th>
+              <th>J-FTSD ↓</th>
+              <th>ACCR-All ↑</th>
+              <th>Extreme-Hit ↑</th>
+              <th>Sub-Comp ↑</th>
+              <th>Seg-Acc ↑</th>
+              <th>FTR ↓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight">
+              <td>Transportation</td>
+              <td>3-seed mean</td>
+              <td class="pos">+1.80</td>
+              <td class="pos">-0.004</td>
+              <td class="pos">+1.28 pp</td>
+              <td class="pos">+9.92 pp</td>
+              <td>-0.52 pp</td>
+              <td class="pos">+0.75 pp</td>
+              <td>+0.32 pp</td>
+            </tr>
+            <tr class="highlight">
+              <td>Synth-EX (test_id)</td>
+              <td>1-seed</td>
+              <td class="pos">+2.90</td>
+              <td class="pos">-0.023</td>
+              <td class="pos">+2.34 pp</td>
+              <td class="pos">+28.51 pp</td>
+              <td class="pos">+3.59 pp</td>
+              <td>—</td>
+              <td class="pos">-1.15 pp</td>
+            </tr>
+            <tr>
+              <td>Precip-Pure (robustness)</td>
+              <td>3-seed mean</td>
+              <td class="pos">+0.29</td>
+              <td>+0.002</td>
+              <td class="pos">+0.01 pp</td>
+              <td class="pos">+6.28 pp</td>
+              <td>-0.16 pp</td>
+              <td class="pos">+0.07 pp</td>
+              <td>+0.14 pp</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        All deltas are relative to the frozen host baseline <code>V0</code>. On <code>Precip-Pure</code>, raw weather narratives omit explicit event locations (hard regex triggers only <code>3.70%</code>); SpecEX preserves intrinsic host quality while still lifting <code>Extreme-Hit</code> (+6.28 pp) and <code>CTTP</code> (+0.29).
+      </div>
+
+      <h3>2. Extreme Preservation Distributions on Real Heavy-Tailed Benchmarks</h3>
+      <div class="grid-2">
+        <div class="figure">
+          <img src="assets/transport_distributions.png" alt="Transportation extreme preservation distributions" />
+          <div class="caption">Transportation (<code>TCEP-Bench</code>): fixes severity inversion (<code>-0.0445 → +0.0960</code>) and cuts <code>POT-Tail-W1</code> by 36%.</div>
+        </div>
+        <div class="figure">
+          <img src="assets/precip_distributions.png" alt="Precipitation extreme preservation distributions" />
+          <div class="caption">Precipitation (<code>16k train</code>): improves <code>Seg-Acc</code> (<code>0.3477 → 0.5038</code>), cuts <code>Peak-Amp-MAE</code> (<code>11.00 → 7.06</code>) and <code>POT-Tail-W1</code> (-23%).</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Cross-Paradigm Summary on Synth-EX (V3.1)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Frozen Host Paradigm</th>
+              <th>Method (test_id)</th>
+              <th>CTTP ↑</th>
+              <th>J-FTSD ↓</th>
+              <th>ACCR-All ↑</th>
+              <th>Extreme-Hit ↑</th>
+              <th>Sub-Comp ↑</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Diffusion (VerbalTS-Qwen3)</td>
+              <td>V0 (host)</td>
+              <td>38.68</td>
+              <td>0.627</td>
+              <td>0.4574</td>
+              <td>0.2766</td>
+              <td>0.6979</td>
+            </tr>
+            <tr class="highlight">
+              <td>Diffusion (VerbalTS-Qwen3)</td>
+              <td>+ V3.1 (smooth_out)</td>
+              <td>44.26 <span class="pos">(+5.58)</span></td>
+              <td>0.571 <span class="pos">(-0.056)</span></td>
+              <td>0.5064 <span class="pos">(+4.90 pp)</span></td>
+              <td>0.7660 <span class="pos">(+48.94 pp)</span></td>
+              <td>0.8290 <span class="pos">(+13.11 pp)</span></td>
+            </tr>
+            <tr>
+              <td>Flow Matching (T2S DiT)</td>
+              <td>V0 (host)</td>
+              <td>51.33</td>
+              <td>0.504</td>
+              <td>0.6630</td>
+              <td>0.2936</td>
+              <td>0.7614</td>
+            </tr>
+            <tr class="highlight">
+              <td>Flow Matching (T2S DiT)</td>
+              <td>+ V3.1 (t_lock=2)</td>
+              <td>55.42 <span class="pos">(+4.09)</span></td>
+              <td>0.498 <span class="pos">(-0.006)</span></td>
+              <td>0.7076 <span class="pos">(+4.46 pp)</span></td>
+              <td>0.9362 <span class="pos">(+64.26 pp)</span></td>
+              <td>0.9021 <span class="pos">(+14.07 pp)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    SpecEX · Text-Conditioned Extreme-Event Control · Benchmark: TCEP-Bench &amp; Synth-EX
+  </footer>
+</body>
+</html>
