@@ -57,8 +57,8 @@ def main() -> None:
         "GT (Synth-EX)": gt,
         "VerbalTS (V0)": np.load(ROOT / "outputs/verbalts_qwen_host/gen_test_extreme.npy"),
         "T2S (V0)": np.load(ROOT / "outputs/t2s_qwen_host/gen_test_extreme.npy"),
-        "VerbalTS + V3.1": np.load(ROOT / "outputs/verbalts_qwen_plus_v31_kshape/smooth_out/gen_test_extreme.npy"),
-        "T2S + V3.1 (t_lock=2)": np.load(ROOT / "outputs/t2s_qwen_plus_v31_kshape/val_tlock_search/gen_test_extreme_tlock2.npy"),
+        "VerbalTS + SpecEX": np.load(ROOT / "outputs/synthex_unified_both/verbalts/gen_test_extreme_diff_lock_4_1.npy"),
+        "T2S + SpecEX": np.load(ROOT / "outputs/synthex_unified_both/t2s/gen_test_extreme_diff_lock_4_1.npy"),
     }
 
     stats_all = {k: compute_stats(v, b_gt) for k, v in arms.items()}
@@ -78,16 +78,23 @@ def main() -> None:
     (OUT / "intro_stats.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
-    # Pick illustrative cases where BOTH VerbalTS (V0) and T2S (V0) smooth the GT peak, while T2S+V3.1 recovers it
+    # Pick faithful illustrative cases where BOTH V0 hosts smooth the GT peak and VerbalTS+SpecEX restores it cleanly
     gt_res_max = np.abs(gt - b_gt).max(axis=1)
     v_res_max = np.abs(arms["VerbalTS (V0)"] - b_gt).max(axis=1)
     t_res_max = np.abs(arms["T2S (V0)"] - b_gt).max(axis=1)
-    p_res_max = np.abs(arms["T2S + V3.1 (t_lock=2)"] - b_gt).max(axis=1)
-
-    gap = (gt_res_max - np.maximum(v_res_max, t_res_max)) + 0.5 * (p_res_max - t_res_max)
+    p_arr = arms["VerbalTS + SpecEX"]
+    p_res_max = np.abs(p_arr - b_gt).max(axis=1)
+    corrs_p = np.array([float(np.corrcoef(gt[i], p_arr[i])[0, 1]) for i in range(len(gt))])
+    peak_err = np.abs(p_res_max - gt_res_max)
+    gap = (gt_res_max - np.maximum(v_res_max, t_res_max)) + 1.5 * corrs_p - 0.8 * peak_err
+    good = (corrs_p > 0.72) & (peak_err < 1.0) & (gt_res_max > np.maximum(v_res_max, t_res_max) + 0.6)
     has_dbl = (meta["ev_topology"] == TOPO_DOUBLE).any(axis=1)
-    idx_single = int(np.argmax(np.where(~has_dbl, gap, -1e9)))
-    idx_double = int(np.argmax(np.where(has_dbl, gap, -1e9)))
+    idx_single = int(np.argmax(np.where((~has_dbl) & good, gap, -1e9)))
+    idx_double = int(np.argmax(np.where(has_dbl & good, gap, -1e9)))
+    if not ((~has_dbl) & good).any():
+        idx_single = int(np.argmax(np.where(~has_dbl, gap, -1e9)))
+    if not (has_dbl & good).any():
+        idx_double = int(np.argmax(np.where(has_dbl, gap, -1e9)))
 
     fig, axes = plt.subplots(2, 2, figsize=(13, 8.2))
     t = np.arange(128)
@@ -95,14 +102,14 @@ def main() -> None:
         "GT (Synth-EX)": "#111827",
         "VerbalTS (V0)": "#2563eb",
         "T2S (V0)": "#7c3aed",
-        "T2S + V3.1 (t_lock=2)": "#dc2626",
+        "VerbalTS + SpecEX": "#dc2626",
     }
 
     # (a) Single extreme spike smoothing
     ax = axes[0, 0]
-    for name in ("GT (Synth-EX)", "VerbalTS (V0)", "T2S (V0)", "T2S + V3.1 (t_lock=2)"):
-        ls = "-" if name in ("GT (Synth-EX)", "T2S + V3.1 (t_lock=2)") else "--"
-        lw = 2.0 if name == "GT (Synth-EX)" else (1.7 if "V3.1" in name else 1.3)
+    for name in ("GT (Synth-EX)", "VerbalTS (V0)", "T2S (V0)", "VerbalTS + SpecEX"):
+        ls = "-" if name in ("GT (Synth-EX)", "VerbalTS + SpecEX") else "--"
+        lw = 2.0 if name == "GT (Synth-EX)" else (1.7 if "SpecEX" in name else 1.3)
         ax.plot(t, arms[name][idx_single], color=cols[name], ls=ls, lw=lw, label=name, alpha=0.92)
     ax.set_title(f"(a) Single Extreme Spike Smoothing (Case #{idx_single})", fontsize=10.5, fontweight="bold")
     ax.set_xlabel("Time Step")
@@ -112,9 +119,9 @@ def main() -> None:
 
     # (b) Double-peak smoothing & merging
     ax = axes[0, 1]
-    for name in ("GT (Synth-EX)", "VerbalTS (V0)", "T2S (V0)", "T2S + V3.1 (t_lock=2)"):
-        ls = "-" if name in ("GT (Synth-EX)", "T2S + V3.1 (t_lock=2)") else "--"
-        lw = 2.0 if name == "GT (Synth-EX)" else (1.7 if "V3.1" in name else 1.3)
+    for name in ("GT (Synth-EX)", "VerbalTS (V0)", "T2S (V0)", "VerbalTS + SpecEX"):
+        ls = "-" if name in ("GT (Synth-EX)", "VerbalTS + SpecEX") else "--"
+        lw = 2.0 if name == "GT (Synth-EX)" else (1.7 if "SpecEX" in name else 1.3)
         ax.plot(t, arms[name][idx_double], color=cols[name], ls=ls, lw=lw, label=name, alpha=0.92)
     ax.set_title(f"(b) Double-Peak Merging & Attenuation (Case #{idx_double})", fontsize=10.5, fontweight="bold")
     ax.set_xlabel("Time Step")
@@ -124,7 +131,7 @@ def main() -> None:
 
     # (c) Spectral high-frequency (f >= 2) energy retention ratio
     ax = axes[1, 0]
-    bar_names = ["GT", "VerbalTS\n(V0)", "T2S\n(V0)", "VerbalTS\n+V3.1", "T2S\n+V3.1"]
+    bar_names = ["GT", "VerbalTS\n(V0)", "T2S\n(V0)", "VerbalTS\n+SpecEX", "T2S\n+SpecEX"]
     bar_keys = list(summary.keys())
     hf_vals = [summary[k]["hf_ratio_vs_gt"] for k in bar_keys]
     sl_vals = [summary[k]["slope_ratio_vs_gt"] for k in bar_keys]

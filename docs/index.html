@@ -210,7 +210,7 @@
     <section>
       <h2>Overview &amp; Motivation</h2>
       <p>
-        Global continuous text conditioning causes frozen time-series generators to smooth out sharp local spikes and collapse high-frequency energy. On <code>Synth-EX test_extreme</code> (<code>N=1000</code>), native Flow Matching (<code>T2S</code>) retains only <strong>0.43×</strong> of ground-truth high-frequency energy (<code>f ≥ 2</code>) and <strong>0.77×</strong> max slope. <strong>SpecEX</strong> restores both to <strong>0.97× / 1.01×</strong> without retraining host weights.
+        Global continuous text conditioning causes frozen time-series generators to smooth out sharp local spikes and collapse high-frequency energy. On updated <code>Synth-EX test_extreme</code> (<code>N=1000</code>, <code>slow_fall_drop</code>), native Flow Matching (<code>T2S</code>) retains only <strong>0.38×</strong> of ground-truth high-frequency energy (<code>f ≥ 2</code>), <strong>0.62×</strong> max slope, and <strong>39.8%</strong> threshold-exceeding sequences (<code>VerbalTS</code>: <strong>0.69×</strong> / <strong>44.1%</strong>). <strong>SpecEX</strong> lifts <code>θ_ext</code> exceedance to <strong>79.2%</strong> (<code>VerbalTS</code>) and <strong>49.7%</strong> (<code>T2S</code>).
       </p>
       <div class="figure">
         <img src="assets/fig1_spike_smoothing.png" alt="Spike smoothing evidence in text-conditioned time-series generation" />
@@ -365,13 +365,14 @@
     </section>
 
     <section>
-      <h2>Cross-Paradigm Summary on Synth-EX (V3.1)</h2>
+      <h2>Cross-Paradigm Summary on Updated Synth-EX (slow_fall_drop)</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Frozen Host Paradigm</th>
-              <th>Method (test_id)</th>
+              <th>Split</th>
+              <th>Method (vs. V0)</th>
               <th>CTTP ↑</th>
               <th>J-FTSD ↓</th>
               <th>ACCR-All ↑</th>
@@ -380,41 +381,85 @@
             </tr>
           </thead>
           <tbody>
+            <tr class="highlight">
+              <td>Diffusion (VerbalTS-Qwen3)</td>
+              <td>test_id</td>
+              <td>+ KernelFix (diff_lock_4_1)</td>
+              <td class="pos">+6.21</td>
+              <td class="pos">-0.053</td>
+              <td class="pos">+4.07 pp</td>
+              <td class="pos">+62.98 pp</td>
+              <td class="pos">+1.66 pp</td>
+            </tr>
             <tr>
               <td>Diffusion (VerbalTS-Qwen3)</td>
-              <td>V0 (host)</td>
-              <td>38.68</td>
-              <td>0.627</td>
-              <td>0.4574</td>
-              <td>0.2766</td>
-              <td>0.6979</td>
+              <td>test_extreme</td>
+              <td>+ KernelFix (diff_lock_4_1)</td>
+              <td class="pos">+12.48</td>
+              <td>+0.100</td>
+              <td class="pos">+9.10 pp</td>
+              <td class="pos">+53.34 pp</td>
+              <td>-14.53 pp</td>
+            </tr>
+            <tr>
+              <td>Diffusion (VerbalTS-Qwen3)</td>
+              <td>test_morph_sub</td>
+              <td>+ KernelFix (diff_lock_4_1)</td>
+              <td class="pos">+6.91</td>
+              <td class="pos">-0.053</td>
+              <td class="pos">+3.46 pp</td>
+              <td>—</td>
+              <td class="pos">+3.54 pp</td>
             </tr>
             <tr class="highlight">
               <td>Diffusion (VerbalTS-Qwen3)</td>
-              <td>+ V3.1 (smooth_out)</td>
-              <td>44.26 <span class="pos">(+5.58)</span></td>
-              <td>0.571 <span class="pos">(-0.056)</span></td>
-              <td>0.5064 <span class="pos">(+4.90 pp)</span></td>
-              <td>0.7660 <span class="pos">(+48.94 pp)</span></td>
-              <td>0.8290 <span class="pos">(+13.11 pp)</span></td>
-            </tr>
-            <tr>
-              <td>Flow Matching (T2S DiT)</td>
-              <td>V0 (host)</td>
-              <td>51.33</td>
-              <td>0.504</td>
-              <td>0.6630</td>
-              <td>0.2936</td>
-              <td>0.7614</td>
+              <td>test_cf</td>
+              <td>+ KernelFix (diff_lock_4_1)</td>
+              <td class="pos">+11.12</td>
+              <td class="pos">-0.088</td>
+              <td class="pos">+7.30 pp</td>
+              <td class="pos">+81.20 pp</td>
+              <td class="pos">+12.60 pp</td>
             </tr>
             <tr class="highlight">
               <td>Flow Matching (T2S DiT)</td>
-              <td>+ V3.1 (t_lock=2)</td>
-              <td>55.42 <span class="pos">(+4.09)</span></td>
-              <td>0.498 <span class="pos">(-0.006)</span></td>
-              <td>0.7076 <span class="pos">(+4.46 pp)</span></td>
-              <td>0.9362 <span class="pos">(+64.26 pp)</span></td>
-              <td>0.9021 <span class="pos">(+14.07 pp)</span></td>
+              <td>test_id</td>
+              <td>+ KernelFix (diff_lock_4_1)</td>
+              <td class="pos">+5.35</td>
+              <td class="pos">-0.072</td>
+              <td class="pos">+2.66 pp</td>
+              <td class="pos">+11.49 pp</td>
+              <td class="pos">+8.97 pp</td>
+            </tr>
+            <tr>
+              <td>Flow Matching (T2S DiT)</td>
+              <td>test_extreme</td>
+              <td>+ KernelFix (diff_lock_4_1)</td>
+              <td class="pos">+6.30</td>
+              <td class="pos">-0.045</td>
+              <td class="pos">+2.65 pp</td>
+              <td class="pos">+12.36 pp</td>
+              <td>-4.34 pp</td>
+            </tr>
+            <tr>
+              <td>Flow Matching (T2S DiT)</td>
+              <td>test_morph_sub</td>
+              <td>+ KernelFix (diff_lock_4_1)</td>
+              <td class="pos">+6.02</td>
+              <td class="pos">-0.039</td>
+              <td class="pos">+3.63 pp</td>
+              <td>—</td>
+              <td class="pos">+13.39 pp</td>
+            </tr>
+            <tr class="highlight">
+              <td>Flow Matching (T2S DiT)</td>
+              <td>test_cf</td>
+              <td>+ KernelFix (diff_lock_4_1)</td>
+              <td class="pos">+5.30</td>
+              <td class="pos">-0.033</td>
+              <td class="pos">+2.14 pp</td>
+              <td class="pos">+12.00 pp</td>
+              <td class="pos">+18.40 pp</td>
             </tr>
           </tbody>
         </table>
