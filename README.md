@@ -25,6 +25,14 @@
 | **2. Single-Stage `LSIH-Seg3` + `thresh_0.35`** | Zero-regex, waveform-supervised cross-attention intent head (`<40K` params) | Pure text input (no `x̂₀` shortcut leakage); unweighted single-stage training; `thresh_0.35` eliminates soft-probability gain dilution |
 | **3. Band-Decoupled Handover (`spec_tlock4`)** | Sampling-time anti-pushback stabilization | Keeps `f ≤ 1` always fresh from host background while protecting `f ≥ 2` extreme structure (avoids seam artifacts of full-time locking) |
 
+![Overview of SpecEX closed-loop spectral intervention](docs/assets/fig_overview_closed_loop.png)
+
+*Closed-loop spectral intervention overview across frozen Diffusion and Flow Matching hosts.*
+
+![Core architecture of the lightweight SpecEX intervention module](docs/assets/fig_plugin_architecture.png)
+
+*Core architecture of the lightweight `Π_ψ` module (interleaved 2D TF block ×3 and multi-kernel STFT fitting).*
+
 ---
 
 ## Motivation: Why Text Conditioning Smooths Out Local Extremes
