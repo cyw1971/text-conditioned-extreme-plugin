@@ -29,8 +29,9 @@ TOPO_NONE = 0
 TOPO_SHARP = 1
 TOPO_SKEWED = 2
 TOPO_DOUBLE = 3
-TOPO_PLATEAU = 4
-TOPO_NAMES = ("none", "sharp_impulse", "skewed_surge", "double_peaks", "flat_plateau")
+TOPO_SLOW_FALL = 4
+TOPO_PLATEAU = TOPO_SLOW_FALL  # backwards-compatible alias
+TOPO_NAMES = ("none", "sharp_impulse", "skewed_surge", "double_peaks", "slow_fall_drop")
 
 # Regimes
 REGIME_NONE = 0
@@ -144,20 +145,15 @@ def render_event_waveform(spec: EventSpec) -> np.ndarray:
         p1 = np.exp(-0.5 * ((t - c1) / sigma) ** 2)
         p2 = ratio * np.exp(-0.5 * ((t - c2) / sigma) ** 2)
         w = p1 + p2
-    elif spec.topology == TOPO_PLATEAU:
-        # Contiguous exceedance plateau (flat top with smooth cosine edges)
-        half_w = spec.param_a / 2.0
-        dist = np.abs(t - spec.center)
-        edge = 2.5
-        w = np.where(
-            dist <= half_w,
-            1.0,
-            np.where(
-                dist <= half_w + edge,
-                0.5 * (1.0 + np.cos(np.pi * (dist - half_w) / edge)),
-                0.0,
-            ),
-        )
+    elif spec.topology == TOPO_SLOW_FALL:
+        # Slow-rise, fast-fall double-exponential wave (phase-conjugate mirror of skewed_surge)
+        tau_rise = spec.param_a  # 5.2 - 8.2
+        tau_fall = 1.4
+        dt = t - spec.center
+        left = np.exp(dt / tau_rise)
+        right = np.exp(-dt / tau_fall)
+        w = np.where(dt <= 0.0, left, right)
+        w = w * (np.abs(dt) <= 22.0)
 
     peak_val = float(np.max(np.abs(w)))
     if peak_val > 1e-8:
@@ -218,9 +214,9 @@ def sample_event_for_segment(
         param_b = float(rng.choice([1.0, 0.82, 1.15]))
         margin = 12
     else:
-        param_a = float(rng.uniform(8.0, 12.0))
+        param_a = float(rng.uniform(5.2, 8.2))
         param_b = 1.0
-        margin = 11
+        margin = 12
 
     center = _pick_context_center(seg, margin, cycles, phase, polarity, rng)
     spec = EventSpec(
@@ -275,8 +271,8 @@ _TOPO_PHRASES = {
     (TOPO_SKEWED, -1): ["rapid-drop slow-recovery plunge", "asymmetric downward shock", "steep fall with a gradual rebound"],
     (TOPO_DOUBLE, 1): ["double peaks", "pair of closely spaced peaks", "two-peak burst"],
     (TOPO_DOUBLE, -1): ["double sags", "pair of closely spaced dips", "two-trough drop"],
-    (TOPO_PLATEAU, 1): ["sustained high plateau", "prolonged elevated burst", "flat-top surge"],
-    (TOPO_PLATEAU, -1): ["sustained deep trough", "prolonged depressed valley", "flat-bottom drop"],
+    (TOPO_SLOW_FALL, 1): ["slow-rise sharp-drop peak", "gradual climb with sudden fall", "ramps up then plunges"],
+    (TOPO_SLOW_FALL, -1): ["gradual dip with abrupt recovery", "slow decline and sharp rebound", "slow-fall fast-rebound trough"],
 }
 
 _EVENT_SENT_TEMPLATES = [

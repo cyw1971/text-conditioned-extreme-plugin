@@ -49,7 +49,7 @@ Mirroring our STFT frequency decoupling, **TCEP-Bench** (Text-Conditioned Extrem
 
 Compared to uniform synthetic benchmarks (e.g., `synth-m`, where attributes are balanced and peak heights cluster around `0.887–1.103`), **`Synth-EX`** provides:
 1. **Rare extreme regimes & dual thresholds**: `55% none` / `35% sub-threshold` / `10% extreme` (exceeding `θ_ext = 1.80`);
-2. **Asymmetric & polarity-aware morphologies**: `sharp_impulse`, `skewed_surge`, `double_peaks`, `flat_plateau` (both positive peaks and negative sags);
+2. **Asymmetric & polarity-aware morphologies**: `sharp_impulse`, `skewed_surge`, `double_peaks`, `slow_fall_drop` (both positive peaks and negative sags);
 3. **Exact event-level ground truth**: per-sample `b_gt`, `r_gt`, `[ev_ts, ev_te]`, topology, polarity, and prominence for zero-error evaluation.
 
 ---
@@ -66,6 +66,12 @@ Deltas in parentheses are relative to each frozen host baseline **`V0`**.
 | **`Precipitation (16k)`** *(3-seed)* | `spec_tlock4` | **`+0.76`** (`36.60→37.36`) | `+0.006` (`0.290→0.296`) | **`+0.55 pp`** (`0.6851→0.6906`) | **`+2.42 pp`** (`0.2995→0.3237`) | **`+2.01 pp`** (`0.4825→0.5026`) | **`-0.05 pp`** (`0.2136→0.2131`) | **`+4.45 pp`** (`0.3697→0.4142`) | `+0.0014` (`0.0481→0.0495`) |
 | **`Precipitation (16k)`** *(3-seed)* | `t_lock4` | **`+1.70`** (`36.60→38.30`) | `+0.049` (`0.290→0.339`) | **`+1.32 pp`** (`0.6851→0.6983`) | **`+11.60 pp`** (`0.2995→0.4155`) | **`+11.71 pp`** (`0.4825→0.5996`) | `+0.14 pp` (`0.2136→0.2150`) | **`+9.65 pp`** (`0.3697→0.4662`) | `+0.0040` (`0.0481→0.0521`) |
 | **`Synth-EX`** *(`test_id`, 1-seed)* | `spec_tlock4` | **`+2.90`** (`38.68→41.58`) | **`-0.023`** (`0.627→0.604`) | **`+2.34 pp`** (`0.4574→0.4808`) | **`+28.51 pp`** (`0.2766→0.5617`) | **`+3.59 pp`** (`0.6979→0.7338`) | **`-1.15 pp`** (`0.6322→0.6207`) | — | `-0.0059` (vs `smooth_out`) |
+| **`Synth-EX`** *(`slow_fall_drop`, `seed=0`)* | `KernelFix + diff_lock_4_1` | **`+6.18`** (`32.69→38.87`) | **`-0.053`** (`0.755→0.702`) | **`+4.21 pp`** (`0.4286→0.4707`) | **`+62.98 pp`** (`0.1702→0.8000`) | **`+1.66 pp`** (`0.6869→0.7034`) | `-0.24 pp` (`0.6498→0.6474`) | **`+5.10 pp`** (`0.2523→0.3033`) | `0.0719` |
+| **`Synth-EX`** *(`slow_fall_drop`, `seed=0`)* | `KernelFix + diff_lock_4_0s` | **`+5.56`** (`32.69→38.25`) | **`-0.045`** (`0.755→0.710`) | **`+4.50 pp`** (`0.4286→0.4736`) | **`+61.70 pp`** (`0.1702→0.7872`) | **`+7.86 pp`** (`0.6869→0.7655`) | `-0.18 pp` (`0.6498→0.6480`) | **`+4.20 pp`** (`0.2523→0.2943`) | `0.0543` |
+
+![Multi-kernel STFT composition with post-mix renormalization and topology supervision](docs/assets/kernel_composition.png)
+
+*Multi-kernel STFT prototype bank and dynamic composition on `Synth-EX` (`slow_fall_drop` replacing quasi-DC `flat_plateau`, `mean ISTFT-STFT energy retention = 0.8215`).*
 
 ---
 

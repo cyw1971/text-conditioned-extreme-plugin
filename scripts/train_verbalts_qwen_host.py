@@ -86,7 +86,7 @@ class SynthEXVerbalTSQwen(ConditionalGenerator):
             t = torch.full((B,), step, device=self.device, dtype=torch.long)
             attr_emb = self.cond_projector(tokens, t, pad)
             pred_noise, _ = self.generator.predict_noise(x, tp, attr_emb, t)
-            x = self.generator.ddim.reverse(x, pred_noise, t, noise, is_determin=True)
+            x = self.generator.ddim.reverse(x, pred_noise, t, noise, is_determin=False)
         return x
 
 
