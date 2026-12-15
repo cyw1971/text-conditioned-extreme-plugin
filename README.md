@@ -123,16 +123,14 @@ Deltas in parentheses are relative to each frozen host baseline **`V0`**.
 
 *Same-seed (`seed=0`) rescue comparison for **`diff_lock_4_1`**: real `Transportation` (top row) lifts `Ext-Hit@0.097` (`0.85 → 0.87`), `Sev-Hit@0.16` (`0.75 → 0.77`), and `Seg-Acc` (`0.50 → 0.55`); updated `Synth-EX` with `KernelFix` (bottom row) restores both positive peaks and negative troughs (`Extreme-Hit 0.17 → 0.80`) while preserving sub-threshold compliance (`0.69 → 0.70`) and background trend.*
 
-### 3. Real-World Benchmarks (`TCEP-Bench v1.0`, `seed=0`)
+### 3. Real-World Benchmarks (`TCEP-Bench v1.0`, window-aligned `ExtW/SubW`, `seed=0`)
 
-| Dataset | Method | `ACF-MAE ↓` | `FID ↓` | `Ext-Hit ↑` | `Sub-Comp ↑` | `ΔSev ↑` | `Seg-Acc ↑` | `Amp-MAE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` |
+| Dataset | Method | `ACF-MAE ↓` | `FID ↓` | `ExtW ↑` | `SubW ↑` | `ΔSev ↑` | `Seg-Acc ↑` | `Amp-MAE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Transportation`**<br>*(thr `0.097`)* | `V0 (VerbalTS)` | **`0.1363`** | **`0.009`** | `0.902` | `0.533` | `+0.0309` | `0.511` | `0.1803` | `60.59` | `0.179` | `0.7000` |
-| | **`+ SpecEX (diff_lock_4_1)`** | `0.1520` | `0.019` | **`0.932`** | `0.533` | **`+0.0413`** | **`0.549`** | **`0.1797`** | **`63.88`** | **`0.153`** | **`0.7035`** |
-| | `+ SpecEX (diff_lock_4_0s)` | `0.1496` | `0.015` | `0.925` | `0.533` | `+0.0399` | `0.534` | `0.1807` | `62.96` | `0.159` | **`0.7035`** |
-| **`Precipitation (16k)`**<br>*(thr `2.0 mm/hr`)* | `V0 (VerbalTS)` | **`0.0484`** | **`0.086`** | `0.867` | `0.774` | `+7.32` | `0.398` | **`7.11`** | `38.38` | **`0.301`** | `0.6842` |
-| | **`+ SpecEX (diff_lock_4_1)`** | `0.0503` | `0.097` | **`0.878`** | `0.774` | **`+8.83`** | **`0.445`** | `8.29` | **`38.71`** | `0.307` | **`0.6903`** |
-| | `+ SpecEX (diff_lock_4_0s)` | `0.0494` | `0.096` | `0.872` | `0.774` | `+8.36` | `0.434` | `7.90` | `38.53` | `0.309` | `0.6883` |
+| **`Transportation`**<br>*(E4GEN 960, thr `0.097`)* | `V0 (VerbalTS)` | **`0.1363`** | **`0.009`** | `0.642` | `0.533` | `-0.121` | `0.511` | `0.1113` | `60.50` | `0.180` | `0.7000` |
+| | **`+ SpecEX (old_4_1)`** | `0.1520` | `0.019` | **`0.692`** | `0.533` | **`-0.114`** | **`0.549`** | **`0.1100`** | **`63.80`** | **`0.154`** | **`0.7035`** |
+| **`Precipitation (16k)`**<br>*(thr `2.0 mm/hr`, val-tuned)* | `V0 (VerbalTS)` | **`0.0484`** | **`0.107`** | `0.314` | `0.774` | `-0.830` | `0.398` | `4.837` | `35.96` | `0.322` | `0.6857` |
+| | **`+ KernelFix (2_1, T=1.0, τ=0.35)`** | `0.0504` | `0.120` | **`0.336`** | `0.774` | **`-0.688`** | **`0.455`** | **`4.837`** | **`37.45`** | **`0.321`** | **`0.7038`** |
 
 ---
 
