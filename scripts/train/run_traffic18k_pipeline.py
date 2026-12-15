@@ -22,6 +22,10 @@ from scipy.signal import stft as scipy_stft
 from torch.utils.data import DataLoader, TensorDataset
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / "scripts" / "archive") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts" / "archive"))
+if str(ROOT / "scripts" / "kernels") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts" / "kernels"))
 VERBAL = Path(os.environ.get("VERBALTS_DIR", r"D:\FINEGRAINED\ts-sae-control\project\vendor\VerbalTS"))
 sys.path.insert(0, str(VERBAL))
 sys.path.insert(0, str(ROOT / "src"))

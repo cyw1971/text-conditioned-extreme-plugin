@@ -18,6 +18,8 @@ import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / "scripts" / "archive") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts" / "archive"))
 if str(ROOT / "scripts" / "train") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts" / "train"))
 T2S_DIR = Path(r"D:\极值增强文本生成插件\_e4gen_ref_github\code\T2S")

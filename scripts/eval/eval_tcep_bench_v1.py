@@ -26,7 +26,10 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from eval_synthex import eval_accr, eval_cttp_and_jftsd  # noqa: E402
-from eval_tcep_bench import acf_vec  # noqa: E402
+def acf_vec(x: np.ndarray, max_lag: int = 12) -> np.ndarray:
+    xc = x - x.mean(axis=1, keepdims=True)
+    var = np.sum(xc ** 2, axis=1) + 1e-8
+    return np.array([np.mean(np.sum(xc[:, :-lag] * xc[:, lag:], axis=1) / var) for lag in range(1, max_lag + 1)])
 from plugin.stft_utils import make_hann, stft_1d  # noqa: E402
 from synthex.eval_models import SynthEXAttributeEvaluator  # noqa: E402
 from synthex.generator import (  # noqa: E402
