@@ -145,26 +145,36 @@ Plugin rows report deltas (`+ / −`) relative to each frozen host baseline **`V
 ## Reproducibility
 
 ```bash
-# 1. Offline k-Shape -> STFT complex prototype kernels
+# 1. Build Synth-EX and k-Shape -> STFT complex prototype kernels
+python scripts/build_synthex.py
+python scripts/cache_qwen_tokens.py
 python scripts/build_spectral_kernels.py --method kshape
 
-# 2. Unified single-stage LSIH-Seg3 + thresh_0.35 + spec_tlock4 benchmarks
-python scripts/eval_lsih_gain_sharpening.py
-python scripts/run_transport_lsih_unified.py
-python scripts/eval_handover_methods.py
-python scripts/eval_gaussian_lsih.py
+# 2. Train evaluators and frozen hosts (Diffusion & Flow Matching)
+python scripts/train_synthex_evaluators.py
+python scripts/train_verbalts_qwen_host.py
+python scripts/train_t2s_synthex.py
 
-# 3. Cross-paradigm Synth-EX hosts & TCEP-Bench evaluation
-python scripts/train_verbalts_qwen_host.py && python scripts/train_plugin_qwen_host.py
-python scripts/train_t2s_synthex.py && python scripts/train_plugin_t2s_host.py
+# 3. Train KernelFix plugins and run TCEP-Bench v1.0
+python scripts/run_synthex_unified_both.py
+python scripts/train_t2s_kfix_2x.py
+python scripts/eval_tcep_bench_v1.py
+
+# 4. Real-world benchmarks (Traffic-18k & Precipitation 16k)
+python scripts/prepare_traffic_18k.py
+python scripts/run_traffic18k_pipeline.py
+python scripts/tune_precip_val.py
 ```
 
 ## Layout
 
 ```text
-src/plugin/           STFT/ISTFT, k-Shape kernels, LSIH-Seg3, SpectralScheduler, affine injector Π_ψ
-src/synthex/          Synth-EX generator & CTTP / J-FTSD / ACCR evaluators
-scripts/              Training, handover comparison, 3-seed LSIH & TCEP-Bench scripts
+src/
+  plugin/             STFT/ISTFT, k-Shape kernels, LSIH-Seg3, SpectralScheduler, injector Π_ψ
+  synthex/            Synth-EX generator & CTTP / J-FTSD / ACCR evaluators
+scripts/              Active pipeline scripts (see scripts/README.md)
+  archive/            Superseded V1–V3.1 iterations, sweeps, and baseline scripts
+data/                 Dataset metadata (meta.json; raw arrays kept locally)
+outputs/              Tracked JSON summaries & plots (see outputs/README.md)
 docs/                 GitHub Pages site (index.html, assets/)
-outputs/              Tracked JSON summaries & diagnostic/distribution PNG figures
 ```
