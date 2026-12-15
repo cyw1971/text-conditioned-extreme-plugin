@@ -57,8 +57,8 @@ def main() -> None:
         "GT (Synth-EX)": gt,
         "VerbalTS (V0)": np.load(ROOT / "outputs/verbalts_qwen_host/gen_test_extreme.npy"),
         "T2S (V0)": np.load(ROOT / "outputs/t2s_qwen_host/gen_test_extreme.npy"),
-        "VerbalTS + SpecEX": np.load(ROOT / "outputs/synthex_unified_both/verbalts/gen_test_extreme_diff_lock_4_1.npy"),
-        "T2S + SpecEX": np.load(ROOT / "outputs/synthex_unified_both/t2s/gen_test_extreme_diff_lock_4_1.npy"),
+        "VerbalTS + SpecEX": np.load(ROOT / "outputs/mainlobe_all_splits/verbalts/gen_test_extreme_mainlobe_1.0.npy"),
+        "T2S + SpecEX": np.load(ROOT / "outputs/mainlobe_all_splits/t2s/gen_test_extreme_mainlobe_1.0.npy"),
     }
 
     stats_all = {k: compute_stats(v, b_gt) for k, v in arms.items()}

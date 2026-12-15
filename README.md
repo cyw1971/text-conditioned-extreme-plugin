@@ -37,7 +37,7 @@
 
 ## Motivation: Why Text Conditioning Smooths Out Local Extremes
 
-On `Synth-EX test_extreme` (`N=1000`), native **T2S (Flow Matching)** retains only **`0.38×`** of ground-truth high-frequency energy (`f ≥ 2`), **`0.62×`** max slope, and **`39.8%`** threshold-exceeding sequences (`VerbalTS`: `0.69×` / `44.1%`). **SpecEX** lifts `θ_ext` exceedance to **`79.2%`** (`VerbalTS`) and **`49.7%`** (`T2S`).
+On `Synth-EX test_extreme` (`N=1000`), native **T2S (Flow Matching)** retains only **`0.38×`** of ground-truth high-frequency energy (`f ≥ 2`), **`0.62×`** max slope, and **`39.8%`** threshold-exceeding sequences (`VerbalTS`: `0.69×` / `44.1%`). With polarity-consistent main-lobe projection, **SpecEX** lifts `θ_ext` exceedance to **`72.1%`** (`VerbalTS`) and **`78.9%`** (`T2S`, mean peak `2.65` vs. GT `2.68`).
 
 ![Introduction spike-smoothing evidence](docs/assets/fig1_spike_smoothing.png)
 
@@ -70,7 +70,7 @@ Plugin rows report deltas (`+ / −`) relative to each frozen host baseline **`V
 
 ![Multi-kernel STFT composition with post-mix renormalization and topology supervision](docs/assets/kernel_composition.png)
 
-*Multi-kernel STFT prototype bank and dynamic composition on `Synth-EX` (`mean ISTFT-STFT energy retention = 0.8215`).*
+*Multi-kernel STFT prototype bank and unipolar main-lobe composition on `Synth-EX` (dashed gray: raw `f ≥ 2` ISTFT with sidelobes; solid green: polarity-consistent main-lobe).*
 
 ---
 

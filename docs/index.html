@@ -210,7 +210,7 @@
     <section>
       <h2>Overview &amp; Motivation</h2>
       <p>
-        Global continuous text conditioning causes frozen time-series generators to smooth out sharp local spikes and collapse high-frequency energy. On <code>Synth-EX test_extreme</code> (<code>N=1000</code>), native Flow Matching (<code>T2S</code>) retains only <strong>0.38×</strong> of ground-truth high-frequency energy (<code>f ≥ 2</code>), <strong>0.62×</strong> max slope, and <strong>39.8%</strong> threshold-exceeding sequences (<code>VerbalTS</code>: <strong>0.69×</strong> / <strong>44.1%</strong>). <strong>SpecEX</strong> lifts <code>θ_ext</code> exceedance to <strong>79.2%</strong> (<code>VerbalTS</code>) and <strong>49.7%</strong> (<code>T2S</code>).
+        Global continuous text conditioning causes frozen time-series generators to smooth out sharp local spikes and collapse high-frequency energy. On <code>Synth-EX test_extreme</code> (<code>N=1000</code>), native Flow Matching (<code>T2S</code>) retains only <strong>0.38×</strong> of ground-truth high-frequency energy (<code>f ≥ 2</code>), <strong>0.62×</strong> max slope, and <strong>39.8%</strong> threshold-exceeding sequences (<code>VerbalTS</code>: <strong>0.69×</strong> / <strong>44.1%</strong>). With polarity-consistent main-lobe projection, <strong>SpecEX</strong> lifts <code>θ_ext</code> exceedance to <strong>72.1%</strong> (<code>VerbalTS</code>) and <strong>78.9%</strong> (<code>T2S</code>, mean peak <strong>2.65</strong> vs. GT <strong>2.68</strong>).
       </p>
       <div class="figure">
         <img src="assets/fig1_spike_smoothing.png" alt="Spike smoothing evidence in text-conditioned time-series generation" />
@@ -280,7 +280,7 @@
       <h3>1. Multi-Kernel STFT Composition (Synth-EX)</h3>
       <div class="figure">
         <img src="assets/kernel_composition.png" alt="Multi-kernel STFT composition on Synth-EX" />
-        <div class="caption">Complex STFT prototype bank (<code>15×9</code>, <code>f ≥ 2</code>, <code>mean energy retention = 0.8215</code>) and dynamic kernel mixing with post-mix unit-peak renormalization and topology-group supervision. <code>K12: Slow-Fall Drop</code> mirrors <code>K4: Skewed Surge</code> cleanly in the editable band.</div>
+        <div class="caption">Complex STFT prototype bank (<code>15×9</code>, <code>f ≥ 2</code>) and unipolar main-lobe composition (dashed gray: raw <code>f ≥ 2</code> ISTFT with sidelobes; solid green: polarity-consistent main-lobe eliminating opposite-polarity dips).</div>
       </div>
 
       <h3>2. Extreme-Event Preservation Showcase (Transportation &amp; Synth-EX)</h3>

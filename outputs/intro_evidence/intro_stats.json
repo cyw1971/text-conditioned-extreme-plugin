@@ -24,19 +24,19 @@
     "hf_ratio_vs_gt": 0.37838230747283125
   },
   "VerbalTS + SpecEX": {
-    "mean_max_res": 2.838798761367798,
-    "frac_res_gt_theta_ext": 0.792,
-    "mean_max_slope": 1.5885740518569946,
-    "slope_ratio_vs_gt": 1.5590596311491713,
-    "mean_hf_energy_ratio": 0.19435077905654907,
-    "hf_ratio_vs_gt": 2.779180935297711
+    "mean_max_res": 2.335040807723999,
+    "frac_res_gt_theta_ext": 0.721,
+    "mean_max_slope": 1.4280509948730469,
+    "slope_ratio_vs_gt": 1.4015189626988847,
+    "mean_hf_energy_ratio": 0.08538652956485748,
+    "hf_ratio_vs_gt": 1.2210119056370707
   },
   "T2S + SpecEX": {
-    "mean_max_res": 1.900346040725708,
-    "frac_res_gt_theta_ext": 0.497,
-    "mean_max_slope": 0.6953262686729431,
-    "slope_ratio_vs_gt": 0.6824076691283865,
-    "mean_hf_energy_ratio": 0.03409536927938461,
-    "hf_ratio_vs_gt": 0.4875576045703941
+    "mean_max_res": 2.647047996520996,
+    "frac_res_gt_theta_ext": 0.789,
+    "mean_max_slope": 0.9310057163238525,
+    "slope_ratio_vs_gt": 0.9137083833094742,
+    "mean_hf_energy_ratio": 0.04919897019863129,
+    "hf_ratio_vs_gt": 0.7035363618096534
   }
 }
