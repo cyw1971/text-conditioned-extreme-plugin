@@ -357,16 +357,10 @@
         <div class="caption">Complex STFT prototype bank (<code>15×9</code>, <code>f ≥ 2</code>, <code>mean energy retention = 0.8215</code>) and dynamic kernel mixing with post-mix unit-peak renormalization and topology-group supervision. <code>K12: Slow-Fall Drop</code> mirrors <code>K4: Skewed Surge</code> cleanly in the editable band.</div>
       </div>
 
-      <h3>3. Extreme Preservation on Real-World Benchmarks</h3>
-      <div class="grid-2">
-        <div class="figure">
-          <img src="assets/transport_distributions.png" alt="Transportation extreme preservation distributions" />
-          <div class="caption">Transportation (<code>TCEP-Bench</code>): fixes severity inversion (<code>-0.0445 → +0.0960</code>) and cuts <code>Peak-Amp-MAE</code> (<code>0.3291 → 0.1727</code>).</div>
-        </div>
-        <div class="figure">
-          <img src="assets/precip_distributions.png" alt="Precipitation extreme preservation distributions" />
-          <div class="caption">Precipitation (<code>16k train</code>): improves <code>Seg-Acc</code> (<code>0.3477 → 0.5038</code>) and cuts <code>Peak-Amp-MAE</code> (<code>11.00 → 7.06</code>).</div>
-        </div>
+      <h3>3. Extreme-Event Preservation Showcase (Transportation &amp; Synth-EX)</h3>
+      <div class="figure">
+        <img src="assets/extreme_preservation.png" alt="Extreme-event preservation on real Transportation and Synth-EX" />
+        <div class="caption">Same-seed (<code>seed=0</code>) rescue comparison with <code>diff_lock_4_1</code>: top row shows real <code>Transportation</code> (<code>Ext-Hit 0.85 → 0.87</code>, <code>Sev-Hit 0.75 → 0.77</code>, <code>Seg-Acc 0.50 → 0.55</code>); bottom row shows updated <code>Synth-EX</code> with <code>KernelFix</code> restoring both positive peaks and negative troughs (<code>Extreme-Hit 0.17 → 0.80</code>) while preserving sub-threshold compliance and background trends.</div>
       </div>
     </section>
 

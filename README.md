@@ -107,7 +107,13 @@ Deltas in parentheses are relative to each frozen host baseline **`V0`**.
 
 ---
 
-### 3. Real-World Benchmarks (`TCEP-Bench`)
+### 3. Extreme-Event Preservation Showcase (`Transportation` & `Synth-EX`)
+
+![Extreme-event preservation and background restraint on real Transportation and Synth-EX](docs/assets/extreme_preservation.png)
+
+*Same-seed (`seed=0`) rescue comparison for **`diff_lock_4_1`**: real `Transportation` (top row) lifts `Ext-Hit@0.097` (`0.85 → 0.87`), `Sev-Hit@0.16` (`0.75 → 0.77`), and `Seg-Acc` (`0.50 → 0.55`); updated `Synth-EX` with `KernelFix` (bottom row) restores both positive peaks and negative troughs (`Extreme-Hit 0.17 → 0.80`) while preserving sub-threshold compliance (`0.69 → 0.70`) and background trend.*
+
+### 4. Real-World Benchmarks (`TCEP-Bench`)
 
 #### `Transportation` (`train=960 / val=120 / test=240`, threshold `0.097`)
 | Method | `Ext-F1 ↑` | `Norm-FAR ↓` | `Sev-Hit ↑` | `Delta-Sev ↑` | `Seg-Acc ↑` | `Peak-Amp-MAE ↓` | `POT-Tail-W1 ↓` | `TSTR-Ext-MSE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` | `ACF-MAE ↓` |
@@ -117,8 +123,6 @@ Deltas in parentheses are relative to each frozen host baseline **`V0`**.
 | `V3.1 (t_lock=4)` | **`0.8596`** | **`0.4231`** | **`0.9811`** | **`+0.1064`** | **`0.6842`** | `0.1872` | `0.0327` | **`0.7119`** | `36.40` | `0.4535` | **`0.7007`** | `0.2483` |
 | **`V3.1 (smooth_out)`** | `0.8323` | **`0.4231`** | `0.8208` | **`+0.0960`** | `0.5714` | **`0.1727`** | **`0.0314`** | `0.7265` | `39.65` | `0.3248` | `0.6674` | **`0.1417`** |
 
-![Transportation extreme preservation distributions](outputs/transport_plugin_v31/extreme_preservation_distributions.png)
-
 #### `Precipitation` (`train=16000 / val=1500 / test=1000`, threshold `2.0 mm/hr`, event-grounded cues)
 | Method | `Ext-F1 ↑` | `Norm-FAR ↓` | `Seg-Acc ↑` | `Peak-Loc-MAE ↓` | `Peak-Amp-MAE ↓` | `POT-Tail-W1 ↓` | `TSTR-Ext-MSE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` | `ACF-MAE ↓` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -126,8 +130,6 @@ Deltas in parentheses are relative to each frozen host baseline **`V0`**.
 | `VerbalTS` | `0.8672` | **`0.1854`** | `0.3477` | `39.85` | `11.00` | `0.9619` | **`1.1478`** | `31.34` | **`0.3721`** | `0.6683` | `0.0550` |
 | `V3.1 (t_lock=4)` | **`0.8942`** | `0.1945` | **`0.5038`** | **`31.57`** | `7.53` | **`0.7364`** | `1.4377` | **`31.51`** | `0.4760` | **`0.7030`** | `0.0547` |
 | **`V3.1 (smooth_out)`** | `0.8408` | `0.1945` | `0.4023` | `36.48` | **`7.06`** | `0.7861` | `1.1962` | `29.96` | `0.3997` | `0.6720` | **`0.0486`** |
-
-![Precipitation extreme preservation distributions](outputs/trace_plugin_v31/extreme_preservation_distributions.png)
 
 ---
 

@@ -146,6 +146,7 @@ def sample_diff_lock(
     caps: list[str] | None = None,
     vocab: dict[str, int] | None = None,
     seed: int = 0,
+    is_determin: bool = False,
 ) -> np.ndarray:
     """Band-decoupled Differential Diffusion sampling (f<=1 always fresh S_bg!)."""
     torch.manual_seed(seed)
@@ -188,7 +189,7 @@ def sample_diff_lock(
                     x_bg = x.clone()
                 pn_bg, _ = host.generator.predict_noise(x_bg, tp, attr_emb, t)
                 x0_bg = ddim.predict_x0(x_bg, pn_bg, t)[:, 0, :]
-                x_bg = ddim.reverse(x_bg, pn_bg, t, noise, is_determin=False)
+                x_bg = ddim.reverse(x_bg, pn_bg, t, noise, is_determin=is_determin)
 
                 if mode == "kontinuous":
                     out = plugin.forward_with_strength(x0_hat, t, qf, qm)
@@ -247,9 +248,9 @@ def sample_diff_lock(
                 ab_s = ddim.alpha_bar_sqrt[t].view(B, 1, 1)
                 omab_s = ddim.one_minus_alpha_bar_sqrt[t].view(B, 1, 1).clamp_min(1e-6)
                 eff_noise = (x - ab_s * x0_tilde.unsqueeze(1)) / omab_s
-                x = ddim.reverse(x, eff_noise, t, noise, is_determin=False)
+                x = ddim.reverse(x, eff_noise, t, noise, is_determin=is_determin)
             else:
-                x = ddim.reverse(x, pred_noise, t, noise, is_determin=False)
+                x = ddim.reverse(x, pred_noise, t, noise, is_determin=is_determin)
         gens.append(x[:, 0, :].cpu().numpy())
     return np.concatenate(gens, axis=0).astype(np.float32)
 
