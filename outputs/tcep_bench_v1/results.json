@@ -1,0 +1,796 @@
+{
+  "verbalts": {
+    "test_id": {
+      "V0": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.0,
+          "Bg-Drift": 0.0,
+          "ACF-MAE": 0.00470704073086381,
+          "FID": 0.3680755069602557
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.07467532467532467,
+          "Sub-Comp": 0.9512893982808023,
+          "Delta-Sev": 0.029317614960279736,
+          "Seg-Acc": 0.25233333333333335,
+          "Amp-MAE": 0.8802103529062218
+        },
+        "axis3_alignment": {
+          "CTTP": 32.69027328491211,
+          "J-FTSD": 0.7550711905944141,
+          "ACCR-All": 0.42860595238095245
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.15797005857827656,
+          "Topo-Recall": {
+            "sharp": 0.19047619047619047,
+            "skewed": 0.23397435897435898,
+            "double": 0.19148936170212766,
+            "slow_fall": 0.19469026548672566
+          },
+          "Polarity-Acc": 0.5254612546125461,
+          "Asymmetry-Acc": 0.5483271375464684
+        }
+      },
+      "diff_lock_4_1": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.019775427877902985,
+          "Bg-Drift": 0.07675506174564362,
+          "ACF-MAE": 0.07162818312644958,
+          "FID": 0.3918320152856316
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.3116883116883117,
+          "Sub-Comp": 0.8968481375358166,
+          "Delta-Sev": 0.4959327898133389,
+          "Seg-Acc": 0.3016666666666667,
+          "Amp-MAE": 0.7696018344691758
+        },
+        "axis3_alignment": {
+          "CTTP": 38.9028434753418,
+          "J-FTSD": 0.7017305209909219,
+          "ACCR-All": 0.46925833333333333
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.2252680084052965,
+          "Topo-Recall": {
+            "sharp": 0.2108843537414966,
+            "skewed": 0.1891025641025641,
+            "double": 0.7632978723404256,
+            "slow_fall": 0.17256637168141592
+          },
+          "Polarity-Acc": 0.5151291512915129,
+          "Asymmetry-Acc": 0.5594795539033457
+        }
+      },
+      "diff_lock_4_0s": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.017234772443771362,
+          "Bg-Drift": 0.062484510242938995,
+          "ACF-MAE": 0.055406201630830765,
+          "FID": 0.3867945335932643
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.29545454545454547,
+          "Sub-Comp": 0.9216809933142311,
+          "Delta-Sev": 0.5518480772445389,
+          "Seg-Acc": 0.29433333333333334,
+          "Amp-MAE": 0.7947053183928627
+        },
+        "axis3_alignment": {
+          "CTTP": 38.21038818359375,
+          "J-FTSD": 0.7091411146975144,
+          "ACCR-All": 0.47368095238095237
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.22910069978630146,
+          "Topo-Recall": {
+            "sharp": 0.2018140589569161,
+            "skewed": 0.20833333333333334,
+            "double": 0.7101063829787234,
+            "slow_fall": 0.19469026548672566
+          },
+          "Polarity-Acc": 0.5143911439114391,
+          "Asymmetry-Acc": 0.570631970260223
+        }
+      }
+    },
+    "test_extreme": {
+      "V0": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.0,
+          "Bg-Drift": 0.0,
+          "ACF-MAE": 0.038736939430236816,
+          "FID": 0.4339289981154162
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.0851880276285495,
+          "Sub-Comp": 0.9377358490566038,
+          "Delta-Sev": 0.0403964014166579,
+          "Seg-Acc": 0.17333333333333334,
+          "Amp-MAE": 1.4273810709658472
+        },
+        "axis3_alignment": {
+          "CTTP": 28.067197799682617,
+          "J-FTSD": 1.0124591783147348,
+          "ACCR-All": 0.360625
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.18637206900014644,
+          "Topo-Recall": {
+            "sharp": 0.21441124780316345,
+            "skewed": 0.23569794050343248,
+            "double": 0.2462686567164179,
+            "slow_fall": 0.16838487972508592
+          },
+          "Polarity-Acc": 0.552645935624659,
+          "Asymmetry-Acc": 0.5384615384615384
+        }
+      },
+      "diff_lock_4_1": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.062055740505456924,
+          "Bg-Drift": 0.27277302742004395,
+          "ACF-MAE": 0.1550094187259674,
+          "FID": 0.6104838754217292
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.3461243284727552,
+          "Sub-Comp": 0.8452830188679246,
+          "Delta-Sev": 0.5037442286369287,
+          "Seg-Acc": 0.21766666666666667,
+          "Amp-MAE": 1.1871696590210692
+        },
+        "axis3_alignment": {
+          "CTTP": 40.54785919189453,
+          "J-FTSD": 1.1127919886371558,
+          "ACCR-All": 0.451625
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.19748225575518785,
+          "Topo-Recall": {
+            "sharp": 0.12478031634446397,
+            "skewed": 0.15102974828375287,
+            "double": 0.7388059701492538,
+            "slow_fall": 0.10309278350515463
+          },
+          "Polarity-Acc": 0.5335515548281505,
+          "Asymmetry-Acc": 0.5494505494505495
+        }
+      },
+      "diff_lock_4_0s": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.060732100158929825,
+          "Bg-Drift": 0.2621309459209442,
+          "ACF-MAE": 0.14948099851608276,
+          "FID": 0.5932521056607181
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.3561013046815042,
+          "Sub-Comp": 0.8622641509433963,
+          "Delta-Sev": 0.5832869940152621,
+          "Seg-Acc": 0.214,
+          "Amp-MAE": 1.1829443974405185
+        },
+        "axis3_alignment": {
+          "CTTP": 39.928138732910156,
+          "J-FTSD": 1.1031952504817766,
+          "ACCR-All": 0.45275
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.2070227138143546,
+          "Topo-Recall": {
+            "sharp": 0.15289982425307558,
+            "skewed": 0.17162471395881007,
+            "double": 0.7033582089552238,
+            "slow_fall": 0.10309278350515463
+          },
+          "Polarity-Acc": 0.5346426623022368,
+          "Asymmetry-Acc": 0.5521978021978022
+        }
+      }
+    },
+    "test_morph_sub": {
+      "V0": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.0,
+          "Bg-Drift": 0.0,
+          "ACF-MAE": 0.01980472169816494,
+          "FID": 0.37206241589640787
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": NaN,
+          "Sub-Comp": 0.9576597382602001,
+          "Delta-Sev": NaN,
+          "Seg-Acc": 0.22933333333333333,
+          "Amp-MAE": 0.574928312501465
+        },
+        "axis3_alignment": {
+          "CTTP": 27.559476852416992,
+          "J-FTSD": 0.9099845310396528,
+          "ACCR-All": 0.438125
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.17160043313188278,
+          "Topo-Recall": {
+            "sharp": 0.18110236220472442,
+            "skewed": 0.2324561403508772,
+            "double": 0.16129032258064516,
+            "slow_fall": NaN
+          },
+          "Polarity-Acc": 0.5450346420323325,
+          "Asymmetry-Acc": 0.5219298245614035
+        }
+      },
+      "diff_lock_4_1": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.005103594157844782,
+          "Bg-Drift": 0.02058497630059719,
+          "ACF-MAE": 0.06070687994360924,
+          "FID": 0.4041448141942303
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": NaN,
+          "Sub-Comp": 0.9099307159353349,
+          "Delta-Sev": NaN,
+          "Seg-Acc": 0.30766666666666664,
+          "Amp-MAE": 0.535621401567795
+        },
+        "axis3_alignment": {
+          "CTTP": 34.470970153808594,
+          "J-FTSD": 0.8564893948908594,
+          "ACCR-All": 0.47275
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.3218042434973381,
+          "Topo-Recall": {
+            "sharp": 0.23622047244094488,
+            "skewed": 0.21271929824561403,
+            "double": 0.801358234295416,
+            "slow_fall": NaN
+          },
+          "Polarity-Acc": 0.5458044649730562,
+          "Asymmetry-Acc": 0.5548245614035088
+        }
+      },
+      "diff_lock_4_0s": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.001875641057267785,
+          "Bg-Drift": 0.0070465984754264355,
+          "ACF-MAE": 0.034418776631355286,
+          "FID": 0.3996357229238423
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": NaN,
+          "Sub-Comp": 0.9568899153194765,
+          "Delta-Sev": NaN,
+          "Seg-Acc": 0.293,
+          "Amp-MAE": 0.5342928885128794
+        },
+        "axis3_alignment": {
+          "CTTP": 33.80588912963867,
+          "J-FTSD": 0.8675967520988781,
+          "ACCR-All": 0.48425
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.32291161160843207,
+          "Topo-Recall": {
+            "sharp": 0.21653543307086615,
+            "skewed": 0.2631578947368421,
+            "double": 0.6876061120543294,
+            "slow_fall": NaN
+          },
+          "Polarity-Acc": 0.541955350269438,
+          "Asymmetry-Acc": 0.5307017543859649
+        }
+      }
+    },
+    "test_cf": {
+      "V0": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.0,
+          "Bg-Drift": 0.0,
+          "ACF-MAE": 0.01597410999238491,
+          "FID": 0.35016709162332127
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.096,
+          "Sub-Comp": 0.984,
+          "Delta-Sev": 0.3108336847126484,
+          "Seg-Acc": 0.29233333333333333,
+          "Amp-MAE": 1.0095052926043668
+        },
+        "axis3_alignment": {
+          "CTTP": 22.659114837646484,
+          "J-FTSD": 0.9264348964162608,
+          "ACCR-All": 0.432375
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.14487086117180162,
+          "Topo-Recall": {
+            "sharp": 0.124,
+            "skewed": NaN,
+            "double": 0.16,
+            "slow_fall": NaN
+          },
+          "Polarity-Acc": 0.56,
+          "Asymmetry-Acc": NaN,
+          "CF": {
+            "CF-Mono-Ext>Sub": 0.532,
+            "CF-Mono-Ev>None": 0.316,
+            "CF-Bg-Var": 0.11331385743804276
+          }
+        }
+      },
+      "diff_lock_4_1": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.015281103551387787,
+          "Bg-Drift": 0.07724276930093765,
+          "ACF-MAE": 0.08467520028352737,
+          "FID": 0.33392615832611905
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.74,
+          "Sub-Comp": 0.954,
+          "Delta-Sev": 1.938649456113577,
+          "Seg-Acc": 0.39166666666666666,
+          "Amp-MAE": 0.7177770505547524
+        },
+        "axis3_alignment": {
+          "CTTP": 33.78227233886719,
+          "J-FTSD": 0.8384838929578167,
+          "ACCR-All": 0.505375
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.445612486412766,
+          "Topo-Recall": {
+            "sharp": 0.208,
+            "skewed": NaN,
+            "double": 0.958,
+            "slow_fall": NaN
+          },
+          "Polarity-Acc": 0.5173333333333333,
+          "Asymmetry-Acc": NaN,
+          "CF": {
+            "CF-Mono-Ext>Sub": 0.64,
+            "CF-Mono-Ev>None": 0.424,
+            "CF-Bg-Var": 0.22928163431957363
+          }
+        }
+      },
+      "diff_lock_4_0s": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.014262542128562927,
+          "Bg-Drift": 0.07541456073522568,
+          "ACF-MAE": 0.07414189726114273,
+          "FID": 0.330189616132861
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.74,
+          "Sub-Comp": 0.98,
+          "Delta-Sev": 2.1010405717790124,
+          "Seg-Acc": 0.37133333333333335,
+          "Amp-MAE": 0.7505217819015185
+        },
+        "axis3_alignment": {
+          "CTTP": 32.930145263671875,
+          "J-FTSD": 0.8418207446342856,
+          "ACCR-All": 0.505
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.44788883972879573,
+          "Topo-Recall": {
+            "sharp": 0.232,
+            "skewed": NaN,
+            "double": 0.878,
+            "slow_fall": NaN
+          },
+          "Polarity-Acc": 0.5293333333333333,
+          "Asymmetry-Acc": NaN,
+          "CF": {
+            "CF-Mono-Ext>Sub": 0.644,
+            "CF-Mono-Ev>None": 0.372,
+            "CF-Bg-Var": 0.22677901727333666
+          }
+        }
+      }
+    }
+  },
+  "t2s": {
+    "test_id": {
+      "V0": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.0,
+          "Bg-Drift": 0.0,
+          "ACF-MAE": 0.06286996603012085,
+          "FID": 0.22165559324259765
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.12337662337662338,
+          "Sub-Comp": 0.9656160458452722,
+          "Delta-Sev": 0.2444858054335728,
+          "Seg-Acc": 0.5683333333333334,
+          "Amp-MAE": 0.7796476917183267
+        },
+        "axis3_alignment": {
+          "CTTP": 49.824180603027344,
+          "J-FTSD": 0.5132184822627788,
+          "ACCR-All": 0.6600488095238095
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.18241469215702466,
+          "Topo-Recall": {
+            "sharp": 0.09977324263038549,
+            "skewed": 0.05448717948717949,
+            "double": 0.6063829787234043,
+            "slow_fall": 0.06637168141592921
+          },
+          "Polarity-Acc": 0.5247232472324723,
+          "Asymmetry-Acc": 0.6152416356877324
+        }
+      },
+      "kfix_2x_no_fb": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.007860829122364521,
+          "Bg-Drift": 0.013670993968844414,
+          "ACF-MAE": 0.045767318457365036,
+          "FID": 0.19064975503813963
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.16233766233766234,
+          "Sub-Comp": 0.9484240687679083,
+          "Delta-Sev": 0.3092288733281241,
+          "Seg-Acc": 0.62,
+          "Amp-MAE": 0.763333781679398
+        },
+        "axis3_alignment": {
+          "CTTP": 55.741119384765625,
+          "J-FTSD": 0.42763870668265946,
+          "ACCR-All": 0.6958190476190477
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.3517262991180149,
+          "Topo-Recall": {
+            "sharp": 0.3673469387755102,
+            "skewed": 0.1955128205128205,
+            "double": 0.6861702127659575,
+            "slow_fall": 0.17699115044247787
+          },
+          "Polarity-Acc": 0.5151291512915129,
+          "Asymmetry-Acc": 0.6171003717472119
+        }
+      },
+      "kfix_2x_fb_1.0": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.06872076541185379,
+          "Bg-Drift": 0.05247494950890541,
+          "ACF-MAE": 0.02559041790664196,
+          "FID": 0.17865181451614154
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.30844155844155846,
+          "Sub-Comp": 0.9245463228271251,
+          "Delta-Sev": 0.5459202057373709,
+          "Seg-Acc": 0.6643333333333333,
+          "Amp-MAE": 0.7779076351285861
+        },
+        "axis3_alignment": {
+          "CTTP": 58.41401290893555,
+          "J-FTSD": 0.3987986168428006,
+          "ACCR-All": 0.7228107142857143
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.46012423229344235,
+          "Topo-Recall": {
+            "sharp": 0.5351473922902494,
+            "skewed": 0.30128205128205127,
+            "double": 0.6702127659574468,
+            "slow_fall": 0.2610619469026549
+          },
+          "Polarity-Acc": 0.522509225092251,
+          "Asymmetry-Acc": 0.6059479553903345
+        }
+      }
+    },
+    "test_extreme": {
+      "V0": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.0,
+          "Bg-Drift": 0.0,
+          "ACF-MAE": 0.1052941381931305,
+          "FID": 0.34294281432774243
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.18879508825786645,
+          "Sub-Comp": 0.9264150943396227,
+          "Delta-Sev": 0.2783064552405934,
+          "Seg-Acc": 0.36333333333333334,
+          "Amp-MAE": 1.1998751028860064
+        },
+        "axis3_alignment": {
+          "CTTP": 35.08732986450195,
+          "J-FTSD": 0.8703424336660834,
+          "ACCR-All": 0.47125
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.17785259752882024,
+          "Topo-Recall": {
+            "sharp": 0.1054481546572935,
+            "skewed": 0.05034324942791762,
+            "double": 0.7033582089552238,
+            "slow_fall": 0.07216494845360824
+          },
+          "Polarity-Acc": 0.575013638843426,
+          "Asymmetry-Acc": 0.6181318681318682
+        }
+      },
+      "kfix_2x_no_fb": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.01699059270322323,
+          "Bg-Drift": 0.03154312074184418,
+          "ACF-MAE": 0.07405731081962585,
+          "FID": 0.30287086282188147
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.25863392171910976,
+          "Sub-Comp": 0.9132075471698113,
+          "Delta-Sev": 0.37438534997063455,
+          "Seg-Acc": 0.4503333333333333,
+          "Amp-MAE": 1.1535347077774012
+        },
+        "axis3_alignment": {
+          "CTTP": 46.81572723388672,
+          "J-FTSD": 0.7788630289670815,
+          "ACCR-All": 0.543625
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.4083419495179754,
+          "Topo-Recall": {
+            "sharp": 0.4270650263620387,
+            "skewed": 0.3157894736842105,
+            "double": 0.6921641791044776,
+            "slow_fall": 0.27835051546391754
+          },
+          "Polarity-Acc": 0.5788325150027278,
+          "Asymmetry-Acc": 0.6785714285714286
+        }
+      },
+      "kfix_2x_fb_1.0": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.15690402686595917,
+          "Bg-Drift": 0.1361185908317566,
+          "ACF-MAE": 0.03306883946061134,
+          "FID": 0.3126923600584335
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.38910207214121256,
+          "Sub-Comp": 0.8981132075471698,
+          "Delta-Sev": 0.694778000962188,
+          "Seg-Acc": 0.539,
+          "Amp-MAE": 1.1115882100788415
+        },
+        "axis3_alignment": {
+          "CTTP": 56.93649673461914,
+          "J-FTSD": 0.7579055458162811,
+          "ACCR-All": 0.62225
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.5312885061859134,
+          "Topo-Recall": {
+            "sharp": 0.6537785588752196,
+            "skewed": 0.47368421052631576,
+            "double": 0.5261194029850746,
+            "slow_fall": 0.47766323024054985
+          },
+          "Polarity-Acc": 0.5875613747954174,
+          "Asymmetry-Acc": 0.6758241758241759
+        }
+      }
+    },
+    "test_morph_sub": {
+      "V0": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.0,
+          "Bg-Drift": 0.0,
+          "ACF-MAE": 0.04487571492791176,
+          "FID": 0.22353738882362872
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": NaN,
+          "Sub-Comp": 0.9830638953040801,
+          "Delta-Sev": NaN,
+          "Seg-Acc": 0.6306666666666667,
+          "Amp-MAE": 0.5078177289539708
+        },
+        "axis3_alignment": {
+          "CTTP": 53.95320129394531,
+          "J-FTSD": 0.67279406727019,
+          "ACCR-All": 0.723625
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.3051571391714352,
+          "Topo-Recall": {
+            "sharp": 0.11811023622047244,
+            "skewed": 0.1118421052631579,
+            "double": 0.5823429541595926,
+            "slow_fall": NaN
+          },
+          "Polarity-Acc": 0.5365665896843725,
+          "Asymmetry-Acc": 0.6118421052631579
+        }
+      },
+      "kfix_2x_no_fb": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.002591409720480442,
+          "Bg-Drift": 0.005811838433146477,
+          "ACF-MAE": 0.03392228111624718,
+          "FID": 0.22389770729359793
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": NaN,
+          "Sub-Comp": 0.9753656658968437,
+          "Delta-Sev": NaN,
+          "Seg-Acc": 0.664,
+          "Amp-MAE": 0.49034005464889896
+        },
+        "axis3_alignment": {
+          "CTTP": 58.82405090332031,
+          "J-FTSD": 0.6299488231317989,
+          "ACCR-All": 0.749125
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.4485320182842824,
+          "Topo-Recall": {
+            "sharp": 0.41338582677165353,
+            "skewed": 0.12719298245614036,
+            "double": 0.7877758913412564,
+            "slow_fall": NaN
+          },
+          "Polarity-Acc": 0.5334872979214781,
+          "Asymmetry-Acc": 0.6206140350877193
+        }
+      },
+      "kfix_2x_fb_1.0": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.025142651051282883,
+          "Bg-Drift": 0.016904056072235107,
+          "ACF-MAE": 0.025527283549308777,
+          "FID": 0.214204475413309
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": NaN,
+          "Sub-Comp": 0.9653579676674365,
+          "Delta-Sev": NaN,
+          "Seg-Acc": 0.6766666666666666,
+          "Amp-MAE": 0.5130891464277815
+        },
+        "axis3_alignment": {
+          "CTTP": 58.87885665893555,
+          "J-FTSD": 0.6088729191855116,
+          "ACCR-All": 0.746625
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.5157096959807662,
+          "Topo-Recall": {
+            "sharp": 0.594488188976378,
+            "skewed": 0.17324561403508773,
+            "double": 0.769100169779287,
+            "slow_fall": NaN
+          },
+          "Polarity-Acc": 0.527328714395689,
+          "Asymmetry-Acc": 0.631578947368421
+        }
+      }
+    },
+    "test_cf": {
+      "V0": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.0,
+          "Bg-Drift": 0.0,
+          "ACF-MAE": 0.04855150356888771,
+          "FID": 0.25106423003543377
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.356,
+          "Sub-Comp": 0.986,
+          "Delta-Sev": 0.9422450466752053,
+          "Seg-Acc": 0.7786666666666666,
+          "Amp-MAE": 0.7401338996489842
+        },
+        "axis3_alignment": {
+          "CTTP": 55.719966888427734,
+          "J-FTSD": 0.7328337470596078,
+          "ACCR-All": 0.7735
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.44401285441315547,
+          "Topo-Recall": {
+            "sharp": 0.12,
+            "skewed": NaN,
+            "double": 0.774,
+            "slow_fall": NaN
+          },
+          "Polarity-Acc": 0.668,
+          "Asymmetry-Acc": NaN,
+          "CF": {
+            "CF-Mono-Ext>Sub": 0.808,
+            "CF-Mono-Ev>None": 0.652,
+            "CF-Bg-Var": 0.06510878731682897
+          }
+        }
+      },
+      "kfix_2x_no_fb": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.0031830656807869673,
+          "Bg-Drift": 0.006129509303718805,
+          "ACF-MAE": 0.038332682102918625,
+          "FID": 0.24882190699095985
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.4,
+          "Sub-Comp": 0.976,
+          "Delta-Sev": 0.9297666931450367,
+          "Seg-Acc": 0.7936666666666666,
+          "Amp-MAE": 0.6890603095491727
+        },
+        "axis3_alignment": {
+          "CTTP": 61.40707778930664,
+          "J-FTSD": 0.7045119049190185,
+          "ACCR-All": 0.794125
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.6499511853471146,
+          "Topo-Recall": {
+            "sharp": 0.532,
+            "skewed": NaN,
+            "double": 0.864,
+            "slow_fall": NaN
+          },
+          "Polarity-Acc": 0.664,
+          "Asymmetry-Acc": NaN,
+          "CF": {
+            "CF-Mono-Ext>Sub": 0.808,
+            "CF-Mono-Ev>None": 0.68,
+            "CF-Bg-Var": 0.07115707787126303
+          }
+        }
+      },
+      "kfix_2x_fb_1.0": {
+        "axis1_intrinsic": {
+          "LF-Drift": 0.03190429508686066,
+          "Bg-Drift": 0.02000780776143074,
+          "ACF-MAE": 0.025068020448088646,
+          "FID": 0.2620927366623187
+        },
+        "axis2_extrinsic": {
+          "Ext-Hit": 0.548,
+          "Sub-Comp": 0.982,
+          "Delta-Sev": 1.104019855082035,
+          "Seg-Acc": 0.7993333333333333,
+          "Amp-MAE": 0.6455671842892965
+        },
+        "axis3_alignment": {
+          "CTTP": 64.54732513427734,
+          "J-FTSD": 0.7060954421138486,
+          "ACCR-All": 0.81175
+        },
+        "diagnostics": {
+          "Topo-Macro-F1": 0.6404357774666165,
+          "Topo-Recall": {
+            "sharp": 0.684,
+            "skewed": NaN,
+            "double": 0.688,
+            "slow_fall": NaN
+          },
+          "Polarity-Acc": 0.664,
+          "Asymmetry-Acc": NaN,
+          "CF": {
+            "CF-Mono-Ext>Sub": 0.84,
+            "CF-Mono-Ev>None": 0.684,
+            "CF-Bg-Var": 0.07719862353987991
+          }
+        }
+      }
+    }
+  }
+}

@@ -241,21 +241,29 @@
     </section>
 
     <section>
-      <h2>TCEP-Bench: Intrinsic vs. Extrinsic Evaluation</h2>
+      <h2>TCEP-Bench v1.0: Three-Axis Evaluation Protocol</h2>
       <p>
-        Mirroring STFT frequency decoupling, <strong>TCEP-Bench</strong> evaluates whether a generator keeps immutable background patterns intact while faithfully realizing mutable extreme events.
+        Grounded in <strong>Intrinsic vs. Extrinsic</strong> disentanglement (<code>TADiff</code>, ICML 2026) and joint distribution/alignment standards (<code>ConTSG-Bench</code>, ICML 2026), <strong>TCEP-Bench v1.0</strong> aligns 1-to-1 with STFT band decoupling and temporal masking.
       </p>
-      <div class="grid-2">
+      <div class="grid-3">
         <div class="card intrinsic">
-          <div class="tag">Intrinsic Preservation (Immutable · f ≤ 1)</div>
-          <h4>Global Distribution &amp; Background</h4>
-          <p>Measures temporal continuity, background stability, and non-event restraint via <code>ACF-MAE ↓</code>, <code>FTR ↓</code>, <code>FID ↓</code>, <code>J-FTSD ↓</code>, and <code>Non-Target Drift MSE ↓</code>.</p>
+          <div class="tag">Axis I · Intrinsic Preservation (f ≤ 1)</div>
+          <h4>Background &amp; Dynamics</h4>
+          <p><code>LF-Drift ↓</code> (paired low-freq MSE), <code>Bg-Drift ↓</code> (paired non-event MSE), <code>ACF-MAE ↓</code>, and <code>FID ↓</code>.</p>
         </div>
         <div class="card extrinsic">
-          <div class="tag">Extrinsic Fidelity (Mutable · f ≥ 2)</div>
-          <h4>Extreme Events &amp; Morphology</h4>
-          <p>Measures exceedance recall, calibration, and shape/tail alignment via <code>Extreme-Hit ↑</code>, <code>Sub-Comp ↑</code>, <code>Seg-Acc ↑</code>, <code>Peak-Amp-MAE ↓</code>, <code>POT-Tail-W1 ↓</code>, <code>Delta-Sev ↑</code>, and <code>TSTR-Ext-MSE ↓</code>.</p>
+          <div class="tag">Axis II · Extrinsic Fidelity (f ≥ 2)</div>
+          <h4>Events &amp; Severity</h4>
+          <p><code>Ext-Hit ↑</code>, <code>Sub-Comp ↑</code>, <code>ΔSev ↑</code>, <code>Seg-Acc ↑</code>, and <code>Amp-MAE ↓</code> inside event windows.</p>
         </div>
+        <div class="card">
+          <div class="tag">Axis III · Joint Alignment</div>
+          <h4>Text-Series Consistency</h4>
+          <p><code>CTTP ↑</code>, <code>J-FTSD ↓</code>, and <code>ACCR-All ↑</code> across the full caption and sequence.</p>
+        </div>
+      </div>
+      <div class="note">
+        <strong>Synth-EX Diagnostic Suite:</strong> <code>Topo-Macro-F1</code> (4-class equal-weight morphology), <code>Polarity-Acc</code> (peak vs. trough), <code>Asymmetry-Acc</code> (<code>skewed_surge</code> vs. <code>slow_fall_drop</code> slope mirror), and counterfactual <code>CF-Mono / CF-Bg-Var</code> on <code>test_cf</code>.
       </div>
     </section>
 
@@ -275,104 +283,170 @@
     </section>
 
     <section>
-      <h2>Cross-Paradigm Summary on Updated Synth-EX (slow_fall_drop)</h2>
+      <h2>TCEP-Bench v1.0 Results on Updated Synth-EX (slow_fall_drop)</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Frozen Host Paradigm</th>
+              <th>Host (Paradigm)</th>
               <th>Split</th>
-              <th>Method (vs. V0)</th>
+              <th>Method</th>
+              <th>LF-Drift ↓</th>
+              <th>Bg-Drift ↓</th>
+              <th>ACF-MAE ↓</th>
+              <th>FID ↓</th>
+              <th>Ext-Hit ↑</th>
+              <th>ΔSev ↑</th>
+              <th>Seg-Acc ↑</th>
+              <th>Amp-MAE ↓</th>
               <th>CTTP ↑</th>
               <th>J-FTSD ↓</th>
               <th>ACCR-All ↑</th>
-              <th>Extreme-Hit ↑</th>
-              <th>Sub-Comp ↑</th>
+              <th>Topo-F1 ↑</th>
             </tr>
           </thead>
           <tbody>
             <tr class="highlight">
-              <td>Diffusion (VerbalTS-Qwen3)</td>
+              <td>VerbalTS-Qwen3</td>
               <td>test_id</td>
-              <td>+ KernelFix (diff_lock_4_1)</td>
-              <td class="pos">+6.21</td>
-              <td class="pos">-0.053</td>
-              <td class="pos">+4.07 pp</td>
-              <td class="pos">+62.98 pp</td>
-              <td class="pos">+1.66 pp</td>
+              <td>KernelFix (4_1)</td>
+              <td>0.020</td>
+              <td>0.077</td>
+              <td>0.0716</td>
+              <td>0.392</td>
+              <td class="pos">0.312</td>
+              <td class="pos">+0.50</td>
+              <td class="pos">0.302</td>
+              <td class="pos">0.770</td>
+              <td class="pos">38.90</td>
+              <td class="pos">0.702</td>
+              <td class="pos">0.4693</td>
+              <td class="pos">0.225</td>
             </tr>
             <tr>
-              <td>Diffusion (VerbalTS-Qwen3)</td>
+              <td>VerbalTS-Qwen3</td>
               <td>test_extreme</td>
-              <td>+ KernelFix (diff_lock_4_1)</td>
-              <td class="pos">+12.48</td>
-              <td>+0.100</td>
-              <td class="pos">+9.10 pp</td>
-              <td class="pos">+53.34 pp</td>
-              <td>-14.53 pp</td>
+              <td>KernelFix (4_1)</td>
+              <td>0.062</td>
+              <td>0.273</td>
+              <td>0.1550</td>
+              <td>0.610</td>
+              <td class="pos">0.346</td>
+              <td class="pos">+0.50</td>
+              <td class="pos">0.218</td>
+              <td class="pos">1.187</td>
+              <td class="pos">40.55</td>
+              <td>1.113</td>
+              <td class="pos">0.4516</td>
+              <td class="pos">0.197</td>
             </tr>
             <tr>
-              <td>Diffusion (VerbalTS-Qwen3)</td>
+              <td>VerbalTS-Qwen3</td>
               <td>test_morph_sub</td>
-              <td>+ KernelFix (diff_lock_4_1)</td>
-              <td class="pos">+6.91</td>
-              <td class="pos">-0.053</td>
-              <td class="pos">+3.46 pp</td>
+              <td>KernelFix (4_1)</td>
+              <td class="pos">0.005</td>
+              <td class="pos">0.021</td>
+              <td>0.0607</td>
+              <td>0.404</td>
               <td>—</td>
-              <td class="pos">+3.54 pp</td>
+              <td>—</td>
+              <td class="pos">0.308</td>
+              <td class="pos">0.536</td>
+              <td class="pos">34.47</td>
+              <td class="pos">0.856</td>
+              <td class="pos">0.4728</td>
+              <td class="pos">0.322</td>
             </tr>
             <tr class="highlight">
-              <td>Diffusion (VerbalTS-Qwen3)</td>
+              <td>VerbalTS-Qwen3</td>
               <td>test_cf</td>
-              <td>+ KernelFix (diff_lock_4_1)</td>
-              <td class="pos">+11.12</td>
-              <td class="pos">-0.088</td>
-              <td class="pos">+7.30 pp</td>
-              <td class="pos">+81.20 pp</td>
-              <td class="pos">+12.60 pp</td>
+              <td>KernelFix (4_1)</td>
+              <td class="pos">0.015</td>
+              <td>0.077</td>
+              <td>0.0847</td>
+              <td class="pos">0.334</td>
+              <td class="pos">0.740</td>
+              <td class="pos">+1.94</td>
+              <td class="pos">0.392</td>
+              <td class="pos">0.718</td>
+              <td class="pos">33.78</td>
+              <td class="pos">0.838</td>
+              <td class="pos">0.5054</td>
+              <td class="pos">0.446</td>
             </tr>
             <tr class="highlight">
-              <td>Flow Matching (T2S DiT)</td>
+              <td>T2S-Qwen3</td>
               <td>test_id</td>
-              <td>+ KernelFix 2x (fb_1.0)</td>
-              <td class="pos">+8.59</td>
-              <td class="pos">-0.114</td>
-              <td class="pos">+6.28 pp</td>
-              <td class="pos">+53.62 pp</td>
-              <td class="pos">+2.07 pp</td>
+              <td>KFix 2x (fb_1.0)</td>
+              <td>0.069</td>
+              <td>0.052</td>
+              <td class="pos">0.0256</td>
+              <td class="pos">0.179</td>
+              <td class="pos">0.308</td>
+              <td class="pos">+0.55</td>
+              <td class="pos">0.664</td>
+              <td class="pos">0.778</td>
+              <td class="pos">58.41</td>
+              <td class="pos">0.399</td>
+              <td class="pos">0.7228</td>
+              <td class="pos">0.460</td>
             </tr>
             <tr>
-              <td>Flow Matching (T2S DiT)</td>
+              <td>T2S-Qwen3</td>
               <td>test_extreme</td>
-              <td>+ KernelFix 2x (fb_1.0)</td>
-              <td class="pos">+21.85</td>
-              <td class="pos">-0.112</td>
-              <td class="pos">+15.10 pp</td>
-              <td class="pos">+46.20 pp</td>
-              <td>-7.74 pp</td>
+              <td>KFix 2x (fb_1.0)</td>
+              <td>0.157</td>
+              <td>0.136</td>
+              <td class="pos">0.0331</td>
+              <td class="pos">0.313</td>
+              <td class="pos">0.389</td>
+              <td class="pos">+0.69</td>
+              <td class="pos">0.539</td>
+              <td class="pos">1.112</td>
+              <td class="pos">56.94</td>
+              <td class="pos">0.758</td>
+              <td class="pos">0.6222</td>
+              <td class="pos">0.531</td>
             </tr>
             <tr>
-              <td>Flow Matching (T2S DiT)</td>
+              <td>T2S-Qwen3</td>
               <td>test_morph_sub</td>
-              <td>+ KernelFix 2x (fb_1.0)</td>
-              <td class="pos">+4.93</td>
-              <td class="pos">-0.064</td>
-              <td class="pos">+2.30 pp</td>
+              <td>KFix 2x (fb_1.0)</td>
+              <td class="pos">0.025</td>
+              <td class="pos">0.017</td>
+              <td class="pos">0.0255</td>
+              <td class="pos">0.214</td>
               <td>—</td>
-              <td class="pos">+1.77 pp</td>
+              <td>—</td>
+              <td class="pos">0.677</td>
+              <td>0.513</td>
+              <td class="pos">58.88</td>
+              <td class="pos">0.609</td>
+              <td class="pos">0.7466</td>
+              <td class="pos">0.516</td>
             </tr>
             <tr class="highlight">
-              <td>Flow Matching (T2S DiT)</td>
+              <td>T2S-Qwen3</td>
               <td>test_cf</td>
-              <td>+ KernelFix 2x (fb_1.0)</td>
-              <td class="pos">+8.83</td>
-              <td class="pos">-0.027</td>
-              <td class="pos">+3.83 pp</td>
-              <td class="pos">+45.20 pp</td>
-              <td class="pos">+14.20 pp</td>
+              <td>KFix 2x (fb_1.0)</td>
+              <td class="pos">0.032</td>
+              <td class="pos">0.020</td>
+              <td class="pos">0.0251</td>
+              <td>0.262</td>
+              <td class="pos">0.548</td>
+              <td class="pos">+1.10</td>
+              <td class="pos">0.799</td>
+              <td class="pos">0.646</td>
+              <td class="pos">64.55</td>
+              <td class="pos">0.706</td>
+              <td class="pos">0.8117</td>
+              <td class="pos">0.640</td>
             </tr>
           </tbody>
         </table>
+      </div>
+      <div class="note">
+        Strict same-seed evaluation (<code>seed=0</code>). Retired single-shape <code>Double-Peak-Recall</code>, host-confounded <code>FTR</code>, and <code>POT-Tail-W1</code> from main tables. <code>LF-Drift</code> and <code>Bg-Drift</code> are paired vs. <code>V0</code> (0 for <code>V0</code>). On <code>Asymmetry-Acc</code> (<code>skewed_surge</code> vs. <code>slow_fall_drop</code>), both hosts improve across splits (e.g., <code>T2S test_extreme: 0.618 → 0.676</code>, <code>VerbalTS test_morph_sub: 0.522 → 0.555</code>).
       </div>
     </section>
   </main>
