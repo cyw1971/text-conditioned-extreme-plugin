@@ -131,15 +131,14 @@ Deltas in parentheses are relative to each frozen host baseline **`V0`**.
 
 *Same-seed (`seed=0`) rescue comparison for **`diff_lock_4_1`**: real `Transportation` (top row) lifts `Ext-Hit@0.097` (`0.85 → 0.87`), `Sev-Hit@0.16` (`0.75 → 0.77`), and `Seg-Acc` (`0.50 → 0.55`); updated `Synth-EX` with `KernelFix` (bottom row) restores both positive peaks and negative troughs (`Extreme-Hit 0.17 → 0.80`) while preserving sub-threshold compliance (`0.69 → 0.70`) and background trend.*
 
-### 3. Real-World Benchmarks (`TCEP-Bench v1.0`, window-aligned `ExtW/SubW`, `seed=0`)
+### 3. Real-World Benchmarks (`TCEP-Bench v1.0`, window-aligned `ExtW/SubW`, `seed=0`, deltas vs. `V0`)
 
 | Dataset | Method | `ACF-MAE ↓` | `FID ↓` | `ExtW ↑` | `SubW ↑` | `ΔSev ↑` | `Seg-Acc ↑` | `Amp-MAE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Traffic-18k`**<br>*(Caltrans PeMS, Qwen3 host, val-tuned)* | `V0 (VerbalTS-Qwen3)` | `0.0409` | **`0.039`** | `0.497` | `1.000` | `+0.095` | `0.347` | `0.1279` | `40.86` | `0.278` | `0.5792` |
-| | **`+ KernelFix (2_1, T=1.0, τ=0.25)`** | **`0.0318`** | `0.045` | **`0.508`** | **`1.000`** | **`+0.099`** | **`0.381`** | **`0.1272`** | **`45.06`** | **`0.244`** | **`0.6097`** |
-| | **`+ SpecEX (old_4_1)`** | `0.1520` | `0.019` | **`0.692`** | `0.533` | **`-0.114`** | **`0.549`** | **`0.1100`** | **`63.80`** | **`0.154`** | **`0.7035`** |
-| **`Precipitation (16k)`**<br>*(thr `2.0 mm/hr`, val-tuned)* | `V0 (VerbalTS)` | **`0.0484`** | **`0.107`** | `0.314` | `0.774` | `-0.830` | `0.398` | `4.837` | `35.96` | `0.322` | `0.6857` |
-| | **`+ KernelFix (2_1, T=1.0, τ=0.35)`** | `0.0504` | `0.120` | **`0.336`** | `0.774` | **`-0.688`** | **`0.455`** | **`4.837`** | **`37.45`** | **`0.321`** | **`0.7038`** |
+| **`Traffic-18k`**<br>*(Caltrans PeMS, Qwen3 host, val-tuned)* | `V0 (VerbalTS-Qwen3)` | `0.0409` | `0.039` | `0.497` | `1.000` | `+0.095` | `0.347` | `0.1279` | `40.86` | `0.278` | `0.5792` |
+| | **`+ KernelFix (2_1, T=1.0, τ=0.25)`** | **`-0.0091`** | `+0.006` | **`+0.011`** | **`0.000`** | **`+0.004`** | **`+0.034`** | **`-0.0007`** | **`+4.20`** | **`-0.034`** | **`+3.05 pp`** |
+| **`Precipitation (16k)`**<br>*(thr `2.0 mm/hr`, val-tuned)* | `V0 (VerbalTS)` | `0.0484` | `0.107` | `0.314` | `0.774` | `-0.830` | `0.398` | `4.837` | `35.96` | `0.322` | `0.6857` |
+| | **`+ KernelFix (2_1, T=1.0, τ=0.35)`** | `+0.0020` | `+0.013` | **`+0.022`** | `0.000` | **`+0.142`** | **`+0.057`** | **`0.000`** | **`+1.49`** | **`-0.001`** | **`+1.81 pp`** |
 
 ---
 
