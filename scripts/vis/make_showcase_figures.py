@@ -21,7 +21,11 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / "scripts" / "eval") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts" / "eval"))
+if str(ROOT / "scripts" / "train") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts" / "train"))
 VERBAL = Path(os.environ.get("VERBALTS_DIR", r"D:\FINEGRAINED\ts-sae-control\project\vendor\VerbalTS"))
 sys.path.insert(0, str(VERBAL))
 sys.path.insert(0, str(ROOT / "src"))

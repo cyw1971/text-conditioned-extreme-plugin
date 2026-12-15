@@ -23,7 +23,7 @@ import numpy as np
 from scipy.signal import istft as scipy_istft
 from scipy.signal import stft as scipy_stft
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from synthex.generator import LENGTH, TOPO_DOUBLE, TOPO_PLATEAU, TOPO_SHARP, TOPO_SKEWED

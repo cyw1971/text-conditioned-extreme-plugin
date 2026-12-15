@@ -9,7 +9,7 @@ import numpy as np
 import torch
 from transformers import AutoModel, AutoTokenizer
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "synth-ex"
 CACHE_DIR = DATA / "qwen_cache"
 MODEL_ID = os.environ.get("QWEN_MODEL", "Qwen/Qwen3-Embedding-0.6B")

@@ -22,7 +22,9 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, TensorDataset
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / "scripts" / "eval") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts" / "eval"))
 VERBAL = Path(os.environ.get("VERBALTS_DIR", r"D:\FINEGRAINED\ts-sae-control\project\vendor\VerbalTS"))
 sys.path.insert(0, str(VERBAL))
 sys.path.insert(0, str(ROOT / "src"))

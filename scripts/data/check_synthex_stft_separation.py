@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 from scipy.signal import stft as scipy_stft
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "synth-ex"
 OUT = ROOT / "outputs" / "synthex_diag"
 

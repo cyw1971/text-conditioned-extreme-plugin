@@ -146,24 +146,24 @@ Plugin rows report deltas (`+ / −`) relative to each frozen host baseline **`V
 
 ```bash
 # 1. Build Synth-EX and k-Shape -> STFT complex prototype kernels
-python scripts/build_synthex.py
-python scripts/cache_qwen_tokens.py
-python scripts/build_spectral_kernels.py --method kshape
+python scripts/data/build_synthex.py
+python scripts/data/cache_qwen_tokens.py
+python scripts/kernels/build_spectral_kernels.py --method kshape
 
 # 2. Train evaluators and frozen hosts (Diffusion & Flow Matching)
-python scripts/train_synthex_evaluators.py
-python scripts/train_verbalts_qwen_host.py
-python scripts/train_t2s_synthex.py
+python scripts/train/train_synthex_evaluators.py
+python scripts/train/train_verbalts_qwen_host.py
+python scripts/train/train_t2s_synthex.py
 
 # 3. Train KernelFix plugins and run TCEP-Bench v1.0
-python scripts/run_synthex_unified_both.py
-python scripts/train_t2s_kfix_2x.py
-python scripts/eval_tcep_bench_v1.py
+python scripts/eval/run_synthex_unified_both.py
+python scripts/train/train_t2s_kfix_2x.py
+python scripts/eval/eval_tcep_bench_v1.py
 
 # 4. Real-world benchmarks (Traffic-18k & Precipitation 16k)
-python scripts/prepare_traffic_18k.py
-python scripts/run_traffic18k_pipeline.py
-python scripts/tune_precip_val.py
+python scripts/data/prepare_traffic_18k.py
+python scripts/train/run_traffic18k_pipeline.py
+python scripts/train/tune_precip_val.py
 ```
 
 ## Layout
@@ -172,8 +172,13 @@ python scripts/tune_precip_val.py
 src/
   plugin/             STFT/ISTFT, k-Shape kernels, LSIH-Seg3, SpectralScheduler, injector Π_ψ
   synthex/            Synth-EX generator & CTTP / J-FTSD / ACCR evaluators
-scripts/              Active pipeline scripts (see scripts/README.md)
-  archive/            Superseded V1–V3.1 iterations, sweeps, and baseline scripts
+scripts/
+  data/               Dataset generation & Qwen3 token caching
+  kernels/            Offline k-Shape -> STFT prototype kernel builders
+  train/              Evaluator, host, and KernelFix plugin training
+  eval/               TCEP-Bench v1.0 and cross-paradigm evaluation
+  vis/                Motivation, kernel composition, and showcase figures
+  archive/            Superseded V1–V3.1 iterations, sweeps, and baselines
 data/                 Dataset metadata (meta.json; raw arrays kept locally)
 outputs/              Tracked JSON summaries & plots (see outputs/README.md)
 docs/                 GitHub Pages site (index.html, assets/)
