@@ -125,11 +125,11 @@ Plugin rows report deltas (`+ / −`) relative to each frozen host baseline **`V
 
 ---
 
-### 2. Extreme-Event Preservation Showcase (`Transportation` & `Synth-EX`)
+### 2. Extreme-Event Preservation Showcase (`Traffic-18k` & `Synth-EX`)
 
-![Extreme-event preservation and background restraint on real Transportation and Synth-EX](docs/assets/extreme_preservation.png)
+![Extreme-event preservation and background restraint on real Traffic-18k and Synth-EX](docs/assets/extreme_preservation.png)
 
-*Same-seed (`seed=0`) comparison: real `Transportation` (top row, `diff_lock_4_1`) lifts `Ext-Hit@0.097` (`0.85 → 0.87`), `Sev-Hit@0.16` (`0.75 → 0.77`), and `Seg-Acc` (`0.50 → 0.55`); `Synth-EX` (bottom row, `KernelFix`) restores positive peaks and negative troughs (`Extreme-Hit 0.17 → 0.80`) while preserving sub-threshold compliance (`0.69 → 0.70`) and background trend.*
+*Same-seed (`seed=0`) rescue comparison: real `Traffic-18k` (top row, `KernelFix, g=1.30`) lifts `ExtW` (`0.50 → 0.53`), `Seg-Acc` (`0.35 → 0.42`), and `ACCR-All` (`0.58 → 0.64`); `Synth-EX` with `MainLobe` (bottom row) restores both positive peaks (`#521, r=0.97`) and negative troughs (`#33, r=0.89`) without sidelobe ringing (`test_id`: `Ext-Hit 0.17 → 0.67`, `Sub-Comp 0.69 → 0.77`, `ACCR-All 0.43 → 0.47`).*
 
 ### 3. Real-World Benchmarks (`TCEP-Bench v1.0`, window-aligned `ExtW/SubW`, `seed=0`, deltas vs. `V0`)
 

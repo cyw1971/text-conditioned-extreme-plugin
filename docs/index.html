@@ -283,10 +283,10 @@
         <div class="caption">Complex STFT prototype bank (<code>15×9</code>, <code>f ≥ 2</code>) and unipolar main-lobe composition (dashed gray: raw <code>f ≥ 2</code> ISTFT with sidelobes; solid green: polarity-consistent main-lobe eliminating opposite-polarity dips).</div>
       </div>
 
-      <h3>2. Extreme-Event Preservation Showcase (Transportation &amp; Synth-EX)</h3>
+      <h3>2. Extreme-Event Preservation Showcase (Traffic-18k &amp; Synth-EX)</h3>
       <div class="figure">
-        <img src="assets/extreme_preservation.png" alt="Extreme-event preservation on real Transportation and Synth-EX" />
-        <div class="caption">Same-seed (<code>seed=0</code>) rescue comparison with <code>diff_lock_4_1</code>: top row shows real <code>Transportation</code> (<code>Ext-Hit 0.85 → 0.87</code>, <code>Sev-Hit 0.75 → 0.77</code>, <code>Seg-Acc 0.50 → 0.55</code>); bottom row shows updated <code>Synth-EX</code> with <code>KernelFix</code> restoring both positive peaks and negative troughs (<code>Extreme-Hit 0.17 → 0.80</code>) while preserving sub-threshold compliance and background trends.</div>
+        <img src="assets/extreme_preservation.png" alt="Extreme-event preservation on real Traffic-18k and Synth-EX" />
+        <div class="caption">Same-seed (<code>seed=0</code>) rescue comparison: top row shows real <code>Traffic-18k</code> (<code>KernelFix, g=1.30</code>: <code>ExtW 0.50 → 0.53</code>, <code>Seg-Acc 0.35 → 0.42</code>, <code>ACCR-All 0.58 → 0.64</code>); bottom row shows <code>Synth-EX</code> with <code>MainLobe</code> restoring both positive peaks (<code>#521, r=0.97</code>) and negative troughs (<code>#33, r=0.89</code>) without sidelobe ringing (<code>test_id</code>: <code>Ext-Hit 0.17 → 0.67</code>, <code>Sub-Comp 0.69 → 0.77</code>, <code>ACCR-All 0.43 → 0.47</code>).</div>
       </div>
     </section>
 
