@@ -210,7 +210,7 @@
     <section>
       <h2>Overview &amp; Motivation</h2>
       <p>
-        Global continuous text conditioning causes frozen time-series generators to smooth out sharp local spikes and collapse high-frequency energy. On updated <code>Synth-EX test_extreme</code> (<code>N=1000</code>, <code>slow_fall_drop</code>), native Flow Matching (<code>T2S</code>) retains only <strong>0.38×</strong> of ground-truth high-frequency energy (<code>f ≥ 2</code>), <strong>0.62×</strong> max slope, and <strong>39.8%</strong> threshold-exceeding sequences (<code>VerbalTS</code>: <strong>0.69×</strong> / <strong>44.1%</strong>). <strong>SpecEX</strong> lifts <code>θ_ext</code> exceedance to <strong>79.2%</strong> (<code>VerbalTS</code>) and <strong>49.7%</strong> (<code>T2S</code>).
+        Global continuous text conditioning causes frozen time-series generators to smooth out sharp local spikes and collapse high-frequency energy. On <code>Synth-EX test_extreme</code> (<code>N=1000</code>), native Flow Matching (<code>T2S</code>) retains only <strong>0.38×</strong> of ground-truth high-frequency energy (<code>f ≥ 2</code>), <strong>0.62×</strong> max slope, and <strong>39.8%</strong> threshold-exceeding sequences (<code>VerbalTS</code>: <strong>0.69×</strong> / <strong>44.1%</strong>). <strong>SpecEX</strong> lifts <code>θ_ext</code> exceedance to <strong>79.2%</strong> (<code>VerbalTS</code>) and <strong>49.7%</strong> (<code>T2S</code>).
       </p>
       <div class="figure">
         <img src="assets/fig1_spike_smoothing.png" alt="Spike smoothing evidence in text-conditioned time-series generation" />
@@ -219,23 +219,23 @@
     </section>
 
     <section>
-      <h2>Method: Three Unified Components</h2>
-      <p>SpecEX operates solely on clean endpoint estimates <code>x̂₀</code> inside a frozen Diffusion or Flow Matching sampler, decoupling trend preservation from extreme-event control.</p>
+      <h2>Method</h2>
+      <p>SpecEX operates on clean endpoint estimates <code>x̂₀</code> inside a frozen Diffusion or Flow Matching sampler, separating low-frequency trend from high-frequency extreme-event control.</p>
       <div class="grid-3">
         <div class="card">
           <div class="tag">Component 1</div>
           <h4>k-Shape → STFT Complex Injector</h4>
-          <p>Freezes low-frequency trend (<code>f = 0, 1</code>) and edits only event bands (<code>f ≥ 2</code>) via shift-aligned unit-prominence complex prototype kernels (<strong>4.28×</strong> peak retention under sub-frame jitter).</p>
+          <p>Fixes low-frequency trend (<code>f ≤ 1</code>) and edits event bands (<code>f ≥ 2</code>) via shift-aligned unit-prominence complex prototype kernels.</p>
         </div>
         <div class="card">
           <div class="tag">Component 2</div>
-          <h4>Single-Stage LSIH-Seg3 + thresh_0.35</h4>
-          <p>Zero-regex cross-attention intent head (<code>&lt;40K</code> params) trained end-to-end on pure text (no <code>x̂₀</code> shortcut leakage). Inference-time <code>thresh_0.35</code> eliminates soft-probability gain dilution.</p>
+          <h4>Text Intent Head (LSIH-Seg3)</h4>
+          <p>Cross-attention head (<code>&lt;40K</code> params) predicting event regime, topology, and location from text embeddings with thresholded gating (<code>thresh_0.35</code>).</p>
         </div>
         <div class="card">
           <div class="tag">Component 3</div>
           <h4>Band-Decoupled Handover (spec_tlock4)</h4>
-          <p>Keeps <code>f ≤ 1</code> always fresh from the host background while protecting <code>f ≥ 2</code> extreme structure during the final steps, eliminating seam artifacts from full-time locking.</p>
+          <p>Keeps <code>f ≤ 1</code> updated by the host while locking <code>f ≥ 2</code> extreme structure during late sampling steps.</p>
         </div>
       </div>
       <div class="figure">
@@ -249,9 +249,9 @@
     </section>
 
     <section>
-      <h2>TCEP-Bench v1.0: Three-Axis Evaluation Protocol</h2>
+      <h2>TCEP-Bench v1.0: Evaluation Protocol</h2>
       <p>
-        Grounded in <strong>Intrinsic vs. Extrinsic</strong> disentanglement (<code>TADiff</code>, ICML 2026) and joint distribution/alignment standards (<code>ConTSG-Bench</code>, ICML 2026), <strong>TCEP-Bench v1.0</strong> aligns 1-to-1 with STFT band decoupling and temporal masking.
+        Following <strong>Intrinsic vs. Extrinsic</strong> disentanglement (<code>TADiff</code>, ICML 2026) and joint alignment metrics (<code>ConTSG-Bench</code>, ICML 2026), <strong>TCEP-Bench v1.0</strong> pairs STFT band decoupling with event-window masking.
       </p>
       <div class="grid-3">
         <div class="card intrinsic">

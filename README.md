@@ -15,15 +15,15 @@
 
 ---
 
-**SpecEX** is a lightweight, plug-and-play **STFT frequency-domain intervention plugin (`Π_ψ`, ~0.48–0.72M trainable params)** for **frozen** text-conditioned time-series generators across both **Diffusion (`VerbalTS`)** and **Flow Matching (`T2S`)** paradigms.
+**SpecEX** is a lightweight STFT frequency-domain intervention plugin (`Π_ψ`, ~0.48–0.72M trainable parameters) for frozen text-conditioned time-series generators across **Diffusion (`VerbalTS`)** and **Flow Matching (`T2S`)** backbones.
 
-### Core Design (Three Unified Components)
+### Core Design
 
 | Component | Role | Key Property |
 | :--- | :--- | :--- |
-| **1. `k-Shape → STFT` Complex Injector (`Π_ψ`)** | Decouples **Intrinsic** low-freq trend (`f = 0, 1`, frozen) from **Extrinsic** event bands (`f ≥ 2`, edited) | Shift-aligned unit-prominence complex kernels (`4.28×` peak retention under sub-frame jitter); operates solely on clean endpoint `x̂₀` |
-| **2. Single-Stage `LSIH-Seg3` + `thresh_0.35`** | Zero-regex, waveform-supervised cross-attention intent head (`<40K` params) | Pure text input (no `x̂₀` shortcut leakage); unweighted single-stage training; `thresh_0.35` eliminates soft-probability gain dilution |
-| **3. Band-Decoupled Handover (`spec_tlock4`)** | Sampling-time anti-pushback stabilization | Keeps `f ≤ 1` always fresh from host background while protecting `f ≥ 2` extreme structure (avoids seam artifacts of full-time locking) |
+| **1. `k-Shape → STFT` Complex Injector (`Π_ψ`)** | Separates low-frequency trend (`f ≤ 1`, kept fixed) from event bands (`f ≥ 2`, editable) | Shift-aligned unit-prominence complex prototype kernels applied to the clean endpoint `x̂₀` |
+| **2. Text Intent Head (`LSIH-Seg3`)** | Cross-attention head (`<40K` params) predicting event regime, topology, and location from text embeddings | Single-stage training with thresholded gating (`thresh_0.35`) to prevent gain dilution |
+| **3. Band-Decoupled Handover (`spec_tlock4`)** | Sampling-time stabilization across denoising / integration steps | Keeps `f ≤ 1` updated by the host while locking `f ≥ 2` extreme structure during late steps |
 
 ![Overview of SpecEX closed-loop spectral intervention](docs/assets/fig_overview_closed_loop.png)
 
@@ -37,15 +37,15 @@
 
 ## Motivation: Why Text Conditioning Smooths Out Local Extremes
 
-On updated `Synth-EX test_extreme` (`N=1000`, `slow_fall_drop`), native **T2S (Flow Matching)** retains only **`0.38×`** of ground-truth high-frequency energy (`f ≥ 2`), **`0.62×`** max slope, and **`39.8%`** threshold-exceeding sequences (`VerbalTS`: `0.69×` / `44.1%`). **SpecEX** lifts `θ_ext` exceedance to **`79.2%`** (`VerbalTS`) and **`49.7%`** (`T2S`).
+On `Synth-EX test_extreme` (`N=1000`), native **T2S (Flow Matching)** retains only **`0.38×`** of ground-truth high-frequency energy (`f ≥ 2`), **`0.62×`** max slope, and **`39.8%`** threshold-exceeding sequences (`VerbalTS`: `0.69×` / `44.1%`). **SpecEX** lifts `θ_ext` exceedance to **`79.2%`** (`VerbalTS`) and **`49.7%`** (`T2S`).
 
 ![Introduction spike-smoothing evidence](docs/assets/fig1_spike_smoothing.png)
 
 ---
 
-## `TCEP-Bench v1.0` — Three-Axis Evaluation Protocol
+## `TCEP-Bench v1.0` — Evaluation Protocol
 
-Grounded in **Intrinsic vs. Extrinsic** disentanglement (`TADiff`, ICML 2026) and joint distribution/alignment standards (`ConTSG-Bench`, ICML 2026), **`TCEP-Bench v1.0`** aligns 1-to-1 with STFT band decoupling (`f ≤ 1` vs. `f ≥ 2`) and temporal masking (`1 − m_time` vs. `m_time`). Every main-table metric is universally defined across both synthetic and real benchmarks:
+Following **Intrinsic vs. Extrinsic** disentanglement (`TADiff`, ICML 2026) and joint alignment metrics (`ConTSG-Bench`, ICML 2026), **`TCEP-Bench v1.0`** pairs STFT band decoupling (`f ≤ 1` vs. `f ≥ 2`) with event-window masking (`1 − m_time` vs. `m_time`). Every main-table metric is defined consistently across synthetic and real benchmarks:
 
 | Evaluation Axis | STFT / Time Counterpart | Question Answered | Core Metrics |
 | :--- | :--- | :--- | :--- |
@@ -60,21 +60,21 @@ Grounded in **Intrinsic vs. Extrinsic** disentanglement (`TADiff`, ICML 2026) an
 Compared to uniform synthetic benchmarks (e.g., `synth-m`, where attributes are balanced and peak heights cluster around `0.887–1.103`), **`Synth-EX`** provides:
 1. **Rare extreme regimes & dual thresholds**: `55% none` / `35% sub-threshold` / `10% extreme` (exceeding `θ_ext = 1.80`);
 2. **Asymmetric & polarity-aware morphologies**: `sharp_impulse`, `skewed_surge`, `double_peaks`, `slow_fall_drop` (both positive peaks and negative sags);
-3. **Exact event-level ground truth**: per-sample `b_gt`, `r_gt`, `[ev_ts, ev_te]`, topology, polarity, and prominence for zero-error evaluation.
+3. **Event-level ground truth**: per-sample `b_gt`, `r_gt`, `[ev_ts, ev_te]`, topology, polarity, and prominence for direct evaluation.
 
 ---
 
 ## Main Results
 
-Deltas in parentheses are relative to each frozen host baseline **`V0`**.
+Plugin rows report deltas (`+ / −`) relative to each frozen host baseline **`V0`**.
 
 ![Multi-kernel STFT composition with post-mix renormalization and topology supervision](docs/assets/kernel_composition.png)
 
-*Multi-kernel STFT prototype bank and dynamic composition on `Synth-EX` (`slow_fall_drop` replacing quasi-DC `flat_plateau`, `mean ISTFT-STFT energy retention = 0.8215`).*
+*Multi-kernel STFT prototype bank and dynamic composition on `Synth-EX` (`mean ISTFT-STFT energy retention = 0.8215`).*
 
 ---
 
-### 1. Updated `Synth-EX` (`slow_fall_drop`) — `TCEP-Bench v1.0` (`seed=0`)
+### 1. `Synth-EX` — `TCEP-Bench v1.0` (`seed=0`)
 
 #### Main Three-Axis Results — `VerbalTS-Qwen3` (Diffusion, `is_determin=False`)
 
@@ -129,7 +129,7 @@ Deltas in parentheses are relative to each frozen host baseline **`V0`**.
 
 ![Extreme-event preservation and background restraint on real Transportation and Synth-EX](docs/assets/extreme_preservation.png)
 
-*Same-seed (`seed=0`) rescue comparison for **`diff_lock_4_1`**: real `Transportation` (top row) lifts `Ext-Hit@0.097` (`0.85 → 0.87`), `Sev-Hit@0.16` (`0.75 → 0.77`), and `Seg-Acc` (`0.50 → 0.55`); updated `Synth-EX` with `KernelFix` (bottom row) restores both positive peaks and negative troughs (`Extreme-Hit 0.17 → 0.80`) while preserving sub-threshold compliance (`0.69 → 0.70`) and background trend.*
+*Same-seed (`seed=0`) comparison: real `Transportation` (top row, `diff_lock_4_1`) lifts `Ext-Hit@0.097` (`0.85 → 0.87`), `Sev-Hit@0.16` (`0.75 → 0.77`), and `Seg-Acc` (`0.50 → 0.55`); `Synth-EX` (bottom row, `KernelFix`) restores positive peaks and negative troughs (`Extreme-Hit 0.17 → 0.80`) while preserving sub-threshold compliance (`0.69 → 0.70`) and background trend.*
 
 ### 3. Real-World Benchmarks (`TCEP-Bench v1.0`, window-aligned `ExtW/SubW`, `seed=0`, deltas vs. `V0`)
 
