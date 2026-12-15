@@ -78,7 +78,8 @@ def main() -> None:
     (OUT / "intro_stats.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
-    # Pick faithful illustrative cases where BOTH V0 hosts smooth the GT peak and VerbalTS+SpecEX restores it cleanly
+    # Pick 1 clean, high-correlation rescue case per topology (4 curve panels total)
+    from synthex.generator import TOPO_SHARP, TOPO_SKEWED, TOPO_SLOW_FALL  # noqa: E402
     gt_res_max = np.abs(gt - b_gt).max(axis=1)
     v_res_max = np.abs(arms["VerbalTS (V0)"] - b_gt).max(axis=1)
     t_res_max = np.abs(arms["T2S (V0)"] - b_gt).max(axis=1)
@@ -86,17 +87,17 @@ def main() -> None:
     p_res_max = np.abs(p_arr - b_gt).max(axis=1)
     corrs_p = np.array([float(np.corrcoef(gt[i], p_arr[i])[0, 1]) for i in range(len(gt))])
     peak_err = np.abs(p_res_max - gt_res_max)
-    gap = (gt_res_max - np.maximum(v_res_max, t_res_max)) + 1.5 * corrs_p - 0.8 * peak_err
-    good = (corrs_p > 0.72) & (peak_err < 1.0) & (gt_res_max > np.maximum(v_res_max, t_res_max) + 0.6)
-    has_dbl = (meta["ev_topology"] == TOPO_DOUBLE).any(axis=1)
-    idx_single = int(np.argmax(np.where((~has_dbl) & good, gap, -1e9)))
-    idx_double = int(np.argmax(np.where(has_dbl & good, gap, -1e9)))
-    if not ((~has_dbl) & good).any():
-        idx_single = int(np.argmax(np.where(~has_dbl, gap, -1e9)))
-    if not (has_dbl & good).any():
-        idx_double = int(np.argmax(np.where(has_dbl, gap, -1e9)))
+    gap = (gt_res_max - np.maximum(v_res_max, t_res_max)) + 1.8 * corrs_p - 0.9 * peak_err
 
-    fig, axes = plt.subplots(2, 2, figsize=(13, 8.2))
+    topo_specs = [
+        (TOPO_SHARP, "(a) Sharp Impulse Smoothing"),
+        (TOPO_SKEWED, "(b) Skewed Surge (Fast-Rise Slow-Decay)"),
+        (TOPO_DOUBLE, "(c) Double-Peak Merging & Attenuation"),
+        (TOPO_SLOW_FALL, "(d) Slow-Fall Drop (Slow-Rise Fast-Fall)"),
+    ]
+
+    fig, axes = plt.subplots(2, 2, figsize=(13.2, 8.0))
+    fig.patch.set_facecolor("white")
     t = np.arange(128)
     cols = {
         "GT (Synth-EX)": "#111827",
@@ -105,71 +106,39 @@ def main() -> None:
         "VerbalTS + SpecEX": "#dc2626",
     }
 
-    # (a) Single extreme spike smoothing
-    ax = axes[0, 0]
-    for name in ("GT (Synth-EX)", "VerbalTS (V0)", "T2S (V0)", "VerbalTS + SpecEX"):
-        ls = "-" if name in ("GT (Synth-EX)", "VerbalTS + SpecEX") else "--"
-        lw = 2.0 if name == "GT (Synth-EX)" else (1.7 if "SpecEX" in name else 1.3)
-        ax.plot(t, arms[name][idx_single], color=cols[name], ls=ls, lw=lw, label=name, alpha=0.92)
-    ax.set_title(f"(a) Single Extreme Spike Smoothing (Case #{idx_single})", fontsize=10.5, fontweight="bold")
-    ax.set_xlabel("Time Step")
-    ax.set_ylabel("Value")
-    ax.grid(alpha=0.25)
-    ax.legend(fontsize=8, loc="upper right")
+    used: set[int] = set()
+    for ax, (topo_id, title) in zip(axes.flat, topo_specs):
+        has_t = (meta["ev_topology"] == topo_id).any(axis=1)
+        # Prefer extreme event of this exact topology
+        has_t_ext = ((meta["ev_topology"] == topo_id) & (meta["ev_regime"] == 2) & meta["ev_valid"]).any(axis=1)
+        mask = has_t_ext if has_t_ext.any() else has_t
+        good = mask & (corrs_p > 0.72) & (peak_err < 1.1) & (gt_res_max > np.maximum(v_res_max, t_res_max) + 0.45)
+        for u in used:
+            good[u] = False
+        if not good.any():
+            good = mask.copy()
+            for u in used:
+                good[u] = False
+        idx = int(np.argmax(np.where(good, gap, -1e9)))
+        used.add(idx)
 
-    # (b) Double-peak smoothing & merging
-    ax = axes[0, 1]
-    for name in ("GT (Synth-EX)", "VerbalTS (V0)", "T2S (V0)", "VerbalTS + SpecEX"):
-        ls = "-" if name in ("GT (Synth-EX)", "VerbalTS + SpecEX") else "--"
-        lw = 2.0 if name == "GT (Synth-EX)" else (1.7 if "SpecEX" in name else 1.3)
-        ax.plot(t, arms[name][idx_double], color=cols[name], ls=ls, lw=lw, label=name, alpha=0.92)
-    ax.set_title(f"(b) Double-Peak Merging & Attenuation (Case #{idx_double})", fontsize=10.5, fontweight="bold")
-    ax.set_xlabel("Time Step")
-    ax.set_ylabel("Value")
-    ax.grid(alpha=0.25)
-    ax.legend(fontsize=8, loc="upper right")
+        for name in ("GT (Synth-EX)", "VerbalTS (V0)", "T2S (V0)", "VerbalTS + SpecEX"):
+            ls = "-" if name in ("GT (Synth-EX)", "VerbalTS + SpecEX") else "--"
+            lw = 2.1 if name == "GT (Synth-EX)" else (1.8 if "SpecEX" in name else 1.35)
+            ax.plot(t, arms[name][idx], color=cols[name], ls=ls, lw=lw, label=name, alpha=0.92)
+        ax.set_title(f"{title} (Case #{idx})", fontsize=10.5, fontweight="bold")
+        ax.set_xlabel("Time Step", fontsize=9)
+        ax.set_ylabel("Value", fontsize=9)
+        ax.grid(alpha=0.25)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        if ax is axes[0, 0]:
+            ax.legend(fontsize=8.2, loc="best", frameon=True, framealpha=0.9)
 
-    # (c) Spectral high-frequency (f >= 2) energy retention ratio
-    ax = axes[1, 0]
-    bar_names = ["GT", "VerbalTS\n(V0)", "T2S\n(V0)", "VerbalTS\n+SpecEX", "T2S\n+SpecEX"]
-    bar_keys = list(summary.keys())
-    hf_vals = [summary[k]["hf_ratio_vs_gt"] for k in bar_keys]
-    sl_vals = [summary[k]["slope_ratio_vs_gt"] for k in bar_keys]
-    x = np.arange(len(bar_names))
-    w = 0.36
-    b1 = ax.bar(x - w / 2, hf_vals, width=w, color="#60a5fa", edgecolor="#1d4ed8", label="HF Energy Ratio (f≥2, vs GT)")
-    b2 = ax.bar(x + w / 2, sl_vals, width=w, color="#fb923c", edgecolor="#c2410c", label="Max-Slope Ratio (vs GT)")
-    ax.axhline(1.0, color="#111827", ls=":", lw=1.2)
-    for bar in list(b1) + list(b2):
-        h = bar.get_height()
-        ax.text(bar.get_x() + bar.get_width() / 2, h + 0.02, f"{h:.2f}×", ha="center", va="bottom", fontsize=7.5)
-    ax.set_xticks(x)
-    ax.set_xticklabels(bar_names, fontsize=8.5)
-    ax.set_ylim(0, max(max(hf_vals), max(sl_vals)) + 0.18)
-    ax.set_title("(c) High-Frequency Energy & Sharpness Retention", fontsize=10.5, fontweight="bold")
-    ax.set_ylabel("Ratio Relative to Ground Truth")
-    ax.grid(axis="y", alpha=0.25)
-    ax.legend(fontsize=8, loc="upper left")
-
-    # (d) Extreme-Hit rate (classifier) vs Threshold Exceedance (physics)
-    ax = axes[1, 1]
-    res_hit = [summary[k]["frac_res_gt_theta_ext"] for k in bar_keys]
-    colors_d = ["#111827", "#2563eb", "#7c3aed", "#ef4444", "#dc2626"]
-    bd = ax.bar(x, res_hit, width=0.52, color=colors_d, alpha=0.88)
-    for bar in bd:
-        h = bar.get_height()
-        ax.text(bar.get_x() + bar.get_width() / 2, h + 0.02, f"{h*100:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
-    ax.set_xticks(x)
-    ax.set_xticklabels(bar_names, fontsize=8.5)
-    ax.set_ylim(0, 1.15)
-    ax.set_title("(d) Sequences Reaching |x - b_gt| ≥ θ_ext (test_extreme)", fontsize=10.5, fontweight="bold")
-    ax.set_ylabel("Fraction Exceeding θ_ext")
-    ax.grid(axis="y", alpha=0.25)
-
-    fig.suptitle("Why Global Continuous Conditioning Fails on Local Extremes (Synth-EX test_extreme, N=1000)", fontsize=12, fontweight="bold")
-    fig.tight_layout()
+    fig.suptitle("Why Global Continuous Conditioning Smooths Out Local Extremes (Synth-EX test_extreme)", fontsize=12.5, fontweight="bold")
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
     out_png = OUT / "fig1_spike_smoothing.png"
-    fig.savefig(out_png, dpi=170)
+    fig.savefig(out_png, dpi=180)
     plt.close(fig)
     print("Saved:", out_png)
 
