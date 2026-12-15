@@ -329,15 +329,15 @@
         All deltas are relative to the frozen host baseline <code>V0</code>. <code>spec_tlock4</code> balances distribution fidelity (<code>J-FTSD</code>, <code>ACF-MAE</code>) with consistent extreme/alignment gains, while <code>t_lock4</code> offers a high-recall operating point.
       </div>
 
-      <h3>2. Extreme Preservation Distributions on Real Heavy-Tailed Benchmarks</h3>
+      <h3>2. Extreme Preservation on Real-World Benchmarks</h3>
       <div class="grid-2">
         <div class="figure">
           <img src="assets/transport_distributions.png" alt="Transportation extreme preservation distributions" />
-          <div class="caption">Transportation (<code>TCEP-Bench</code>): fixes severity inversion (<code>-0.0445 → +0.0960</code>) and cuts <code>POT-Tail-W1</code> by 36%.</div>
+          <div class="caption">Transportation (<code>TCEP-Bench</code>): fixes severity inversion (<code>-0.0445 → +0.0960</code>) and cuts <code>Peak-Amp-MAE</code> (<code>0.3291 → 0.1727</code>).</div>
         </div>
         <div class="figure">
           <img src="assets/precip_distributions.png" alt="Precipitation extreme preservation distributions" />
-          <div class="caption">Precipitation (<code>16k train</code>): improves <code>Seg-Acc</code> (<code>0.3477 → 0.5038</code>), cuts <code>Peak-Amp-MAE</code> (<code>11.00 → 7.06</code>) and <code>POT-Tail-W1</code> (-23%).</div>
+          <div class="caption">Precipitation (<code>16k train</code>): improves <code>Seg-Acc</code> (<code>0.3477 → 0.5038</code>) and cuts <code>Peak-Amp-MAE</code> (<code>11.00 → 7.06</code>).</div>
         </div>
       </div>
     </section>

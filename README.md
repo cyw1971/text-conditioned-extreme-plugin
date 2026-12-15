@@ -48,7 +48,7 @@ Mirroring our STFT frequency decoupling, **TCEP-Bench** (Text-Conditioned Extrem
 ### `Synth-EX` Benchmark
 
 Compared to uniform synthetic benchmarks (e.g., `synth-m`, where attributes are balanced and peak heights cluster around `0.887–1.103`), **`Synth-EX`** provides:
-1. **Heavy-tailed rarity & dual-threshold regimes**: `55% none` / `35% sub-threshold` / `10% extreme` (`GPD` tail exceeding `θ_ext = 1.80`);
+1. **Rare extreme regimes & dual thresholds**: `55% none` / `35% sub-threshold` / `10% extreme` (exceeding `θ_ext = 1.80`);
 2. **Asymmetric & polarity-aware morphologies**: `sharp_impulse`, `skewed_surge`, `double_peaks`, `flat_plateau` (both positive peaks and negative sags);
 3. **Exact event-level ground truth**: per-sample `b_gt`, `r_gt`, `[ev_ts, ev_te]`, topology, polarity, and prominence for zero-error evaluation.
 
@@ -101,7 +101,7 @@ Deltas in parentheses are relative to each frozen host baseline **`V0`**.
 
 ---
 
-### 3. Real Heavy-Tailed Benchmarks (`TCEP-Bench`)
+### 3. Real-World Benchmarks (`TCEP-Bench`)
 
 #### `Transportation` (`train=960 / val=120 / test=240`, threshold `0.097`)
 | Method | `Ext-F1 ↑` | `Norm-FAR ↓` | `Sev-Hit ↑` | `Delta-Sev ↑` | `Seg-Acc ↑` | `Peak-Amp-MAE ↓` | `POT-Tail-W1 ↓` | `TSTR-Ext-MSE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` | `ACF-MAE ↓` |
