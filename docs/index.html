@@ -249,7 +249,7 @@
         <div class="card intrinsic">
           <div class="tag">Axis I · Intrinsic Preservation (f ≤ 1)</div>
           <h4>Background &amp; Dynamics</h4>
-          <p><code>LF-Drift ↓</code> (paired low-freq MSE), <code>Bg-Drift ↓</code> (paired non-event MSE), <code>ACF-MAE ↓</code>, and <code>FID ↓</code>.</p>
+          <p><code>ACF-MAE ↓</code> (autocorrelation structure) and <code>FID ↓</code> (marginal distribution fidelity).</p>
         </div>
         <div class="card extrinsic">
           <div class="tag">Axis II · Extrinsic Fidelity (f ≥ 2)</div>
@@ -283,16 +283,14 @@
     </section>
 
     <section>
-      <h2>TCEP-Bench v1.0 Results on Updated Synth-EX (slow_fall_drop)</h2>
+      <h2>TCEP-Bench v1.0 Results (seed=0)</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Host (Paradigm)</th>
+              <th>Dataset / Host</th>
               <th>Split</th>
               <th>Method</th>
-              <th>LF-Drift ↓</th>
-              <th>Bg-Drift ↓</th>
               <th>ACF-MAE ↓</th>
               <th>FID ↓</th>
               <th>Ext-Hit ↑</th>
@@ -302,16 +300,41 @@
               <th>CTTP ↑</th>
               <th>J-FTSD ↓</th>
               <th>ACCR-All ↑</th>
-              <th>Topo-F1 ↑</th>
             </tr>
           </thead>
           <tbody>
             <tr class="highlight">
-              <td>VerbalTS-Qwen3</td>
+              <td>Transportation</td>
+              <td>test</td>
+              <td>diff_lock_4_1</td>
+              <td>0.1520</td>
+              <td>0.019</td>
+              <td class="pos">0.932</td>
+              <td class="pos">+0.0413</td>
+              <td class="pos">0.549</td>
+              <td class="pos">0.1797</td>
+              <td class="pos">63.88</td>
+              <td class="pos">0.153</td>
+              <td class="pos">0.7035</td>
+            </tr>
+            <tr class="highlight">
+              <td>Precipitation (16k)</td>
+              <td>test</td>
+              <td>diff_lock_4_1</td>
+              <td>0.0503</td>
+              <td>0.097</td>
+              <td class="pos">0.878</td>
+              <td class="pos">+8.83</td>
+              <td class="pos">0.445</td>
+              <td>8.29</td>
+              <td class="pos">38.71</td>
+              <td>0.307</td>
+              <td class="pos">0.6903</td>
+            </tr>
+            <tr>
+              <td>VerbalTS (Synth-EX)</td>
               <td>test_id</td>
               <td>KernelFix (4_1)</td>
-              <td>0.020</td>
-              <td>0.077</td>
               <td>0.0716</td>
               <td>0.392</td>
               <td class="pos">0.312</td>
@@ -321,14 +344,11 @@
               <td class="pos">38.90</td>
               <td class="pos">0.702</td>
               <td class="pos">0.4693</td>
-              <td class="pos">0.225</td>
             </tr>
             <tr>
-              <td>VerbalTS-Qwen3</td>
+              <td>VerbalTS (Synth-EX)</td>
               <td>test_extreme</td>
               <td>KernelFix (4_1)</td>
-              <td>0.062</td>
-              <td>0.273</td>
               <td>0.1550</td>
               <td>0.610</td>
               <td class="pos">0.346</td>
@@ -338,31 +358,11 @@
               <td class="pos">40.55</td>
               <td>1.113</td>
               <td class="pos">0.4516</td>
-              <td class="pos">0.197</td>
             </tr>
             <tr>
-              <td>VerbalTS-Qwen3</td>
-              <td>test_morph_sub</td>
-              <td>KernelFix (4_1)</td>
-              <td class="pos">0.005</td>
-              <td class="pos">0.021</td>
-              <td>0.0607</td>
-              <td>0.404</td>
-              <td>—</td>
-              <td>—</td>
-              <td class="pos">0.308</td>
-              <td class="pos">0.536</td>
-              <td class="pos">34.47</td>
-              <td class="pos">0.856</td>
-              <td class="pos">0.4728</td>
-              <td class="pos">0.322</td>
-            </tr>
-            <tr class="highlight">
-              <td>VerbalTS-Qwen3</td>
+              <td>VerbalTS (Synth-EX)</td>
               <td>test_cf</td>
               <td>KernelFix (4_1)</td>
-              <td class="pos">0.015</td>
-              <td>0.077</td>
               <td>0.0847</td>
               <td class="pos">0.334</td>
               <td class="pos">0.740</td>
@@ -372,14 +372,11 @@
               <td class="pos">33.78</td>
               <td class="pos">0.838</td>
               <td class="pos">0.5054</td>
-              <td class="pos">0.446</td>
             </tr>
             <tr class="highlight">
-              <td>T2S-Qwen3</td>
+              <td>T2S (Synth-EX)</td>
               <td>test_id</td>
               <td>KFix 2x (fb_1.0)</td>
-              <td>0.069</td>
-              <td>0.052</td>
               <td class="pos">0.0256</td>
               <td class="pos">0.179</td>
               <td class="pos">0.308</td>
@@ -389,14 +386,11 @@
               <td class="pos">58.41</td>
               <td class="pos">0.399</td>
               <td class="pos">0.7228</td>
-              <td class="pos">0.460</td>
             </tr>
             <tr>
-              <td>T2S-Qwen3</td>
+              <td>T2S (Synth-EX)</td>
               <td>test_extreme</td>
               <td>KFix 2x (fb_1.0)</td>
-              <td>0.157</td>
-              <td>0.136</td>
               <td class="pos">0.0331</td>
               <td class="pos">0.313</td>
               <td class="pos">0.389</td>
@@ -406,31 +400,11 @@
               <td class="pos">56.94</td>
               <td class="pos">0.758</td>
               <td class="pos">0.6222</td>
-              <td class="pos">0.531</td>
-            </tr>
-            <tr>
-              <td>T2S-Qwen3</td>
-              <td>test_morph_sub</td>
-              <td>KFix 2x (fb_1.0)</td>
-              <td class="pos">0.025</td>
-              <td class="pos">0.017</td>
-              <td class="pos">0.0255</td>
-              <td class="pos">0.214</td>
-              <td>—</td>
-              <td>—</td>
-              <td class="pos">0.677</td>
-              <td>0.513</td>
-              <td class="pos">58.88</td>
-              <td class="pos">0.609</td>
-              <td class="pos">0.7466</td>
-              <td class="pos">0.516</td>
             </tr>
             <tr class="highlight">
-              <td>T2S-Qwen3</td>
+              <td>T2S (Synth-EX)</td>
               <td>test_cf</td>
               <td>KFix 2x (fb_1.0)</td>
-              <td class="pos">0.032</td>
-              <td class="pos">0.020</td>
               <td class="pos">0.0251</td>
               <td>0.262</td>
               <td class="pos">0.548</td>
@@ -440,13 +414,12 @@
               <td class="pos">64.55</td>
               <td class="pos">0.706</td>
               <td class="pos">0.8117</td>
-              <td class="pos">0.640</td>
             </tr>
           </tbody>
         </table>
       </div>
       <div class="note">
-        Strict same-seed evaluation (<code>seed=0</code>). Retired single-shape <code>Double-Peak-Recall</code>, host-confounded <code>FTR</code>, and <code>POT-Tail-W1</code> from main tables. <code>LF-Drift</code> and <code>Bg-Drift</code> are paired vs. <code>V0</code> (0 for <code>V0</code>). On <code>Asymmetry-Acc</code> (<code>skewed_surge</code> vs. <code>slow_fall_drop</code>), both hosts improve across splits (e.g., <code>T2S test_extreme: 0.618 → 0.676</code>, <code>VerbalTS test_morph_sub: 0.522 → 0.555</code>).
+        Strict same-seed evaluation (<code>seed=0</code>). Retired <code>LF-Drift</code> / <code>Bg-Drift</code>, <code>Double-Peak-Recall</code>, <code>FTR</code>, and <code>POT-Tail-W1</code> from main tables. On <code>Synth-EX</code> diagnostics, <code>Topo-Macro-F1</code> rises sharply across both hosts (e.g., <code>T2S test_extreme: 0.178 → 0.531</code>, <code>VerbalTS test_cf: 0.145 → 0.446</code>).
       </div>
     </section>
   </main>
