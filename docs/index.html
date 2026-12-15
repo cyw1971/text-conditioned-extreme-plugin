@@ -261,103 +261,13 @@
 
     <section>
       <h2>Main Results</h2>
-      <h3>1. Unified Zero-Regex SpecEX (LSIH-Seg3 + thresh_0.35, Diffusion)</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Dataset</th>
-              <th>Mode / Protocol</th>
-              <th>CTTP ↑</th>
-              <th>J-FTSD ↓</th>
-              <th>ACCR-All ↑</th>
-              <th>Extreme-Hit ↑</th>
-              <th>Sub-Comp ↑</th>
-              <th>Seg-Acc ↑</th>
-              <th>FTR ↓</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="highlight">
-              <td>Transportation</td>
-              <td>spec_tlock4 (3-seed)</td>
-              <td class="pos">+1.80</td>
-              <td class="pos">-0.004</td>
-              <td class="pos">+1.28 pp</td>
-              <td class="pos">+9.92 pp</td>
-              <td>-0.52 pp</td>
-              <td class="pos">+0.75 pp</td>
-              <td>+0.32 pp</td>
-            </tr>
-            <tr class="highlight">
-              <td>Precipitation (16k)</td>
-              <td>spec_tlock4 (3-seed)</td>
-              <td class="pos">+0.76</td>
-              <td>+0.006</td>
-              <td class="pos">+0.55 pp</td>
-              <td class="pos">+2.42 pp</td>
-              <td class="pos">+2.01 pp</td>
-              <td class="pos">+4.45 pp</td>
-              <td class="pos">-0.05 pp</td>
-            </tr>
-            <tr>
-              <td>Precipitation (16k)</td>
-              <td>t_lock4 (3-seed)</td>
-              <td class="pos">+1.70</td>
-              <td>+0.049</td>
-              <td class="pos">+1.32 pp</td>
-              <td class="pos">+11.60 pp</td>
-              <td class="pos">+11.71 pp</td>
-              <td class="pos">+9.65 pp</td>
-              <td>+0.14 pp</td>
-            </tr>
-            <tr class="highlight">
-              <td>Synth-EX (test_id)</td>
-              <td>spec_tlock4 (1-seed)</td>
-              <td class="pos">+2.90</td>
-              <td class="pos">-0.023</td>
-              <td class="pos">+2.34 pp</td>
-              <td class="pos">+28.51 pp</td>
-              <td class="pos">+3.59 pp</td>
-              <td>—</td>
-              <td class="pos">-1.15 pp</td>
-            </tr>
-            <tr class="highlight">
-              <td>Synth-EX (slow_fall_drop)</td>
-              <td>KernelFix + diff_lock_4_1 (seed=0)</td>
-              <td class="pos">+6.18</td>
-              <td class="pos">-0.053</td>
-              <td class="pos">+4.21 pp</td>
-              <td class="pos">+62.98 pp</td>
-              <td class="pos">+1.66 pp</td>
-              <td class="pos">+5.10 pp</td>
-              <td class="pos">-0.24 pp</td>
-            </tr>
-            <tr>
-              <td>Synth-EX (slow_fall_drop)</td>
-              <td>KernelFix + diff_lock_4_0s (seed=0)</td>
-              <td class="pos">+5.56</td>
-              <td class="pos">-0.045</td>
-              <td class="pos">+4.50 pp</td>
-              <td class="pos">+61.70 pp</td>
-              <td class="pos">+7.86 pp</td>
-              <td class="pos">+4.20 pp</td>
-              <td class="pos">-0.18 pp</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="note">
-        All deltas are relative to the frozen host baseline <code>V0</code>. <code>spec_tlock4</code> balances distribution fidelity (<code>J-FTSD</code>, <code>ACF-MAE</code>) with consistent extreme/alignment gains, while <code>t_lock4</code> offers a high-recall operating point. On updated <code>Synth-EX</code> (<code>slow_fall_drop</code> replacing quasi-DC <code>flat_plateau</code>, stochastic DDIM <code>is_determin=False</code>), <code>KernelFix + diff_lock_4_1</code> also lifts <code>Double-Peak-Recall</code> from <code>0.1170 → 0.5133</code> (<code>+39.63 pp</code>).
-      </div>
-
-      <h3>2. Multi-Kernel STFT Composition (Synth-EX)</h3>
+      <h3>1. Multi-Kernel STFT Composition (Synth-EX)</h3>
       <div class="figure">
         <img src="assets/kernel_composition.png" alt="Multi-kernel STFT composition on Synth-EX" />
         <div class="caption">Complex STFT prototype bank (<code>15×9</code>, <code>f ≥ 2</code>, <code>mean energy retention = 0.8215</code>) and dynamic kernel mixing with post-mix unit-peak renormalization and topology-group supervision. <code>K12: Slow-Fall Drop</code> mirrors <code>K4: Skewed Surge</code> cleanly in the editable band.</div>
       </div>
 
-      <h3>3. Extreme-Event Preservation Showcase (Transportation &amp; Synth-EX)</h3>
+      <h3>2. Extreme-Event Preservation Showcase (Transportation &amp; Synth-EX)</h3>
       <div class="figure">
         <img src="assets/extreme_preservation.png" alt="Extreme-event preservation on real Transportation and Synth-EX" />
         <div class="caption">Same-seed (<code>seed=0</code>) rescue comparison with <code>diff_lock_4_1</code>: top row shows real <code>Transportation</code> (<code>Ext-Hit 0.85 → 0.87</code>, <code>Sev-Hit 0.75 → 0.77</code>, <code>Seg-Acc 0.50 → 0.55</code>); bottom row shows updated <code>Synth-EX</code> with <code>KernelFix</code> restoring both positive peaks and negative troughs (<code>Extreme-Hit 0.17 → 0.80</code>) while preserving sub-threshold compliance and background trends.</div>
