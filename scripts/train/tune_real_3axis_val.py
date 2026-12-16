@@ -108,6 +108,7 @@ def _ddim_sample_with_plugin(
     is_determin: bool,
     t_ca: int = 20,
     seed: int = 0,
+    mainlobe: bool = False,
 ) -> np.ndarray:
     torch.manual_seed(seed)
     host.eval()
@@ -176,6 +177,11 @@ def _ddim_sample_with_plugin(
                         zero_edge_imag(torch.cat([S_bg[:, :2, :].imag, Y_ev.imag], dim=1)),
                     )
                     x0_tilde = istft_1d(Y_full, win)
+                    if mainlobe:
+                        delta = x0_tilde - x0_bg
+                        pk = delta.gather(1, delta.abs().argmax(dim=1, keepdim=True))
+                        sgn = torch.where(pk >= 0, torch.ones_like(pk), -torch.ones_like(pk))
+                        x0_tilde = x0_bg + sgn * torch.clamp(sgn * delta, min=0.0)
                     E_prev = Y_ev
                     if step == 0:
                         x = x0_tilde.unsqueeze(1)
@@ -304,6 +310,36 @@ def make_eval_fn(attr, _ets, mu_j, cov_j, mu_t, cov_t, mu, sd, thr, device):
     return _eval
 
 
+def run_mainlobe_only(name, key, eval_fn, sample_fn, sample_v0_fn, va_ref, va_meta, va_gt, va_txt, te_ref, te_meta, te_gt, te_txt, allow_clip_zero):
+    """Take the saved val-tuned winner and test main-lobe projection on/off (val-selected, one-shot test)."""
+    prev = json.loads((OUT / "results.json").read_text(encoding="utf-8"))[key]
+    base_cfg = prev["winner_balanced_cfg"]
+    print(f"\n==================== {name} (main-lobe) ====================\nbase cfg: {base_cfg}", flush=True)
+    v0_va = eval_fn(sample_v0_fn("val"), va_ref, va_meta, va_gt, va_txt, clip_zero=False)
+    variants = []
+    for ml in (False, True):
+        for clip in ((False, True) if allow_clip_zero else (False,)):
+            cfg = {**base_cfg, "mainlobe": ml, "clip_zero": clip}
+            r = eval_fn(sample_fn("val", cfg), va_ref, va_meta, va_gt, va_txt, clip_zero=clip)
+            sc = score_3axis(r, v0_va)
+            variants.append({"cfg": cfg, "metrics": r, "score": sc})
+            print(f"  [val ml={int(ml)} clip={int(clip)}] S3={sc['Score3']:+.4f} (A1={sc['Axis1']:+.3f} A2={sc['Axis2']:+.3f} A3={sc['Axis3']:+.3f}) | ACF={r['ACF-MAE']:.4f} FID={r['FID']:.3f} ExtW={r['Ext-Hit']:.3f} SubW={r['Sub-Comp']:.3f} Seg={r['Seg-Acc']:.3f} Amp={r['Amp-MAE']:.4f} ACCR={r['ACCR-All']:.4f}", flush=True)
+    best_ml = max([v for v in variants if v["cfg"]["mainlobe"]], key=lambda v: v["score"]["Score3"])
+    v0_te = eval_fn(sample_v0_fn("test"), te_ref, te_meta, te_gt, te_txt, clip_zero=False)
+    out = {"val_variants": variants, "test_v0": v0_te}
+    print(f"\n--- {name} TEST ---", flush=True)
+    print(f"  [V0        ] ACF={v0_te['ACF-MAE']:.4f} FID={v0_te['FID']:.3f} ExtW={v0_te['Ext-Hit']:.3f} SubW={v0_te['Sub-Comp']:.3f} dSev={v0_te['Delta-Sev']:+.3f} Seg={v0_te['Seg-Acc']:.3f} Amp={v0_te['Amp-MAE']:.4f} CTTP={v0_te['CTTP']:.2f} J={v0_te['J-FTSD']:.3f} ACCR={v0_te['ACCR-All']:.4f}", flush=True)
+    for tag, cfg in (
+        ("prev_best", {**base_cfg, "mainlobe": False}),
+        ("mainlobe", best_ml["cfg"]),
+    ):
+        r = eval_fn(sample_fn("test", cfg), te_ref, te_meta, te_gt, te_txt, clip_zero=cfg["clip_zero"])
+        out[f"test_{tag}"] = r
+        out[f"cfg_{tag}"] = cfg
+        print(f"  [{tag:10s}] ACF={r['ACF-MAE']:.4f} FID={r['FID']:.3f} ExtW={r['Ext-Hit']:.3f} SubW={r['Sub-Comp']:.3f} dSev={r['Delta-Sev']:+.3f} Seg={r['Seg-Acc']:.3f} Amp={r['Amp-MAE']:.4f} CTTP={r['CTTP']:.2f} J={r['J-FTSD']:.3f} ACCR={r['ACCR-All']:.4f}  cfg ml={int(cfg['mainlobe'])} clip={int(cfg['clip_zero'])}", flush=True)
+    return out
+
+
 def run_dataset(name, eval_fn, sample_fn, sample_v0_fn, va_ref, va_meta, va_gt, va_txt, te_ref, te_meta, te_gt, te_txt, allow_clip_zero):
     print(f"\n==================== {name} ====================", flush=True)
     v0_va = eval_fn(sample_v0_fn("val"), va_ref, va_meta, va_gt, va_txt, clip_zero=False)
@@ -428,11 +464,11 @@ def main():
             h_p, pl_p, qf, qm, device, is_qwen_host=False, caps=caps, vocab=vocab_p,
             tau_ext=cfg["tau_ext"], t_ext=cfg["t_ext"], t_sub=cfg["t_sub"],
             sub_scale=cfg["sub_scale"], temp_k=cfg["temp_k"], gain_scale=cfg["gain_scale"],
-            is_determin=True, seed=0,
+            is_determin=True, seed=0, mainlobe=cfg.get("mainlobe", False),
         )
 
-    all_out["precipitation_16k"] = run_dataset(
-        "Precipitation (16k)",
+    all_out["precipitation_16k"] = _dispatch(
+        "Precipitation (16k)", "precipitation_16k",
         make_eval_fn(attr_p, ets_p, mj_p, cj_p, mt_p, ct_p, mu_p, sd_p, thr_p, device),
         p_samp, p_v0,
         va_x[:, :, 0], va_meta, va_gt_p, vtxt_p,
@@ -489,11 +525,11 @@ def main():
             h_t, pl_t, qf, qm, device, is_qwen_host=True, caps=None, vocab=None,
             tau_ext=cfg["tau_ext"], t_ext=cfg["t_ext"], t_sub=cfg["t_sub"],
             sub_scale=cfg["sub_scale"], temp_k=cfg["temp_k"], gain_scale=cfg["gain_scale"],
-            is_determin=False, seed=0,
+            is_determin=False, seed=0, mainlobe=cfg.get("mainlobe", False),
         )
 
-    all_out["traffic_18k"] = run_dataset(
-        "Traffic-18k",
+    all_out["traffic_18k"] = _dispatch(
+        "Traffic-18k", "traffic_18k",
         make_eval_fn(attr_t, ets_t, mj_t, cj_t, mt_t, ct_t, mu_t, sd_t, thr_t, device),
         t_samp, t_v0,
         t_va_x[:, :, 0], t_va_meta, t_va_gt, vtxt_t,
@@ -501,8 +537,17 @@ def main():
         allow_clip_zero=False,
     )
 
-    (OUT / "results.json").write_text(json.dumps(all_out, indent=2), encoding="utf-8")
-    print(f"\nSaved -> {OUT / 'results.json'}", flush=True)
+    (OUT / ("results_mainlobe.json" if ML_ONLY else "results.json")).write_text(json.dumps(all_out, indent=2), encoding="utf-8")
+    print(f"\nSaved -> {OUT}", flush=True)
+
+
+ML_ONLY = "--mainlobe" in sys.argv
+
+
+def _dispatch(name, key, *args, allow_clip_zero):
+    if ML_ONLY:
+        return run_mainlobe_only(name, key, *args, allow_clip_zero=allow_clip_zero)
+    return run_dataset(name, *args, allow_clip_zero=allow_clip_zero)
 
 
 if __name__ == "__main__":

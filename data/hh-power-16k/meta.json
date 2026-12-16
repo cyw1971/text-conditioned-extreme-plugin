@@ -1,0 +1,22 @@
+{
+  "name": "HH-POWER-16k",
+  "source": "UCI Individual Household Electric Power Consumption (Global_active_power, 10-min mean)",
+  "mu": 1.0087138414382935,
+  "sd": 1.0063164697418212,
+  "raw_threshold": 2.4905,
+  "seq_len": 128,
+  "splits": {
+    "train": {
+      "n": 16000,
+      "extreme_rate": 0.77525
+    },
+    "val": {
+      "n": 1500,
+      "extreme_rate": 0.842
+    },
+    "test": {
+      "n": 1000,
+      "extreme_rate": 0.6
+    }
+  }
+}

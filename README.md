@@ -125,7 +125,22 @@ Eliminates band-limited (`f ≥ 2`) opposite-polarity sidelobes without modifyin
 | | `test_morph_sub` | **`-0.0097`** | **`-0.019`** | — | **`+0.025`** | **`+0.035`** | **`+3.43`** | **`-0.045`** | **`+2.05 pp`** |
 | | `test_cf` | **`-0.0136`** | **`-0.022`** | **`+0.364`** | **`+0.182`** | **`+0.026`** | **`+7.75`** | **`-0.053`** | **`+3.90 pp`** |
 
-#### `Synth-EX` Diagnostic Suite *(Metadata-Grounded)*
+#### Adaptive Endpoint Feedback (`AWFG`, inspired by `AST 2027`, `MainLobe`, `seed=0`, deltas vs. `V0`)
+
+Replacing fixed `α_fb = 1.0` with bounded discrepancy-aware gating `α_fb = λ_fb (1 − exp(−κ_fb · d))`:
+
+| Host | Split | Config | `ACF-MAE ↓` | `FID ↓` | `J-FTSD ↓` | `CTTP ↑` | `Ext-Hit ↑` | `Dbl-Recall ↑` | `ACCR-All ↑` |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`VerbalTS`** | `test_extreme` | `t20_fixed_1.0` | `-0.0104` | `+0.129` | `+0.059` | `+8.69` | **`+0.418`** | `+0.263` | `+7.96 pp` |
+| | | **`t12_awfg_0.85`** | **`-0.0213`** | **`+0.099`** | **`+0.027`** | **`+9.70`** | `+0.410` | **`+0.280`** | **`+8.11 pp`** |
+| | `test_cf` | `t20_fixed_1.0` | `+0.0087` | `+0.005` | `-0.056` | `+6.21` | `+0.716` | `+0.396` | `+6.69 pp` |
+| | | **`t20_awfg_0.6`** | **`+0.0076`** | **`0.000`** | **`-0.059`** | **`+6.79`** | **`+0.776`** | **`+0.444`** | **`+7.15 pp`** |
+| **`T2S 2x`** | `test_extreme` | `t20_fixed_1.0` | **`-0.0623`** | **`-0.066`** | **`-0.128`** | **`+18.13`** | **`+0.399`** | `-0.105` | **`+12.76 pp`** |
+| | | **`t20_l1.0_k50`** | `-0.0541` | `-0.065` | `-0.116` | `+15.62` | `+0.355` | **`-0.082`** | `+11.00 pp` |
+| | `test_cf` | `t20_fixed_1.0` | **`-0.0136`** | `-0.022` | **`-0.053`** | **`+7.75`** | **`+0.364`** | `-0.162` | **`+3.90 pp`** |
+| | | **`t20_l0.85_k50`** | `-0.0085` | **`-0.032`** | **`-0.053`** | `+5.25` | `+0.252` | **`-0.142`** | `+2.72 pp` |
+
+#### `Synth-EX` Diagnostic Suite *(Metadata-Grounded, Appendix / Synth-EX Only)*
 
 | Host | Split | `Topo-Macro-F1 ↑` *(V0 → Ours)* | `Asymmetry-Acc ↑` *(V0 → Ours)* | `Polarity-Acc ↑` *(V0 → Ours)* | `CF-Mono(Ext>Sub) ↑` *(V0 → Ours)* | `CF-Bg-Var ↓` *(V0 → Ours)* |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -146,14 +161,16 @@ Eliminates band-limited (`f ≥ 2`) opposite-polarity sidelobes without modifyin
 
 *Same-seed (`seed=0`) rescue comparison: real `Traffic-18k` (top row, `KernelFix, g=1.30`) lifts `ExtW` (`0.50 → 0.53`), `Seg-Acc` (`0.35 → 0.42`), and `ACCR-All` (`0.58 → 0.64`); `Synth-EX` with `MainLobe` (bottom row) restores both positive peaks (`#521, r=0.97`) and negative troughs (`#33, r=0.89`) without sidelobe ringing (`test_id`: `Ext-Hit 0.17 → 0.67`, `Sub-Comp 0.69 → 0.77`, `ACCR-All 0.43 → 0.47`).*
 
-### 3. Real-World Benchmarks (`TCEP-Bench v1.0`, window-aligned `ExtW/SubW`, `seed=0`, deltas vs. `V0`)
+### 3. Real-World Benchmarks (`TCEP-Bench v1.0`, unified 10 metrics, `seed=0`, deltas vs. `V0`)
 
-| Dataset | Method | `ACF-MAE ↓` | `FID ↓` | `ExtW ↑` | `SubW ↑` | `ΔSev ↑` | `Seg-Acc ↑` | `Amp-MAE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` |
+| Dataset | Method | `ACF-MAE ↓` | `FID ↓` | `Ext-Hit ↑` | `Sub-Comp ↑` | `ΔSev ↑` | `Seg-Acc ↑` | `Amp-MAE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Traffic-18k`**<br>*(Caltrans PeMS, Qwen3 host, 3-axis val-tuned)* | `V0 (VerbalTS-Qwen3)` | `0.0409` | `0.042` | `0.497` | `1.000` | `+0.095` | `0.347` | `0.1279` | `40.31` | `0.287` | `0.5785` |
-| | **`+ KernelFix (2_1, T=1.0, τ=0.25, g=1.30)`** | **`-0.0226`** | `+0.013` | **`+0.032`** | **`0.000`** | **`+0.011`** | **`+0.075`** | **`-0.0013`** | **`+7.94`** | **`-0.059`** | **`+6.02 pp`** |
-| **`Precipitation (16k)`**<br>*(thr `2.0 mm/hr`, 3-axis val-tuned)* | `V0 (VerbalTS)` | `0.0484` | `0.109` | `0.314` | `0.774` | `-0.830` | `0.398` | `4.837` | `34.64` | `0.330` | `0.6843` |
-| | **`+ KernelFix (2_1, T=1.0, τ=0.35, g=1.30, clip≥0)`** | **`-0.0062`** | **`-0.025`** | **`+0.032`** | `0.000` | **`+0.209`** | **`+0.078`** | `+0.004` | **`+4.14`** | **`-0.049`** | **`+2.74 pp`** |
+| **`Traffic-18k`**<br>*(Caltrans PeMS, `val`-tuned)* | `V0 (VerbalTS-Qwen3)` | `0.0409` | `0.042` | `0.497` | `1.000` | `+0.095` | `0.347` | `0.1279` | `40.31` | `0.287` | `0.5785` |
+| | **`+ KernelFix (2_1, 𝒯_k=1.0, τ_ext=0.25, κ_g=1.30)`** | **`-0.0226`** | `+0.013` | **`+0.032`** | **`0.000`** | **`+0.011`** | **`+0.075`** | **`-0.0013`** | **`+7.94`** | **`-0.059`** | **`+6.02 pp`** |
+| **`Precipitation-16k`**<br>*(Hydrology, thr `2.0 mm/hr`, `val`-tuned)* | `V0 (VerbalTS)` | `0.0484` | `0.109` | `0.314` | `0.774` | `-0.830` | `0.398` | `4.837` | `34.64` | `0.330` | `0.6843` |
+| | **`+ KernelFix (2_1, 𝒯_k=1.0, τ_ext=0.35, κ_g=1.30, clip≥0)`** | **`-0.0062`** | **`-0.025`** | **`+0.032`** | `0.000` | **`+0.209`** | **`+0.078`** | `+0.004` | **`+4.14`** | **`-0.049`** | **`+2.74 pp`** |
+| **`HH-POWER-16k`**<br>*(UCI Energy, thr `2.4905 kW`, `val`-tuned)* | `V0 (VerbalTS-Qwen3)` | `0.1549` | `0.087` | `0.164` | `0.790` | `-0.515` | `0.318` | `2.196` | `40.96` | `0.516` | `0.6673` |
+| | **`+ KernelFix (2_1, 𝒯_k=0.25, τ_ext=0.25)`** | `+0.0128` | **`-0.004`** | **`+0.021`** | **`0.000`** | **`+0.057`** | **`+0.042`** | **`-0.028`** | **`+2.19`** | **`-0.031`** | **`+3.72 pp`** |
 
 ---
 
