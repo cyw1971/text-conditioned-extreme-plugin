@@ -188,23 +188,42 @@ def compute_diagnostics(arr: np.ndarray, meta: dict, attr_eval: SynthEXAttribute
 
 def compute_cf_metrics(arr: np.ndarray, meta: dict) -> dict:
     # test_cf has 250 quads: cf[0]=none, cf[1]=sub_single, cf[2]=sub_double, cf[3]=ext_double
+    # Target segment is randomized across seg in {0, 1, 2}; read actual [ev_ts, ev_te] from meta.
     n_q = len(arr) // 4
-    tail_s, tail_e = SEGMENTS[2]
+    T = arr.shape[1]
     b_gt = meta["b_gt"].astype(np.float32)
     res = np.abs(arr - b_gt)
+    ev_valid = meta["ev_valid"]
+    ev_ts = meta["ev_ts"]
+    ev_te = meta["ev_te"]
     mono_ext_gt_sub = 0
     mono_ev_gt_none = 0
     bg_vars = []
     for q in range(n_q):
         sl = slice(4 * q, 4 * q + 4)
-        p_tail = res[sl, tail_s : tail_e].max(axis=1)  # (4,)
-        if p_tail[3] > max(p_tail[1], p_tail[2]):
+        # Union of actual event windows across the quad (cf[1..3])
+        ts_list, te_list = [], []
+        for idx in range(4 * q, 4 * q + 4):
+            for j in range(ev_valid.shape[1]):
+                if ev_valid[idx, j]:
+                    ts_list.append(int(ev_ts[idx, j]))
+                    te_list.append(int(ev_te[idx, j]))
+        if ts_list:
+            ev_s = max(0, min(ts_list))
+            ev_e = min(T, max(te_list) + 1)
+        else:
+            ev_s, ev_e = SEGMENTS[2]
+        p_ev = res[sl, ev_s:ev_e].max(axis=1)  # (4,)
+        if p_ev[3] > max(p_ev[1], p_ev[2]):
             mono_ext_gt_sub += 1
-        if min(p_tail[1], p_tail[2], p_tail[3]) > p_tail[0]:
+        if min(p_ev[1], p_ev[2], p_ev[3]) > p_ev[0]:
             mono_ev_gt_none += 1
-        # Background std across the 4 counterfactuals in non-target segments [0, 85)
-        bg = arr[sl, :85]
-        bg_vars.append(float(np.mean(np.var(bg, axis=0))))
+        # Background variance strictly outside the true event window
+        bg_mask = np.ones(T, dtype=bool)
+        bg_mask[ev_s:ev_e] = False
+        if np.any(bg_mask):
+            bg = arr[sl][:, bg_mask]
+            bg_vars.append(float(np.mean(np.var(bg, axis=0))))
     return {
         "CF-Mono-Ext>Sub": float(mono_ext_gt_sub / max(n_q, 1)),
         "CF-Mono-Ev>None": float(mono_ev_gt_none / max(n_q, 1)),
