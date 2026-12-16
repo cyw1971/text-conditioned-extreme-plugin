@@ -45,6 +45,9 @@ On `Synth-EX test_extreme` (`N=1000`), native **T2S (Flow Matching)** retains on
 
 ## `TCEP-Bench v1.0` — Evaluation Protocol
 
+> **Core Scope Criterion — Spectral Scale Separation (`N_FFT = 32`, `f_cut = 1`):**  
+> Spectral band-split intervention requires transient events to have characteristic half-cycle duration $\tau_{\mathrm{ev}} \le \frac{N_{\mathrm{FFT}}}{2(f_{\mathrm{cut}}+1)} \ll \tau_{\mathrm{bg}}$ (i.e., **$\tau_{\mathrm{ev}} \le 8\text{--}12$ steps** for $N_{\mathrm{FFT}}=32,\; f_{\mathrm{cut}}=1$) so event energy concentrates in the editable band $f \ge 2$ while slow trends stay in frozen $f \le 1$. Long-duration plateau shifts (e.g., `flat_plateau`, where `96.7%` of energy falls into $f \le 1$) overlap with the host background and are explicitly excluded under fixed $N_{\mathrm{FFT}}=32$ (requiring larger $N_{\mathrm{FFT}}$ if targeted).
+
 Following **Intrinsic vs. Extrinsic** spectral-temporal disentanglement and joint alignment metrics (`ConTSG-Bench`, ICML 2026), **`TCEP-Bench v1.0`** pairs STFT band decoupling (`f ≤ 1` vs. `f ≥ 2`) with event-window masking (`1 − m_time` vs. `m_time`). Every main-table metric is defined consistently across synthetic and real benchmarks:
 
 | Evaluation Axis | STFT / Time Counterpart | Question Answered | Core Metrics |

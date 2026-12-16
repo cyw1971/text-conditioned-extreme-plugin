@@ -270,6 +270,9 @@
           <p><code>CTTP ↑</code>, <code>J-FTSD ↓</code>, and <code>ACCR-All ↑</code> across the full caption and sequence.</p>
         </div>
       </div>
+      <div class="note">
+        <strong>Scale-Separation &amp; Duration Scope (<code>N_FFT = 32, f_cut = 1</code>):</strong> Band-split intervention targets transient extreme events with characteristic width <code>τ_ev ≤ N_FFT / [2(f_cut + 1)] ≈ 8–12 steps ≪ τ_bg</code> so energy lies in editable <code>f ≥ 2</code>. Long plateau shifts (e.g., <code>flat_plateau</code>, <code>96.7%</code> energy in <code>f ≤ 1</code>) overlap with frozen background and are excluded under fixed <code>N_FFT = 32</code>.
+      </div>
     </section>
 
     <section>
