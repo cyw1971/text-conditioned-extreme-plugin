@@ -251,7 +251,7 @@
     <section>
       <h2>TCEP-Bench v1.0: Evaluation Protocol</h2>
       <p>
-        Following <strong>Intrinsic vs. Extrinsic</strong> disentanglement (<code>TADiff</code>, ICML 2026) and joint alignment metrics (<code>ConTSG-Bench</code>, ICML 2026), <strong>TCEP-Bench v1.0</strong> pairs STFT band decoupling with event-window masking.
+        Following <strong>Intrinsic vs. Extrinsic</strong> spectral-temporal disentanglement and joint alignment metrics (<code>ConTSG-Bench</code>, ICML 2026), <strong>TCEP-Bench v1.0</strong> pairs STFT band decoupling with event-window masking.
       </p>
       <div class="grid-3">
         <div class="card intrinsic">
@@ -340,7 +340,7 @@
               <td class="pos">+2.74 pp</td>
             </tr>
             <tr class="highlight">
-              <td>HH-POWER-16k (Energy)</td>
+              <td>HH-POWER-16k (VerbalTS)</td>
               <td>test</td>
               <td>KFix (2_1, 𝒯_k=0.25)</td>
               <td>+0.0128</td>
@@ -352,6 +352,48 @@
               <td class="pos">+2.19</td>
               <td class="pos">-0.031</td>
               <td class="pos">+3.72 pp</td>
+            </tr>
+            <tr>
+              <td>Traffic-18k (T2S, cfg=1.5)</td>
+              <td>test</td>
+              <td>KFix (t_on=12, MainLobe, clip≥0)</td>
+              <td>+0.0297</td>
+              <td>+0.025</td>
+              <td>-0.026</td>
+              <td>-0.024</td>
+              <td class="pos">+0.030</td>
+              <td>+0.0036</td>
+              <td>-4.05</td>
+              <td>+0.064</td>
+              <td>-1.87 pp</td>
+            </tr>
+            <tr class="highlight">
+              <td>Precipitation-16k (T2S, cfg=1.0)</td>
+              <td>test</td>
+              <td>KFix (t_on=12, MainLobe, clip≥0)</td>
+              <td class="pos">-0.0372</td>
+              <td class="pos">-0.034</td>
+              <td>-0.001</td>
+              <td>-0.030</td>
+              <td class="pos">+0.090</td>
+              <td>+0.012</td>
+              <td class="pos">+0.27</td>
+              <td class="pos">-0.024</td>
+              <td class="pos">+0.08 pp</td>
+            </tr>
+            <tr>
+              <td>HH-POWER-16k (T2S, cfg=1.0)</td>
+              <td>test</td>
+              <td>KFix (t_on=12, awfg_0.85, MainLobe)</td>
+              <td>+0.0348</td>
+              <td>+0.007</td>
+              <td>-0.025</td>
+              <td>-0.071</td>
+              <td>-0.117</td>
+              <td>+0.097</td>
+              <td>-3.07</td>
+              <td>+0.052</td>
+              <td>-2.12 pp</td>
             </tr>
             <tr>
               <td>VerbalTS (Synth-EX)</td>
