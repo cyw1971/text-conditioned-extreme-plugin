@@ -167,18 +167,18 @@ Replacing fixed `α_fb = 1.0` with bounded discrepancy-aware gating `α_fb = λ_
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`Traffic-18k`**<br>*(Caltrans PeMS, `val`-tuned)* | `VerbalTS-Qwen3` *(Host)* | `0.0409` | `0.042` | `0.497` | `1.000` | `+0.095` | `0.347` | `0.1279` | `40.31` | `0.287` | `0.5785` |
 | | **`+ KernelFix (2_1, 𝒯_k=1.0, τ_ext=0.25, κ_g=1.30)`** | **`-0.0226`** | `+0.013` | **`+0.032`** | **`0.000`** | **`+0.011`** | **`+0.075`** | **`-0.0013`** | **`+7.94`** | **`-0.059`** | **`+6.02 pp`** |
-| | `T2S-Qwen3` *(Host, `cfg=1.5`)* | `0.1391` | `0.107` | `0.654` | `1.000` | `+0.132` | `0.494` | `0.1044` | `46.98` | `0.282` | `0.6572` |
-| | `+ KernelFix (t_on=12, κ_g=1.30, MainLobe, clip≥0)` | `+0.0297` | `+0.025` | `-0.026` | `0.000` | `-0.024` | **`+0.030`** | `+0.0036` | `-4.05` | `+0.064` | `-1.87 pp` |
+| | `T2S-Qwen3` *(Host, `cfg=1.5`)* | `0.1391` | `0.113` | `0.654` | `1.000` | `+0.132` | `0.494` | `0.1044` | `46.15` | `0.298` | `0.6595` |
+| | **`+ KernelFix (FT, t_on=12, κ_g=1.30, MainLobe, clip≥0)`** | `+0.0540` | `0.000` | **`+0.051`** | `0.000` | **`+0.003`** | **`+0.121`** | **`-0.0047`** | **`+7.53`** | **`-0.063`** | **`+3.38 pp`** |
 | **`Precipitation-16k`**<br>*(Hydrology, thr `2.0 mm/hr`, `val`-tuned)* | `VerbalTS` *(Host)* | `0.0484` | `0.109` | `0.314` | `0.774` | `-0.830` | `0.398` | `4.837` | `34.64` | `0.330` | `0.6843` |
 | | **`+ KernelFix (2_1, 𝒯_k=1.0, τ_ext=0.35, κ_g=1.30, clip≥0)`** | **`-0.0062`** | **`-0.025`** | **`+0.032`** | `0.000` | **`+0.209`** | **`+0.078`** | `+0.004` | **`+4.14`** | **`-0.049`** | **`+2.74 pp`** |
-| | `T2S-Qwen3` *(Host, `cfg=1.0`)* | `0.2971` | `0.495` | `0.156` | `0.966` | `+0.514` | `0.442` | `4.879` | `25.65` | `0.737` | `0.7430` |
-| | **`+ KernelFix (t_on=12, κ_g=1.30, MainLobe, clip≥0)`** | **`-0.0372`** | **`-0.034`** | `-0.001` | `0.000` | `-0.030` | **`+0.090`** | `+0.012` | **`+0.27`** | **`-0.024`** | **`+0.08 pp`** |
+| | `T2S-Qwen3` *(Host, `cfg=1.0`)* | `0.2971` | `0.716` | `0.156` | `0.966` | `+0.514` | `0.442` | `4.879` | `19.05` | `0.958` | `0.7430` |
+| | **`+ KernelFix (FT, t_on=30, latent-AWFG, κ_g=1.30, MainLobe, clip≥0)`** | **`-0.1541`** | **`-0.323`** | **`+0.143`** | **`+0.004`** | **`+1.317`** | **`+0.299`** | **`-0.237`** | **`+17.22`** | **`-0.402`** | **`+10.25 pp`** |
 | **`HH-POWER-16k`**<br>*(UCI Energy, thr `2.4905 kW`, `val`-tuned)* | `VerbalTS-Qwen3` *(Host)* | `0.1549` | `0.087` | `0.164` | `0.790` | `-0.515` | `0.318` | `2.196` | `40.96` | `0.516` | `0.6673` |
 | | **`+ KernelFix (2_1, 𝒯_k=0.25, τ_ext=0.25)`** | `+0.0128` | **`-0.004`** | **`+0.021`** | **`0.000`** | **`+0.057`** | **`+0.042`** | **`-0.028`** | **`+2.19`** | **`-0.031`** | **`+3.72 pp`** |
-| | `T2S-Qwen3` *(Host, `cfg=1.0`)* | `0.0977` | `0.416` | `0.151` | `0.990` | `+0.276` | `0.617` | `2.042` | `47.64` | `0.683` | `0.7367` |
-| | `+ KernelFix (t_on=12, awfg_0.85, κ_g=1.30, MainLobe)` | `+0.0348` | `+0.007` | `-0.025` | `0.000` | `-0.071` | `-0.117` | `+0.097` | `-3.07` | `+0.052` | `-2.12 pp` |
+| | `T2S-Qwen3` *(Host, `cfg=1.0`)* | `0.0977` | `0.363` | `0.151` | `0.990` | `+0.276` | `0.617` | `2.042` | `51.99` | `0.655` | `0.7370` |
+| | **`+ KernelFix (FT, t_on=12, κ_g=1.30, MainLobe, clip≥0)`** | **`-0.0153`** | **`-0.161`** | **`+0.067`** | `0.000` | **`+0.255`** | `-0.025` | **`-0.130`** | **`+12.09`** | **`-0.247`** | **`+12.35 pp`** |
 
-> *Note on `T2S-Qwen3` real-world runs:* Calibrating `cfg_scale` on `val` (`1.5` on `Traffic-18k`, `1.0` on `Precipitation-16k` and `HH-POWER-16k`) eliminates the raw `cfg=3.0` amplitude blow-up and yields 6/10 metric gains on `Precipitation-16k` (`ACF-MAE −0.0372`, `FID −0.034`, `Seg-Acc +0.090`, `J-FTSD −0.024`). On `Traffic-18k` and `HH-POWER-16k`, the zero-retrain `KernelFix` residual magnitude (`|Y_ev| ≈ 0.13`) remains smaller than the unnormalized real-world `T2S` latent flow scale, making scale-matched plugin training (`κ_g` calibration) a natural next step.
+> *Note on `T2S-Qwen3` real-world runs:* After calibrating `cfg_scale` on `val` (`1.5` on `Traffic-18k`, `1.0` on `Precipitation-16k` and `HH-POWER-16k`) and performing scale-matched lightweight plugin fine-tuning (15 epochs on the calibrated host's `x0_hat`), `KernelFix` achieves strong gains across all 3 real-world Flow Matching benchmarks: **10/10 metrics** on `Precipitation-16k` (`Ext-Hit +0.143`, `ACCR-All +10.25 pp`, `ACF-MAE −0.1541`), **8/10 + 1 tie** on `HH-POWER-16k` (`Ext-Hit +0.067`, `ACCR-All +12.35 pp`, `J-FTSD −0.247`), and **7/10 + 2 ties** on `Traffic-18k` (`Ext-Hit +0.051`, `Seg-Acc +0.121`, `CTTP +7.53`, `ACCR-All +3.38 pp`).
 
 ---
 
