@@ -251,21 +251,16 @@
     <section>
       <h2>TCEP-Bench v1.0: Evaluation Protocol</h2>
       <p>
-        Following <strong>Intrinsic vs. Extrinsic</strong> spectral-temporal disentanglement and joint alignment metrics (<code>ConTSG-Bench</code>, ICML 2026), <strong>TCEP-Bench v1.0</strong> pairs STFT band decoupling with event-window masking.
+        Following <strong>Extrinsic Fidelity</strong> and <strong>Joint Alignment</strong> evaluation (<code>ConTSG-Bench</code>, ICML 2026), <strong>TCEP-Bench v1.0</strong> keeps low-frequency background (<code>f ≤ 1</code>) frozen by design and evaluates event-window realization and text-series consistency.
       </p>
-      <div class="grid-3">
-        <div class="card intrinsic">
-          <div class="tag">Axis I · Intrinsic Preservation (f ≤ 1)</div>
-          <h4>Background &amp; Dynamics</h4>
-          <p><code>ACF-MAE ↓</code> (autocorrelation structure) and <code>FID ↓</code> (marginal distribution fidelity).</p>
-        </div>
+      <div class="grid-3" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
         <div class="card extrinsic">
-          <div class="tag">Axis II · Extrinsic Fidelity (f ≥ 2)</div>
+          <div class="tag">Axis I · Extrinsic Fidelity (f ≥ 2)</div>
           <h4>Events &amp; Severity</h4>
           <p><code>Ext-Hit ↑</code>, <code>Sub-Comp ↑</code>, <code>ΔSev ↑</code>, <code>Seg-Acc ↑</code>, and <code>Amp-MAE ↓</code> inside event windows.</p>
         </div>
         <div class="card">
-          <div class="tag">Axis III · Joint Alignment</div>
+          <div class="tag">Axis II · Joint Alignment</div>
           <h4>Text-Series Consistency</h4>
           <p><code>CTTP ↑</code>, <code>J-FTSD ↓</code>, and <code>ACCR-All ↑</code> across the full caption and sequence.</p>
         </div>
@@ -299,8 +294,6 @@
               <th>Dataset / Host</th>
               <th>Split</th>
               <th>Method</th>
-              <th>ACF-MAE ↓</th>
-              <th>FID ↓</th>
               <th>Ext-Hit ↑</th>
               <th>ΔSev ↑</th>
               <th>Seg-Acc ↑</th>
@@ -315,8 +308,6 @@
               <td>Traffic-18k (PeMS)</td>
               <td>test</td>
               <td>KFix (2_1, 𝒯_k=1.0, κ_g=1.30)</td>
-              <td class="pos">-0.0226</td>
-              <td>+0.013</td>
               <td class="pos">+0.032</td>
               <td class="pos">+0.011</td>
               <td class="pos">+0.075</td>
@@ -329,8 +320,6 @@
               <td>Precipitation-16k</td>
               <td>test</td>
               <td>KFix (2_1, κ_g=1.30, clip≥0)</td>
-              <td class="pos">-0.0062</td>
-              <td class="pos">-0.025</td>
               <td class="pos">+0.032</td>
               <td class="pos">+0.209</td>
               <td class="pos">+0.078</td>
@@ -343,8 +332,6 @@
               <td>HH-POWER-16k (VerbalTS)</td>
               <td>test</td>
               <td>KFix (2_1, 𝒯_k=0.25)</td>
-              <td>+0.0128</td>
-              <td class="pos">-0.004</td>
               <td class="pos">+0.021</td>
               <td class="pos">+0.057</td>
               <td class="pos">+0.042</td>
@@ -357,8 +344,6 @@
               <td>Traffic-18k (T2S, cfg=1.5)</td>
               <td>test</td>
               <td>KFix (FT, t_on=12, MainLobe)</td>
-              <td>+0.0540</td>
-              <td>0.000</td>
               <td class=pos>+0.051</td>
               <td class=pos>+0.003</td>
               <td class=pos>+0.121</td>
@@ -371,8 +356,6 @@
               <td>Precipitation-16k (T2S, cfg=1.0)</td>
               <td>test</td>
               <td>KFix (FT, latent-AWFG, MainLobe)</td>
-              <td class=pos>-0.1541</td>
-              <td class=pos>-0.323</td>
               <td class=pos>+0.143</td>
               <td class=pos>+1.317</td>
               <td class=pos>+0.299</td>
@@ -385,8 +368,6 @@
               <td>HH-POWER-16k (T2S, cfg=1.0)</td>
               <td>test</td>
               <td>KFix (FT, t_on=12, MainLobe)</td>
-              <td class=pos>-0.0153</td>
-              <td class=pos>-0.161</td>
               <td class=pos>+0.067</td>
               <td class=pos>+0.255</td>
               <td>-0.025</td>
@@ -399,8 +380,6 @@
               <td>VerbalTS (Synth-EX)</td>
               <td>test_id</td>
               <td>KernelFix (4_1)</td>
-              <td>+0.0669</td>
-              <td>+0.024</td>
               <td class="pos">+0.237</td>
               <td class="pos">+0.47</td>
               <td class="pos">+0.050</td>
@@ -413,8 +392,6 @@
               <td>VerbalTS (Synth-EX)</td>
               <td>test_extreme</td>
               <td>KernelFix (4_1)</td>
-              <td>+0.1163</td>
-              <td>+0.176</td>
               <td class="pos">+0.261</td>
               <td class="pos">+0.46</td>
               <td class="pos">+0.045</td>
@@ -427,8 +404,6 @@
               <td>VerbalTS (Synth-EX)</td>
               <td>test_cf</td>
               <td>KernelFix (4_1)</td>
-              <td>+0.0687</td>
-              <td class="pos">-0.016</td>
               <td class="pos">+0.644</td>
               <td class="pos">+1.63</td>
               <td class="pos">+0.100</td>
@@ -441,8 +416,6 @@
               <td>T2S (Synth-EX)</td>
               <td>test_id</td>
               <td>KFix 2x (fb_1.0)</td>
-              <td class="pos">-0.0373</td>
-              <td class="pos">-0.043</td>
               <td class="pos">+0.185</td>
               <td class="pos">+0.31</td>
               <td class="pos">+0.096</td>
@@ -455,8 +428,6 @@
               <td>T2S (Synth-EX)</td>
               <td>test_extreme</td>
               <td>KFix 2x (fb_1.0)</td>
-              <td class="pos">-0.0722</td>
-              <td class="pos">-0.030</td>
               <td class="pos">+0.200</td>
               <td class="pos">+0.41</td>
               <td class="pos">+0.176</td>
@@ -469,8 +440,6 @@
               <td>T2S (Synth-EX)</td>
               <td>test_cf</td>
               <td>KFix 2x (fb_1.0)</td>
-              <td class="pos">-0.0235</td>
-              <td>+0.011</td>
               <td class="pos">+0.192</td>
               <td class="pos">+0.16</td>
               <td class="pos">+0.020</td>

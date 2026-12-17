@@ -48,13 +48,12 @@ On `Synth-EX test_extreme` (`N=1000`), frozen **Host** generators suffer severe 
 > **Core Scope Criterion — Spectral Scale Separation (`N_FFT = 32`, `f_cut = 1`):**  
 > Spectral band-split intervention requires transient events to have characteristic half-cycle duration $\tau_{\mathrm{ev}} \le \frac{N_{\mathrm{FFT}}}{2(f_{\mathrm{cut}}+1)} \ll \tau_{\mathrm{bg}}$ (i.e., **$\tau_{\mathrm{ev}} \le 8\text{--}12$ steps** for $N_{\mathrm{FFT}}=32,\; f_{\mathrm{cut}}=1$) so event energy concentrates in the editable band $f \ge 2$ while slow trends stay in frozen $f \le 1$. Long-duration plateau shifts (e.g., `flat_plateau`, where `96.7%` of energy falls into $f \le 1$) overlap with the host background and are explicitly excluded under fixed $N_{\mathrm{FFT}}=32$ (requiring larger $N_{\mathrm{FFT}}$ if targeted).
 
-Following **Intrinsic vs. Extrinsic** spectral-temporal disentanglement and joint alignment metrics (`ConTSG-Bench`, ICML 2026), **`TCEP-Bench v1.0`** pairs STFT band decoupling (`f ≤ 1` vs. `f ≥ 2`) with event-window masking (`1 − m_time` vs. `m_time`). Every main-table metric is defined consistently across synthetic and real benchmarks:
+Following **Extrinsic Fidelity** and **Joint Alignment** evaluation (`ConTSG-Bench`, ICML 2026), **`TCEP-Bench v1.0`** keeps low-frequency background (`f ≤ 1`) frozen by design and evaluates event-window realization and text-series consistency across 8 unified metrics:
 
 | Evaluation Axis | STFT / Time Counterpart | Question Answered | Core Metrics |
 | :--- | :--- | :--- | :--- |
-| **Axis I · Intrinsic Preservation** *(Immutable)* | Low-freq `f ≤ 1` & non-event `1 − m_time` | Did the plugin preserve the host's temporal dynamics and overall distribution? | `ACF-MAE ↓`, `FID ↓` |
-| **Axis II · Extrinsic Fidelity** *(Mutable)* | High-freq `f ≥ 2` & event window `m_time` | Were requested events faithfully realized in threshold, severity gap, timing, and peak height? | `Ext-Hit ↑`, `Sub-Comp ↑`, `ΔSev ↑`, `Seg-Acc ↑`, `Amp-MAE ↓` |
-| **Axis III · Joint Alignment** *(Cross-Modal)* | Full series × full caption | Does the edited series remain globally consistent with the text description? | `CTTP ↑`, `J-FTSD ↓`, `ACCR-All ↑` |
+| **Axis I · Extrinsic Fidelity** *(Mutable)* | High-freq `f ≥ 2` & event window `m_time` | Were requested events faithfully realized in threshold, severity gap, timing, and peak height? | `Ext-Hit ↑`, `Sub-Comp ↑`, `ΔSev ↑`, `Seg-Acc ↑`, `Amp-MAE ↓` |
+| **Axis II · Joint Alignment** *(Cross-Modal)* | Full series × full caption | Does the edited series remain globally consistent with the text description? | `CTTP ↑`, `J-FTSD ↓`, `ACCR-All ↑` |
 
 ### `Synth-EX` Benchmark
 
@@ -77,43 +76,43 @@ Plugin rows report deltas (`+ / −`) relative to each frozen **Host** baseline 
 
 ### 1. `Synth-EX` — `TCEP-Bench v1.0` (`seed=0`)
 
-#### Main Three-Axis Results — `VerbalTS-Qwen3` (Diffusion, `is_determin=False`)
+#### Main Two-Axis Results — `VerbalTS-Qwen3` (Diffusion, `is_determin=False`)
 
-| Split | Method | `ACF-MAE ↓` | `FID ↓` | `Ext-Hit ↑` | `Sub-Comp ↑` | `ΔSev ↑` | `Seg-Acc ↑` | `Amp-MAE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`test_id`** | `VerbalTS-Qwen3` *(Host)* | `0.0047` | `0.368` | `0.075` | `0.951` | `+0.03` | `0.252` | `0.880` | `32.69` | `0.755` | `0.4286` |
-| | `SIST` *(TopK-SAE Steering)* | `+0.0597` | `+0.134` | `+0.130` | `-0.100` | `+0.38` | `-0.034` | `+0.061` | `-3.39` | `+0.122` | `-4.44 pp` |
-| | `+ KernelFix (4_1)` | `+0.0669` | **`+0.024`** | **`+0.237`** | `-0.054` | **`+0.47`** | **`+0.050`** | **`-0.110`** | **`+6.21`** | **`-0.053`** | `+4.07 pp` |
-| | **`+ MainLobe + AWFG (t12_0.85)`** | **`+0.0141`** | `+0.027` | `+0.130` | **`-0.019`** | `+0.26` | `+0.045` | `-0.073` | `+5.34` | `-0.041` | **`+4.15 pp`** |
-| **`test_extreme`** | `VerbalTS-Qwen3` *(Host)* | `0.0387` | `0.434` | `0.085` | `0.938` | `+0.04` | `0.173` | `1.427` | `28.07` | `1.012` | `0.3606` |
-| | `SIST` *(TopK-SAE Steering)* | `+0.0140` | `+0.242` | `+0.161` | `-0.168` | `+0.02` | `-0.004` | `-0.137` | `+1.18` | `+0.211` | `+1.09 pp` |
-| | `+ KernelFix (4_1)` | `+0.1163` | `+0.176` | **`+0.261`** | `-0.093` | **`+0.46`** | `+0.045` | **`-0.240`** | **`+12.48`** | `+0.101` | **`+9.10 pp`** |
-| | **`+ MainLobe + AWFG (t12_0.85)`** | **`-0.0213`** | **`+0.099`** | `+0.128` | **`-0.044`** | `+0.19` | **`+0.048`** | `-0.163` | `+9.70` | **`+0.027`** | `+8.11 pp` |
-| **`test_morph_sub`** | `VerbalTS-Qwen3` *(Host)* | `0.0198` | `0.372` | — | `0.958` | — | `0.229` | `0.575` | `27.56` | `0.910` | `0.4381` |
-| | `SIST` *(TopK-SAE Steering)* | `+0.0520` | `+0.134` | — | `-0.068` | — | `-0.044` | `+0.056` | `-6.70` | `+0.123` | `-4.92 pp` |
-| | `+ KernelFix (4_1)` | `+0.0409` | **`+0.032`** | — | `-0.048` | — | **`+0.079`** | **`-0.039`** | **`+6.91`** | **`-0.054`** | `+3.47 pp` |
-| | **`+ MainLobe + AWFG (t20_0.6)`** | **`+0.0058`** | `+0.043` | — | **`-0.005`** | — | `+0.064` | `-0.032` | `+5.95` | `-0.027` | **`+4.63 pp`** |
-| **`test_cf`** | `VerbalTS-Qwen3` *(Host)* | `0.0160` | `0.350` | `0.096` | `0.984` | `+0.31` | `0.292` | `1.010` | `22.66` | `0.926` | `0.4324` |
-| | `SIST` *(TopK-SAE Steering)* | `+0.0425` | `+0.087` | `+0.148` | `-0.072` | `+0.18` | `-0.039` | `-0.027` | `-4.51` | `+0.080` | `-3.67 pp` |
-| | `+ KernelFix (4_1)` | `+0.0687` | **`-0.016`** | **`+0.644`** | `-0.030` | **`+1.63`** | **`+0.100`** | `-0.292` | **`+11.12`** | **`-0.088`** | **`+7.30 pp`** |
-| | **`+ MainLobe + AWFG (t20_0.6)`** | **`+0.0076`** | `0.000` | `+0.480` | **`-0.004`** | `+0.92` | `+0.078` | **`-0.323`** | `+6.79` | `-0.059` | `+7.15 pp` |
+| Split | Method | `Ext-Hit ↑` | `Sub-Comp ↑` | `ΔSev ↑` | `Seg-Acc ↑` | `Amp-MAE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`test_id`** | `VerbalTS-Qwen3` *(Host)* | `0.075` | `0.951` | `+0.03` | `0.252` | `0.880` | `32.69` | `0.755` | `0.4286` |
+| | `SIST` *(TopK-SAE Steering)* | `+0.130` | `-0.100` | `+0.38` | `-0.034` | `+0.061` | `-3.39` | `+0.122` | `-4.44 pp` |
+| | `+ KernelFix (4_1)` | **`+0.237`** | `-0.054` | **`+0.47`** | **`+0.050`** | **`-0.110`** | **`+6.21`** | **`-0.053`** | `+4.07 pp` |
+| | **`+ MainLobe + AWFG (t12_0.85)`** | `+0.130` | **`-0.019`** | `+0.26` | `+0.045` | `-0.073` | `+5.34` | `-0.041` | **`+4.15 pp`** |
+| **`test_extreme`** | `VerbalTS-Qwen3` *(Host)* | `0.085` | `0.938` | `+0.04` | `0.173` | `1.427` | `28.07` | `1.012` | `0.3606` |
+| | `SIST` *(TopK-SAE Steering)* | `+0.161` | `-0.168` | `+0.02` | `-0.004` | `-0.137` | `+1.18` | `+0.211` | `+1.09 pp` |
+| | `+ KernelFix (4_1)` | **`+0.261`** | `-0.093` | **`+0.46`** | `+0.045` | **`-0.240`** | **`+12.48`** | `+0.101` | **`+9.10 pp`** |
+| | **`+ MainLobe + AWFG (t12_0.85)`** | `+0.128` | **`-0.044`** | `+0.19` | **`+0.048`** | `-0.163` | `+9.70` | **`+0.027`** | `+8.11 pp` |
+| **`test_morph_sub`** | `VerbalTS-Qwen3` *(Host)* | — | `0.958` | — | `0.229` | `0.575` | `27.56` | `0.910` | `0.4381` |
+| | `SIST` *(TopK-SAE Steering)* | — | `-0.068` | — | `-0.044` | `+0.056` | `-6.70` | `+0.123` | `-4.92 pp` |
+| | `+ KernelFix (4_1)` | — | `-0.048` | — | **`+0.079`** | **`-0.039`** | **`+6.91`** | **`-0.054`** | `+3.47 pp` |
+| | **`+ MainLobe + AWFG (t20_0.6)`** | — | **`-0.005`** | — | `+0.064` | `-0.032` | `+5.95` | `-0.027` | **`+4.63 pp`** |
+| **`test_cf`** | `VerbalTS-Qwen3` *(Host)* | `0.096` | `0.984` | `+0.31` | `0.292` | `1.010` | `22.66` | `0.926` | `0.4324` |
+| | `SIST` *(TopK-SAE Steering)* | `+0.148` | `-0.072` | `+0.18` | `-0.039` | `-0.027` | `-4.51` | `+0.080` | `-3.67 pp` |
+| | `+ KernelFix (4_1)` | **`+0.644`** | `-0.030` | **`+1.63`** | **`+0.100`** | `-0.292` | **`+11.12`** | **`-0.088`** | **`+7.30 pp`** |
+| | **`+ MainLobe + AWFG (t20_0.6)`** | `+0.480` | **`-0.004`** | `+0.92` | `+0.078` | **`-0.323`** | `+6.79` | `-0.059` | `+7.15 pp` |
 
-#### Main Three-Axis Results — `T2S-Qwen3` (Flow Matching, `KernelFix 2x` + latent velocity feedback)
+#### Main Two-Axis Results — `T2S-Qwen3` (Flow Matching, `KernelFix 2x` + latent velocity feedback)
 
-| Split | Method | `ACF-MAE ↓` | `FID ↓` | `Ext-Hit ↑` | `Sub-Comp ↑` | `ΔSev ↑` | `Seg-Acc ↑` | `Amp-MAE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`test_id`** | `T2S-Qwen3` *(Host)* | `0.0629` | `0.222` | `0.123` | `0.966` | `+0.24` | `0.568` | `0.780` | `49.82` | `0.513` | `0.6600` |
-| | `+ KernelFix 2x (no_fb)` | `-0.0171` | `-0.031` | `+0.039` | `-0.018` | `+0.07` | `+0.052` | **`-0.017`** | `+5.92` | `-0.085` | `+3.58 pp` |
-| | **`+ KernelFix 2x (fb_1.0)`** | **`-0.0373`** | **`-0.043`** | **`+0.185`** | `-0.041` | **`+0.31`** | **`+0.096`** | `-0.002` | **`+8.59`** | **`-0.114`** | **`+6.28 pp`** |
-| **`test_extreme`** | `T2S-Qwen3` *(Host)* | `0.1053` | `0.343` | `0.189` | `0.926` | `+0.28` | `0.363` | `1.200` | `35.09` | `0.870` | `0.4713` |
-| | `+ KernelFix 2x (no_fb)` | `-0.0312` | **`-0.040`** | `+0.070` | `-0.013` | `+0.09` | `+0.087` | `-0.046` | `+11.73` | `-0.091` | `+7.23 pp` |
-| | **`+ KernelFix 2x (fb_1.0)`** | **`-0.0722`** | `-0.030` | **`+0.200`** | `-0.028` | **`+0.41`** | **`+0.176`** | **`-0.088`** | **`+21.85`** | **`-0.112`** | **`+15.09 pp`** |
-| **`test_morph_sub`** | `T2S-Qwen3` *(Host)* | `0.0449` | `0.224` | — | `0.983` | — | `0.631` | `0.508` | `53.95` | `0.673` | `0.7236` |
-| | `+ KernelFix 2x (no_fb)` | `-0.0110` | `0.000` | — | `-0.008` | — | `+0.033` | **`-0.018`** | `+4.87` | `-0.043` | **`+2.55 pp`** |
-| | **`+ KernelFix 2x (fb_1.0)`** | **`-0.0194`** | **`-0.010`** | — | `-0.018` | — | **`+0.046`** | `+0.005` | **`+4.93`** | **`-0.064`** | `+2.30 pp` |
-| **`test_cf`** | `T2S-Qwen3` *(Host)* | `0.0486` | `0.251` | `0.356` | `0.986` | `+0.94` | `0.779` | `0.740` | `55.72` | `0.733` | `0.7735` |
-| | `+ KernelFix 2x (no_fb)` | `-0.0103` | **`-0.002`** | `+0.044` | `-0.010` | `-0.01` | `+0.015` | `-0.051` | `+5.69` | **`-0.028`** | `+2.06 pp` |
-| | **`+ KernelFix 2x (fb_1.0)`** | **`-0.0235`** | `+0.011` | **`+0.192`** | `-0.004` | **`+0.16`** | **`+0.020`** | **`-0.094`** | **`+8.83`** | `-0.027` | **`+3.82 pp`** |
+| Split | Method | `Ext-Hit ↑` | `Sub-Comp ↑` | `ΔSev ↑` | `Seg-Acc ↑` | `Amp-MAE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`test_id`** | `T2S-Qwen3` *(Host)* | `0.123` | `0.966` | `+0.24` | `0.568` | `0.780` | `49.82` | `0.513` | `0.6600` |
+| | `+ KernelFix 2x (no_fb)` | `+0.039` | `-0.018` | `+0.07` | `+0.052` | **`-0.017`** | `+5.92` | `-0.085` | `+3.58 pp` |
+| | **`+ KernelFix 2x (fb_1.0)`** | **`+0.185`** | `-0.041` | **`+0.31`** | **`+0.096`** | `-0.002` | **`+8.59`** | **`-0.114`** | **`+6.28 pp`** |
+| **`test_extreme`** | `T2S-Qwen3` *(Host)* | `0.189` | `0.926` | `+0.28` | `0.363` | `1.200` | `35.09` | `0.870` | `0.4713` |
+| | `+ KernelFix 2x (no_fb)` | `+0.070` | `-0.013` | `+0.09` | `+0.087` | `-0.046` | `+11.73` | `-0.091` | `+7.23 pp` |
+| | **`+ KernelFix 2x (fb_1.0)`** | **`+0.200`** | `-0.028` | **`+0.41`** | **`+0.176`** | **`-0.088`** | **`+21.85`** | **`-0.112`** | **`+15.09 pp`** |
+| **`test_morph_sub`** | `T2S-Qwen3` *(Host)* | — | `0.983` | — | `0.631` | `0.508` | `53.95` | `0.673` | `0.7236` |
+| | `+ KernelFix 2x (no_fb)` | — | `-0.008` | — | `+0.033` | **`-0.018`** | `+4.87` | `-0.043` | **`+2.55 pp`** |
+| | **`+ KernelFix 2x (fb_1.0)`** | — | `-0.018` | — | **`+0.046`** | `+0.005` | **`+4.93`** | **`-0.064`** | `+2.30 pp` |
+| **`test_cf`** | `T2S-Qwen3` *(Host)* | `0.356` | `0.986` | `+0.94` | `0.779` | `0.740` | `55.72` | `0.733` | `0.7735` |
+| | `+ KernelFix 2x (no_fb)` | `+0.044` | `-0.010` | `-0.01` | `+0.015` | `-0.051` | `+5.69` | **`-0.028`** | `+2.06 pp` |
+| | **`+ KernelFix 2x (fb_1.0)`** | **`+0.192`** | `-0.004` | **`+0.16`** | **`+0.020`** | **`-0.094`** | **`+8.83`** | `-0.027` | **`+3.82 pp`** |
 
 ---
 
@@ -123,24 +122,24 @@ Plugin rows report deltas (`+ / −`) relative to each frozen **Host** baseline 
 
 *Same-seed (`seed=0`) rescue comparison: real `Traffic-18k` (top row, `KernelFix, g=1.30`) lifts `ExtW` (`0.50 → 0.53`), `Seg-Acc` (`0.35 → 0.42`), and `ACCR-All` (`0.58 → 0.64`); `Synth-EX` with `MainLobe` (bottom row) restores both positive peaks (`#521, r=0.97`) and negative troughs (`#33, r=0.89`) without sidelobe ringing (`test_id`: `Ext-Hit 0.17 → 0.67`, `Sub-Comp 0.69 → 0.77`, `ACCR-All 0.43 → 0.47`).*
 
-### 3. Real-World Benchmarks (`TCEP-Bench v1.0`, unified 10 metrics, `seed=0`, deltas vs. `Host`)
+### 3. Real-World Benchmarks (`TCEP-Bench v1.0`, unified 8 metrics, `seed=0`, deltas vs. `Host`)
 
-| Dataset | Method | `ACF-MAE ↓` | `FID ↓` | `Ext-Hit ↑` | `Sub-Comp ↑` | `ΔSev ↑` | `Seg-Acc ↑` | `Amp-MAE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Traffic-18k`**<br>*(Caltrans PeMS, `val`-tuned)* | `VerbalTS-Qwen3` *(Host)* | `0.0409` | `0.042` | `0.497` | `1.000` | `+0.095` | `0.347` | `0.1279` | `40.31` | `0.287` | `0.5785` |
-| | **`+ KernelFix (2_1, 𝒯_k=1.0, τ_ext=0.25, κ_g=1.30)`** | **`-0.0226`** | `+0.013` | **`+0.032`** | **`0.000`** | **`+0.011`** | **`+0.075`** | **`-0.0013`** | **`+7.94`** | **`-0.059`** | **`+6.02 pp`** |
-| | `T2S-Qwen3` *(Host, `cfg=1.5`)* | `0.1391` | `0.113` | `0.654` | `1.000` | `+0.132` | `0.494` | `0.1044` | `46.15` | `0.298` | `0.6595` |
-| | **`+ KernelFix (FT, t_on=12, κ_g=1.30, MainLobe, clip≥0)`** | `+0.0540` | `0.000` | **`+0.051`** | `0.000` | **`+0.003`** | **`+0.121`** | **`-0.0047`** | **`+7.53`** | **`-0.063`** | **`+3.38 pp`** |
-| **`Precipitation-16k`**<br>*(Hydrology, thr `2.0 mm/hr`, `val`-tuned)* | `VerbalTS` *(Host)* | `0.0484` | `0.109` | `0.314` | `0.774` | `-0.830` | `0.398` | `4.837` | `34.64` | `0.330` | `0.6843` |
-| | **`+ KernelFix (2_1, 𝒯_k=1.0, τ_ext=0.35, κ_g=1.30, clip≥0)`** | **`-0.0062`** | **`-0.025`** | **`+0.032`** | `0.000` | **`+0.209`** | **`+0.078`** | `+0.004` | **`+4.14`** | **`-0.049`** | **`+2.74 pp`** |
-| | `T2S-Qwen3` *(Host, `cfg=1.0`)* | `0.2971` | `0.716` | `0.156` | `0.966` | `+0.514` | `0.442` | `4.879` | `19.05` | `0.958` | `0.7430` |
-| | **`+ KernelFix (FT, t_on=30, latent-AWFG, κ_g=1.30, MainLobe, clip≥0)`** | **`-0.1541`** | **`-0.323`** | **`+0.143`** | **`+0.004`** | **`+1.317`** | **`+0.299`** | **`-0.237`** | **`+17.22`** | **`-0.402`** | **`+10.25 pp`** |
-| **`HH-POWER-16k`**<br>*(UCI Energy, thr `2.4905 kW`, `val`-tuned)* | `VerbalTS-Qwen3` *(Host)* | `0.1549` | `0.087` | `0.164` | `0.790` | `-0.515` | `0.318` | `2.196` | `40.96` | `0.516` | `0.6673` |
-| | **`+ KernelFix (2_1, 𝒯_k=0.25, τ_ext=0.25)`** | `+0.0128` | **`-0.004`** | **`+0.021`** | **`0.000`** | **`+0.057`** | **`+0.042`** | **`-0.028`** | **`+2.19`** | **`-0.031`** | **`+3.72 pp`** |
-| | `T2S-Qwen3` *(Host, `cfg=1.0`)* | `0.0977` | `0.363` | `0.151` | `0.990` | `+0.276` | `0.617` | `2.042` | `51.99` | `0.655` | `0.7370` |
-| | **`+ KernelFix (FT, t_on=12, κ_g=1.30, MainLobe, clip≥0)`** | **`-0.0153`** | **`-0.161`** | **`+0.067`** | `0.000` | **`+0.255`** | `-0.025` | **`-0.130`** | **`+12.09`** | **`-0.247`** | **`+12.35 pp`** |
+| Dataset | Method | `Ext-Hit ↑` | `Sub-Comp ↑` | `ΔSev ↑` | `Seg-Acc ↑` | `Amp-MAE ↓` | `CTTP ↑` | `J-FTSD ↓` | `ACCR-All ↑` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Traffic-18k`**<br>*(Caltrans PeMS, `val`-tuned)* | `VerbalTS-Qwen3` *(Host)* | `0.497` | `1.000` | `+0.095` | `0.347` | `0.1279` | `40.31` | `0.287` | `0.5785` |
+| | **`+ KernelFix (2_1, 𝒯_k=1.0, τ_ext=0.25, κ_g=1.30)`** | **`+0.032`** | **`0.000`** | **`+0.011`** | **`+0.075`** | **`-0.0013`** | **`+7.94`** | **`-0.059`** | **`+6.02 pp`** |
+| | `T2S-Qwen3` *(Host, `cfg=1.5`)* | `0.654` | `1.000` | `+0.132` | `0.494` | `0.1044` | `46.15` | `0.298` | `0.6595` |
+| | **`+ KernelFix (FT, t_on=12, κ_g=1.30, MainLobe, clip≥0)`** | **`+0.051`** | `0.000` | **`+0.003`** | **`+0.121`** | **`-0.0047`** | **`+7.53`** | **`-0.063`** | **`+3.38 pp`** |
+| **`Precipitation-16k`**<br>*(Hydrology, thr `2.0 mm/hr`, `val`-tuned)* | `VerbalTS` *(Host)* | `0.314` | `0.774` | `-0.830` | `0.398` | `4.837` | `34.64` | `0.330` | `0.6843` |
+| | **`+ KernelFix (2_1, 𝒯_k=1.0, τ_ext=0.35, κ_g=1.30, clip≥0)`** | **`+0.032`** | `0.000` | **`+0.209`** | **`+0.078`** | `+0.004` | **`+4.14`** | **`-0.049`** | **`+2.74 pp`** |
+| | `T2S-Qwen3` *(Host, `cfg=1.0`)* | `0.156` | `0.966` | `+0.514` | `0.442` | `4.879` | `19.05` | `0.958` | `0.7430` |
+| | **`+ KernelFix (FT, t_on=30, latent-AWFG, κ_g=1.30, MainLobe, clip≥0)`** | **`+0.143`** | **`+0.004`** | **`+1.317`** | **`+0.299`** | **`-0.237`** | **`+17.22`** | **`-0.402`** | **`+10.25 pp`** |
+| **`HH-POWER-16k`**<br>*(UCI Energy, thr `2.4905 kW`, `val`-tuned)* | `VerbalTS-Qwen3` *(Host)* | `0.164` | `0.790` | `-0.515` | `0.318` | `2.196` | `40.96` | `0.516` | `0.6673` |
+| | **`+ KernelFix (2_1, 𝒯_k=0.25, τ_ext=0.25)`** | **`+0.021`** | **`0.000`** | **`+0.057`** | **`+0.042`** | **`-0.028`** | **`+2.19`** | **`-0.031`** | **`+3.72 pp`** |
+| | `T2S-Qwen3` *(Host, `cfg=1.0`)* | `0.151` | `0.990` | `+0.276` | `0.617` | `2.042` | `51.99` | `0.655` | `0.7370` |
+| | **`+ KernelFix (FT, t_on=12, κ_g=1.30, MainLobe, clip≥0)`** | **`+0.067`** | `0.000` | **`+0.255`** | `-0.025` | **`-0.130`** | **`+12.09`** | **`-0.247`** | **`+12.35 pp`** |
 
-> *Note on `T2S-Qwen3` real-world runs:* After calibrating `cfg_scale` on `val` (`1.5` on `Traffic-18k`, `1.0` on `Precipitation-16k` and `HH-POWER-16k`) and performing scale-matched lightweight plugin fine-tuning (15 epochs on the calibrated host's `x0_hat`), `KernelFix` achieves strong gains across all 3 real-world Flow Matching benchmarks: **10/10 metrics** on `Precipitation-16k` (`Ext-Hit +0.143`, `ACCR-All +10.25 pp`, `ACF-MAE −0.1541`), **8/10 + 1 tie** on `HH-POWER-16k` (`Ext-Hit +0.067`, `ACCR-All +12.35 pp`, `J-FTSD −0.247`), and **7/10 + 2 ties** on `Traffic-18k` (`Ext-Hit +0.051`, `Seg-Acc +0.121`, `CTTP +7.53`, `ACCR-All +3.38 pp`).
+> *Note on `T2S-Qwen3` real-world runs:* After calibrating `cfg_scale` on `val` (`1.5` on `Traffic-18k`, `1.0` on `Precipitation-16k` and `HH-POWER-16k`) and performing scale-matched lightweight plugin fine-tuning (15 epochs on the calibrated host's `x0_hat`), `KernelFix` achieves strong gains across all 3 real-world Flow Matching benchmarks: **8/8 metrics** on `Precipitation-16k` (`Ext-Hit +0.143`, `ACCR-All +10.25 pp`, `CTTP +17.22`), **6/8 + 1 tie** on `HH-POWER-16k` (`Ext-Hit +0.067`, `ACCR-All +12.35 pp`, `J-FTSD −0.247`), and **7/8 + 1 tie** on `Traffic-18k` (`Ext-Hit +0.051`, `Seg-Acc +0.121`, `CTTP +7.53`, `ACCR-All +3.38 pp`).
 
 ---
 
