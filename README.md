@@ -62,6 +62,15 @@ Compared to uniform synthetic benchmarks (e.g., `synth-m`, where attributes are 
 2. **Asymmetric & polarity-aware morphologies**: `sharp_impulse`, `skewed_surge`, `double_peaks`, `slow_fall_drop` (both positive peaks and negative sags);
 3. **Event-level ground truth**: per-sample `b_gt`, `r_gt`, `[ev_ts, ev_te]`, topology, polarity, and prominence for direct evaluation.
 
+### Dataset Matrix (Original Sources)
+
+| Dataset | Domain | Original Source | Size & Length | Extreme Threshold |
+| :--- | :--- | :--- | :---: | :---: |
+| **`Synth-EX`** | Synthetic | Constructed in this repository (`scripts/data/build_synthex.py`) | `20k`, `L=128` | `θ_ext = 1.80` |
+| **`Traffic-18k`** | Traffic | **Caltrans PeMS** (California Performance Measurement System) | `18k`, `L=128` | `0.097` |
+| **`Precipitation-16k`** | Hydrology | **Hourly Precipitation** meteorological records | `16k`, `L=128` | `2.0 mm/hr` |
+| **`HH-POWER-16k`** | Energy | **UCI Individual Household Electric Power Consumption** | `16k`, `L=128` | `2.4905 kW` |
+
 ---
 
 ## Main Results
