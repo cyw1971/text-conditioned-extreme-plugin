@@ -37,7 +37,7 @@
 
 ## Motivation: Why Text Conditioning Smooths Out Local Extremes
 
-On `Synth-EX test_extreme` (`N=1000`), native **T2S (Flow Matching)** retains only **`0.38×`** of ground-truth high-frequency energy (`f ≥ 2`), **`0.62×`** max slope, and **`39.8%`** threshold-exceeding sequences (`VerbalTS`: `0.69×` / `44.1%`). With polarity-consistent main-lobe projection, **SpecEX** lifts `θ_ext` exceedance to **`72.1%`** (`VerbalTS`) and **`78.9%`** (`T2S`, mean peak `2.65` vs. GT `2.68`).
+On `Synth-EX test_extreme` (`N=1000`), frozen **Host** generators suffer severe high-frequency (`f ≥ 2`) energy collapse (**`0.52×`** of GT on `T2S-Qwen3`, **`0.59×`** on `VerbalTS-Qwen3`, with `θ_ext` exceedance at only `39.8%` and `44.1%`). Final **SpecEX** restores high-frequency energy to **`0.97×`** (`VerbalTS + MainLobe + AWFG`) and **`1.49×`** (`T2S + fb_1.0`), lifting `θ_ext` exceedance to **`72.1%`** and **`78.9%`** (mean peak `2.65` vs. GT `2.68`).
 
 ![Introduction spike-smoothing evidence](docs/assets/fig1_spike_smoothing.png)
 
