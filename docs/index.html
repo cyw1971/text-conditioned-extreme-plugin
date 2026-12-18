@@ -210,7 +210,7 @@
     <section>
       <h2>Overview &amp; Motivation</h2>
       <p>
-        Global continuous text conditioning causes frozen time-series generators to smooth out sharp local spikes and collapse high-frequency energy. On <code>Synth-EX test_extreme</code> (<code>N=1000</code>), frozen hosts retain only <strong>0.52×</strong> (<code>T2S-Qwen3</code>) and <strong>0.59×</strong> (<code>VerbalTS-Qwen3</code>) of ground-truth high-frequency energy (<code>f ≥ 2</code>), with <code>θ_ext</code> exceedance at only <strong>39.8%</strong> and <strong>44.1%</strong>. <strong>SpecEX</strong> restores high-frequency energy to <strong>0.97×</strong> (<code>VerbalTS-Qwen3</code>) and <strong>1.00×</strong> (<code>T2S-Qwen3</code>), lifting <code>θ_ext</code> exceedance to <strong>72.1%</strong> and <strong>78.9%</strong> (mean peak <strong>2.65</strong> vs. GT <strong>2.68</strong>).
+        Global continuous text conditioning causes frozen time-series generators to smooth out sharp local spikes and collapse mid-to-high frequency energy. On <code>Synth-EX test_extreme</code> (<code>N=1000</code>), frozen hosts retain only <strong>0.52×</strong> (<code>T2S-Qwen3</code>) and <strong>0.59×</strong> (<code>VerbalTS-Qwen3</code>) of ground-truth mid-to-high frequency energy (<code>f ≥ 2</code>), with <code>θ_ext</code> exceedance at only <strong>39.8%</strong> and <strong>44.1%</strong>. <strong>SpecEX</strong> restores mid-to-high frequency energy to <strong>0.97×</strong> (<code>VerbalTS-Qwen3</code>) and <strong>1.00×</strong> (<code>T2S-Qwen3</code>), lifting <code>θ_ext</code> exceedance to <strong>72.1%</strong> and <strong>78.9%</strong> (mean peak <strong>2.65</strong> vs. GT <strong>2.68</strong>).
       </p>
       <div class="figure">
         <img src="assets/fig1_spike_smoothing.png" alt="Spike smoothing evidence in text-conditioned time-series generation" />
@@ -220,7 +220,7 @@
 
     <section>
       <h2>Method</h2>
-      <p>SpecEX operates on clean endpoint estimates <code>x̂₀</code> inside a frozen Diffusion or Flow Matching sampler, separating low-frequency trend from high-frequency extreme-event control.</p>
+      <p>SpecEX operates on clean endpoint estimates <code>x̂₀</code> inside a frozen Diffusion or Flow Matching sampler, separating low-frequency trend from mid-to-high frequency extreme-event control.</p>
       <div class="grid-3">
         <div class="card">
           <div class="tag">Component 1</div>

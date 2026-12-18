@@ -37,7 +37,7 @@
 
 ## Motivation: Why Text Conditioning Smooths Out Local Extremes
 
-On `Synth-EX test_extreme` (`N=1000`), frozen **Host** generators suffer severe high-frequency (`f ≥ 2`) energy collapse (**`0.52×`** of GT on `T2S-Qwen3`, **`0.59×`** on `VerbalTS-Qwen3`, with `θ_ext` exceedance at only `39.8%` and `44.1%`). **SpecEX** restores high-frequency energy to **`0.97×`** (`VerbalTS-Qwen3`) and **`1.00×`** (`T2S-Qwen3`), lifting `θ_ext` exceedance to **`72.1%`** and **`78.9%`** (mean peak `2.65` vs. GT `2.68`).
+On `Synth-EX test_extreme` (`N=1000`), frozen **Host** generators suffer severe mid-to-high frequency (`f ≥ 2`) energy collapse (**`0.52×`** of GT on `T2S-Qwen3`, **`0.59×`** on `VerbalTS-Qwen3`, with `θ_ext` exceedance at only `39.8%` and `44.1%`). **SpecEX** restores mid-to-high frequency energy to **`0.97×`** (`VerbalTS-Qwen3`) and **`1.00×`** (`T2S-Qwen3`), lifting `θ_ext` exceedance to **`72.1%`** and **`78.9%`** (mean peak `2.65` vs. GT `2.68`).
 
 ![Introduction spike-smoothing evidence](docs/assets/fig1_spike_smoothing.png)
 
@@ -52,7 +52,7 @@ Following **Extrinsic Fidelity** and **Joint Alignment** evaluation (`ConTSG-Ben
 
 | Evaluation Axis | STFT / Time Counterpart | Question Answered | Core Metrics |
 | :--- | :--- | :--- | :--- |
-| **Axis I · Extrinsic Fidelity** *(Mutable)* | High-freq `f ≥ 2` & event window `m_time` | Were requested events faithfully realized in threshold, severity gap, timing, and peak height? | `Ext-Hit ↑`, `Sub-Comp ↑`, `ΔSev ↑`, `Seg-Acc ↑`, `Amp-MAE ↓` |
+| **Axis I · Extrinsic Fidelity** *(Mutable)* | Mid-to-high freq `f ≥ 2` & event window `m_time` | Were requested events faithfully realized in threshold, severity gap, timing, and peak height? | `Ext-Hit ↑`, `Sub-Comp ↑`, `ΔSev ↑`, `Seg-Acc ↑`, `Amp-MAE ↓` |
 | **Axis II · Joint Alignment** *(Cross-Modal)* | Full series × full caption | Does the edited series remain globally consistent with the text description? | `CTTP ↑`, `J-FTSD ↓`, `ACCR-All ↑` |
 
 ### `Synth-EX` Benchmark
