@@ -1,0 +1,152 @@
+\section{Proofs}
+\label{app:proofs}
+This appendix collects complete proofs for \cref{lem:time_bandwidth,prop:phase_cancel,cor:attenuation,prop:prototype,prop:mainlobe}. Throughout, $P_{\le1}$ denotes the orthogonal projector onto the $f\le1$ signal subspace, and $\odot$ denotes elementwise multiplication.
+
+\subsection{Proof of \cref{lem:time_bandwidth}}
+For $g_\tau(t)=A\exp(-t^2/(2\tau^2))$, the continuous-time Fourier transform is
+\begin{equation}
+  \widehat{g}_\tau(\xi)
+  = \int_{\mathbb{R}} g_\tau(t)e^{-j2\pi \xi t}\,dt
+  = A\tau\sqrt{2\pi}\,e^{-2\pi^2\tau^2\xi^2}.
+\end{equation}
+Hence the spectral energy density is proportional to $e^{-4\pi^2\tau^2\xi^2}$. Measuring frequency in $N_{\mathrm{FFT}}$ bins, $f=\xi N_{\mathrm{FFT}}$, and applying Parseval's identity gives
+\begin{equation}
+  R_{\le f_c}(\tau)
+  = \frac{\int_{-f_c}^{f_c} e^{-4\pi^2\tau^2 f^2/N_{\mathrm{FFT}}^2}\,df}
+         {\int_{-\infty}^{\infty} e^{-4\pi^2\tau^2 f^2/N_{\mathrm{FFT}}^2}\,df}
+  = \operatorname{erf}\!\left(\frac{2\pi f_c\tau}{N_{\mathrm{FFT}}}\right).
+\end{equation}
+The error function is strictly increasing on $(0,\infty)$, and its argument is increasing in $\tau/N_{\mathrm{FFT}}$ and in $f_c$. Therefore the low-band energy fraction is strictly increasing in the width scale, and the complementary out-of-band fraction is strictly decreasing. The Poisson-summation aliases of a sampled localized Gaussian only add smaller-order ripples at this ratio and do not change the monotone dependence. A rectangular pulse gives the analogous $\operatorname{sinc}^2$ profile, whose sidelobes make the finite-$\tau$ curve non-monotone pointwise; the Gaussian envelope is used here to isolate the width--bandwidth trend without sidelobe oscillations.
+
+\subsection{Proof of \cref{prop:phase_cancel}}
+\textbf{Bayes optimality and STFT linearity.}
+For any predictor $g(x_t,c)$, the squared-error objective decomposes as
+\begin{equation}
+  \begin{aligned}
+    \mathbb{E}\|x_0-g(x_t,c)\|_2^2
+    ={}& \mathbb{E}\|x_0-\mathbb{E}[x_0\mid x_t,c]\|_2^2\\
+    &+ \mathbb{E}\|\mathbb{E}[x_0\mid x_t,c]-g(x_t,c)\|_2^2,
+  \end{aligned}
+\end{equation}
+so the minimizer is $g^*(x_t,c)=\mathbb{E}[x_0\mid x_t,c]$. Since $\mathcal{S}$ is linear, $\mathcal{S}(g^*)=\mathbb{E}[\mathcal{S}(x_0)\mid x_t,c]$.
+
+\textbf{Finite-window timing residual.}
+Write the STFT at frame $m$ as
+\begin{equation}
+  \mathcal{S}_f(x;m)=\int x(t)\,w(t-mH)\,e^{-j2\pi f t/N_{\mathrm{FFT}}}\,dt.
+\end{equation}
+For the shifted event $x_\delta(t)=x_0(t-\delta)$ and a change of variables $u=t-\delta$,
+\begin{equation}
+  \begin{aligned}
+    \mathcal{S}_f(x_\delta;m)
+    ={}& e^{-j2\pi f\delta/N_{\mathrm{FFT}}}\\
+    &\times \int x_0(u)\,w(u+\delta-mH)\\
+    &\qquad\times e^{-j2\pi f u/N_{\mathrm{FFT}}}\,du.
+  \end{aligned}
+\end{equation}
+Let $A(\delta)$ denote the integral on the right, so that $\mathcal{S}_f(x_\delta;m)=e^{-j2\pi f\delta/N_{\mathrm{FFT}}}A(\delta)$ and $A(0)=\mathcal{S}_f(x_0;m)$. Because $w$ is $L_w$-Lipschitz,
+\begin{equation}
+  \begin{aligned}
+    |A(\delta)-A(0)|
+    &\le \int |x_0(u)|\,|w(u+\delta-mH)\\
+    &\qquad\qquad - w(u-mH)|\,du\\
+    &\le L_w|\delta|\,\|x_0\|_1.
+  \end{aligned}
+\end{equation}
+Taking the conditional expectation over $\delta\sim\mathcal{N}(0,\sigma_t^2)$ and using the triangle inequality,
+\begin{equation}
+  \begin{aligned}
+    &\Big|\mathbb{E}[\mathcal{S}_f(x_\delta;m)\mid x_t,c]\\
+    &\quad - \underbrace{\mathbb{E}\!\left[e^{-j2\pi f\delta/N_{\mathrm{FFT}}}\right]}_{e^{-\frac12(2\pi f\sigma_t/N_{\mathrm{FFT}})^2}}
+      \mathcal{S}_f(x_0;m)\Big|
+    \le L_w\|x_0\|_1\mathbb{E}|\delta|.
+  \end{aligned}
+\end{equation}
+For $\delta\sim\mathcal{N}(0,\sigma_t^2)$, $\mathbb{E}|\delta|=\sigma_t\sqrt{2/\pi}$, which yields the stated residual. For the periodic Hann window $w(t)=\frac12(1-\cos(2\pi t/N_{\mathrm{FFT}}))$, $\max_t|w'(t)|=\pi/N_{\mathrm{FFT}}$, so $L_w=\pi/N_{\mathrm{FFT}}$. Thus the residual relative to the leading term is of order $\sigma_t/N_{\mathrm{FFT}}$ (up to the finite L1 mass of the event), and it vanishes when both the event support and the timing uncertainty are small relative to the window. The first term is the Gaussian characteristic function of the timing distribution and has modulus
+$\exp(-\frac12(2\pi f\sigma_t/N_{\mathrm{FFT}})^2)$.
+This proves the two displayed bounds.
+
+\subsection{Proof of \cref{cor:attenuation}}
+Substituting $N_{\mathrm{FFT}}=32$ and $\sigma_t=1$ into
+$\alpha_f=\exp(-\frac12(2\pi f/32)^2)$ yields
+\begin{equation}
+  \begin{aligned}
+    &\alpha_1\approx 0.9809,\quad
+    \alpha_2\approx 0.9258,\\
+    &\alpha_4\approx 0.7346,\quad
+    \alpha_8\approx 0.2912.
+  \end{aligned}
+\end{equation}
+Dividing each by $\alpha_1$ gives $1.000$, $0.944$, $0.749$, and $0.297$ for $f=1,2,4,8$, respectively. Since the exponent is quadratic in $f$, the leading attenuation grows exponentially with the frequency bin; a factor of two in $f$ quadruples the exponent. The finite-window residual in \cref{prop:phase_cancel} is additive and bounded by $L_w\|x_0\|_1\sqrt{2/\pi}\sigma_t$, which is the term that must be controlled by choosing an event width and window length with $\sigma_t\ll N_{\mathrm{FFT}}$.
+
+\subsection{Proof of \cref{prop:prototype}}
+By linearity of $\mathcal{S}^{-1}$,
+\begin{equation}
+  \mathcal{S}^{-1}\!\left(0,\sum_k w_kP_k\right)
+  = \sum_k w_k\,\mathcal{S}^{-1}(0,P_k)
+  = \sum_k w_k g_k.
+\end{equation}
+For any $t$,
+\begin{equation}
+  \begin{aligned}
+    \left|\sum_k w_k g_k(t)\right|
+    &\le \sum_k w_k |g_k(t)|\\
+    &\le \sum_k w_k \max_t|g_k(t)|
+    = \sum_k w_k.
+  \end{aligned}
+\end{equation}
+Taking the maximum over $t$ gives the norm bound. If $\sum_k w_k=1$, equality in the first inequality requires all nonzero terms to have the same complex phase at a common peak time; for real waveforms this means the same sign, and equality in the second inequality requires each active kernel to attain its maximum at that time. If two active kernels peak at different times, or peak with opposite signs, at least one inequality is strict. Thus a nonnegative convex mixture without post-mix renormalization has peak at most one and generally strictly less than one. Because Step~3 rescales the rotated mixture by $a_s\mathrm{act}_s/\max|\mathcal{S}^{-1}(0,P_{\mathrm{rot},s})|$, it restores exactly the requested peak scale. This proves the stated peak-deficit and renormalization claims.
+
+\subsection{Proof of \cref{prop:mainlobe}}
+\textbf{Projection and uniqueness.}
+The diagonal sign map $T_{\boldsymbol\sigma}(u)=\boldsymbol\sigma\odot u$ is an orthogonal isometry, and
+\begin{equation}
+  K_{\boldsymbol\sigma}=T_{\boldsymbol\sigma}^{-1}(\mathbb{R}_+^L),
+  \qquad
+  \mathcal{P}^+_{\boldsymbol\sigma}(u)
+  =T_{\boldsymbol\sigma}^{-1}\big((T_{\boldsymbol\sigma}u)_+\big).
+\end{equation}
+It therefore suffices to check the claim for $\boldsymbol\sigma=\mathbf{1}$ and the nonnegative orthant $\mathbb{R}_+^L$. For $z\in\mathbb{R}^L$ and any $x\in\mathbb{R}_+^L$,
+\begin{equation}
+  \langle z-z_+,\,x-z_+\rangle
+  = \langle z_-,\,x\rangle-\langle z_-,\,z_+\rangle
+  = \langle z_-,\,x\rangle\le 0,
+\end{equation}
+because $z_-\le 0$ coordinatewise, $x\ge0$, and $z_-\odot z_+=0$. Thus $z_+$ satisfies the variational inequality characterizing the metric projection onto the closed convex cone $\mathbb{R}_+^L$. Projection onto a closed convex set in a Hilbert space is unique (strict convexity of the squared distance), proving existence and uniqueness; the variational inequality also gives idempotence and $z_+=z$ for $z\ge0$. Rotating back by the isometry proves the claims for every sign pattern.
+
+\textbf{Non-expansiveness.}
+Let $P=\mathcal{P}^+_{\boldsymbol\sigma}$. The variational inequality for orthogonal projection onto a closed convex set says, for all $k\in K_{\boldsymbol\sigma}$,
+\begin{equation}
+  \langle u-P(u),\,k-P(u)\rangle\le0.
+\end{equation}
+Using $k=P(v)$ in the inequality for $u$ with $k=P(u)$ in the inequality for $v$, then adding, gives
+\begin{equation}
+  \langle u-v-(P(u)-P(v)),\,P(v)-P(u)\rangle\le0.
+\end{equation}
+With $a=P(u)-P(v)$, this is $-\langle u-v,a\rangle+\|a\|_2^2\le0$, hence
+\begin{equation}
+  \begin{aligned}
+    \|P(u)-P(v)\|_2^2
+    &\le \langle u-v,\,P(u)-P(v)\rangle\\
+    &\le \|u-v\|_2\|P(u)-P(v)\|_2,
+  \end{aligned}
+\end{equation}
+which yields $\|P(u)-P(v)\|_2\le\|u-v\|_2$.
+
+\textbf{Leakage bound.}
+Write $r'=T_{\boldsymbol\sigma}r$. Since $P(r)=T_{\boldsymbol\sigma}^{-1}(r'_+)$, the removed part is
+\begin{equation}
+  \begin{aligned}
+    \Delta^-:=r-P(r)
+    &=T_{\boldsymbol\sigma}^{-1}(r'-r'_+)\\
+    &=T_{\boldsymbol\sigma}^{-1}(r'_-),
+    \qquad P(r)-r=-\Delta^-.
+  \end{aligned}
+\end{equation}
+Applying the orthogonal low-band projector $P_{\le1}$ and using $\|P_{\le1}\|_2\le1$ gives
+\begin{equation}
+  \|P_{\le1}(P(r)-r)\|_2
+  =\|P_{\le1}\Delta^-\|_2
+  \le\|\Delta^-\|_2.
+\end{equation}
+If $r\in K_{\boldsymbol\sigma}$, then $r'=r'_+$ and $\Delta^-=0$, so the projection fixes $r$ and the projection-induced leakage vanishes. Combined with leaving the $f\le 1$ synthesis coefficients $S_{\mathrm{bg}}$ unchanged before projection, this establishes the a priori leakage bound used in \cref{sec:prelim} and \cref{sec:injector}.

@@ -54,16 +54,16 @@ def main() -> None:
     caps = [str(c) for c in np.load(DATA / "test_extreme_text_caps.npy", allow_pickle=True)]
 
     arms = {
-        "GT (Synth-EX)": gt,
-        "VerbalTS (V0)": np.load(ROOT / "outputs/verbalts_qwen_host/gen_test_extreme.npy"),
-        "T2S (V0)": np.load(ROOT / "outputs/t2s_qwen_host/gen_test_extreme.npy"),
+        "GT": gt,
+        "VerbalTS": np.load(ROOT / "outputs/verbalts_qwen_host/gen_test_extreme.npy"),
+        "T2S": np.load(ROOT / "outputs/t2s_qwen_host/gen_test_extreme.npy"),
         "VerbalTS + SpecEX": np.load(ROOT / "outputs/mainlobe_all_splits/verbalts/gen_test_extreme_mainlobe_1.0.npy"),
         "T2S + SpecEX": np.load(ROOT / "outputs/mainlobe_all_splits/t2s/gen_test_extreme_mainlobe_1.0.npy"),
     }
 
     stats_all = {k: compute_stats(v, b_gt) for k, v in arms.items()}
-    gt_slope = stats_all["GT (Synth-EX)"]["mean_max_slope"]
-    gt_hf = stats_all["GT (Synth-EX)"]["mean_hf_energy_ratio"]
+    gt_slope = stats_all["GT"]["mean_max_slope"]
+    gt_hf = stats_all["GT"]["mean_hf_energy_ratio"]
 
     summary = {}
     for k, s in stats_all.items():
@@ -81,8 +81,8 @@ def main() -> None:
     # Pick 1 clean, high-correlation rescue case per topology (4 curve panels total)
     from synthex.generator import TOPO_SHARP, TOPO_SKEWED, TOPO_SLOW_FALL  # noqa: E402
     gt_res_max = np.abs(gt - b_gt).max(axis=1)
-    v_res_max = np.abs(arms["VerbalTS (V0)"] - b_gt).max(axis=1)
-    t_res_max = np.abs(arms["T2S (V0)"] - b_gt).max(axis=1)
+    v_res_max = np.abs(arms["VerbalTS"] - b_gt).max(axis=1)
+    t_res_max = np.abs(arms["T2S"] - b_gt).max(axis=1)
     p_arr = arms["VerbalTS + SpecEX"]
     p_res_max = np.abs(p_arr - b_gt).max(axis=1)
     corrs_p = np.array([float(np.corrcoef(gt[i], p_arr[i])[0, 1]) for i in range(len(gt))])
@@ -100,9 +100,9 @@ def main() -> None:
     fig.patch.set_facecolor("white")
     t = np.arange(128)
     cols = {
-        "GT (Synth-EX)": "#111827",
-        "VerbalTS (V0)": "#2563eb",
-        "T2S (V0)": "#7c3aed",
+        "GT": "#111827",
+        "VerbalTS": "#2563eb",
+        "T2S": "#7c3aed",
         "VerbalTS + SpecEX": "#dc2626",
     }
 
@@ -122,9 +122,9 @@ def main() -> None:
         idx = int(np.argmax(np.where(good, gap, -1e9)))
         used.add(idx)
 
-        for name in ("GT (Synth-EX)", "VerbalTS (V0)", "T2S (V0)", "VerbalTS + SpecEX"):
-            ls = "-" if name in ("GT (Synth-EX)", "VerbalTS + SpecEX") else "--"
-            lw = 2.1 if name == "GT (Synth-EX)" else (1.8 if "SpecEX" in name else 1.35)
+        for name in ("GT", "VerbalTS", "T2S", "VerbalTS + SpecEX"):
+            ls = "-" if name in ("GT", "VerbalTS + SpecEX") else "--"
+            lw = 2.1 if name == "GT" else (1.8 if "SpecEX" in name else 1.35)
             ax.plot(t, arms[name][idx], color=cols[name], ls=ls, lw=lw, label=name, alpha=0.92)
         ax.set_title(f"{title} (Case #{idx})", fontsize=10.5, fontweight="bold")
         ax.set_xlabel("Time Step", fontsize=9)
@@ -135,7 +135,7 @@ def main() -> None:
         if ax is axes[0, 0]:
             ax.legend(fontsize=8.2, loc="best", frameon=True, framealpha=0.9)
 
-    fig.suptitle("Why Global Continuous Conditioning Smooths Out Local Extremes (Synth-EX test_extreme)", fontsize=12.5, fontweight="bold")
+    fig.suptitle("Why Global Continuous Conditioning Smooths Out Local Extremes", fontsize=12.5, fontweight="bold")
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     out_png = OUT / "fig1_spike_smoothing.png"
     fig.savefig(out_png, dpi=180)

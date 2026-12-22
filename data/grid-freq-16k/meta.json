@@ -1,0 +1,34 @@
+{
+  "name": "Grid-Freq-16k",
+  "source": "Zenodo 21461024 (frequency_london.csv, 50 Hz GB power grid frequency deviation, 2-min cadence)",
+  "bipolar": true,
+  "mu": 0.0002591404190752655,
+  "sd": 0.07427684379911423,
+  "raw_threshold": 0.15,
+  "seq_len": 128,
+  "assumption_3_1": {
+    "f>=2_peak_share": 0.7636030912399292,
+    "drop_below_wo_f>=2": 0.95,
+    "flat_all_above": 0.0
+  },
+  "splits": {
+    "train": {
+      "n": 16000,
+      "extreme_rate": 0.6,
+      "pos_events": 8213,
+      "neg_events": 8414
+    },
+    "val": {
+      "n": 1500,
+      "extreme_rate": 0.6,
+      "pos_events": 875,
+      "neg_events": 761
+    },
+    "test": {
+      "n": 1000,
+      "extreme_rate": 0.6,
+      "pos_events": 575,
+      "neg_events": 476
+    }
+  }
+}

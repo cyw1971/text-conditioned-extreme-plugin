@@ -1,0 +1,110 @@
+%%%%%%%% ICML 2027 SUBMISSION — SpecEX %%%%%%%%%%%%%%%%%
+\documentclass{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{placeins}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Blind review version
+\usepackage{icml2027}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{definition}{Definition}{Definitions}
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{remark}{Remark}{Remarks}
+\Crefname{theorem}{Theorem}{Theorems}
+\Crefname{proposition}{Proposition}{Propositions}
+\Crefname{lemma}{Lemma}{Lemmas}
+\Crefname{corollary}{Corollary}{Corollaries}
+\Crefname{definition}{Definition}{Definitions}
+\Crefname{assumption}{Assumption}{Assumptions}
+\Crefname{remark}{Remark}{Remarks}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.75}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setlength{\textfloatsep}{6pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{6pt plus 1pt minus 1pt}
+\setlength{\floatsep}{5pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{5pt plus 1pt minus 1pt}
+\setlength{\intextsep}{5pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{3pt plus 1pt minus 1pt}
+\setlength{\belowcaptionskip}{0pt}
+\raggedbottom
+
+\icmltitlerunning{Why Do Text-Conditioned Generators Flatten Localized Extremes? Spectral Extreme-Event Enhancement}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Why Do Text-Conditioned Generators Flatten Localized Extremes? \\
+    Spectral Extreme-Event Enhancement for Time-Series Generation}
+
+  \icmlsetsymbol{equal}{*}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{anon}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{anon}{Anonymous Institution}
+  \icmlcorrespondingauthor{Anonymous Author}{anon@example.com}
+
+  \icmlkeywords{Time Series Generation, Extreme Events, Diffusion Models, Flow Matching, STFT, Spectral Control}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Text-conditioned time-series generation is critical in domains such as traffic, hydrology, and energy, where sequences combine global trends with sudden local events. Generative models must faithfully synthesize both non-extreme local morphologies and extreme-inducing events without distorting the global background. First, although frozen Diffusion and Flow Matching hosts capture coarse shapes, $L_2$ averaging over timing variations and spectral bias prevent them from synthesizing sharp extremes or separating extreme from non-extreme regimes. Second, non-spectral edits couple local peaks with global trends; because host collapse selectively hits mid-to-high frequencies ($f \ge 2$) while leaving $f \le 1$ intact, intervening solely on $f \ge 2$ while letting the frozen host co-adapt $f \le 1$ in closed loop restores sharp extremes without distorting the background. To address these challenges, we introduce the \textbf{SynthExt} benchmark alongside the \textbf{TCEP-Bench} protocol. We propose \textbf{SpecEX}, a plug-and-play spectral control framework that modulates $f \ge 2$ via semantic intent grounding, phase-aligned prototype composition, bounded-leakage unipolar projection, and adaptive closed-loop write-back. Across SynthExt and four real-world benchmarks, SpecEX consistently improves global text--series alignment, event-window extreme fidelity, and downstream anomaly detection under scarce real anomalies.
+\end{abstract}
+
+\input{sections/01_intro}
+\input{sections/02_related}
+\input{sections/03_prelim_problem}
+\input{sections/04_method}
+\input{sections/05_experiments}
+\input{sections/06_conclusion}
+\clearpage
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+
+\newpage
+\appendix
+\onecolumn
+\input{sections/07_appendix_cases}
+\input{sections/08_auxiliary}
+\input{sections/08_proofs}
+
+\end{document}

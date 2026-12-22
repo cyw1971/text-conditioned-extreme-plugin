@@ -1,0 +1,101 @@
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.94\textwidth]{../docs/assets/fig_overview_closed_loop.png}
+  \caption{Closed-loop spectral intervention overview of \textbf{SpecEX} across frozen Diffusion (VerbalTS) and Flow Matching (T2S) hosts.}
+  \label{fig:overview}
+\end{figure*}
+
+\section{Methodology: The SpecEX Framework}
+\label{sec:method}
+
+\cref{fig:overview} illustrates the closed-loop SpecEX pipeline. During active sampling steps $t \le t_{\mathrm{on}}$, SpecEX extracts the host clean estimate $\hat{x}_0$, predicts coarse regional intent via LSIH, edits solely $f \ge 2$ via a lightweight 2D complex-affine injector $\Pi_\psi$ built on polarity-matched prototype kernels, and feeds the edited estimate back into the host sampler through an Adaptive Write-Back Gate (AWFG) that freezes only the stabilized event band.
+
+\subsection{Learnable Semantic Intent Head (LSIH)}
+\label{sec:lsih}
+To replace brittle rule-based text parsing, LSIH uses under $40\mathrm{K}$ parameters to project frozen text tokens $E_c$ to $d_{\mathrm{model}}=64$ and apply multi-head cross-attention with $S=3$ learnable regional queries. It employs $S=3$ tapered soft frame masks $M_{\mathrm{seg},s} \in [0,1]^{33}$ as a coarse linguistic prior matching early, middle, and late timing cues. For each region $s \in \{1,2,3\}$, it predicts activity $p_{\mathrm{act}, s} = \sigma(z_{\mathrm{act}, s})$, three-class severity regime $p_{\mathrm{reg}, s} = \mathrm{softmax}(z_{\mathrm{reg}, s}) \in \Delta^2$ spanning none, sub-threshold, and extreme events, together with polarity $p_{\mathrm{pol}, s} = \sigma(z_{\mathrm{pol}, s})$. Hard-thresholded activation ($\mathrm{act}_s = \mathbb{I}[p_{\mathrm{act}, s} > 0.35] \cdot p_{\mathrm{act}, s}$) prevents spurious edits on inactive regions and yields the spatial mask $M_{\mathrm{spec}} \in [0,1]^{15 \times 33}$, while continuous temporal placement is handled by $\Pi_\psi$ below.
+
+\subsection{Polarity-Consistent k-Shape $\to$ STFT Prototype Bank}
+\label{sec:kernels}
+We construct an offline complex prototype bank $\{P_k\}_{k=1}^K$ in $f \in [2, 16]$ ($w_{\mathrm{loc}} = 9$ frames) by clustering transient residuals with k-Shape~\cite{kshape} and transforming cluster centroids via normalized COLA-STFT. Given per-region kernel weights $w_{s,k}$ and continuous sub-frame offset $\delta t_s$ predicted by $\Pi_\psi$, each prototype spectrum is synthesized in three steps:
+\begin{enumerate}
+  \item \textbf{Mix Kernels:} $P_{\mathrm{mix}, s} = \sum_{k=1}^K w_{s,k} P_k$, restricted to kernels matching the predicted polarity $\hat{\sigma}_s$ to avoid destructive cancellation;
+  \item \textbf{Sub-Frame Phase Shift:} $P_{\mathrm{rot}, s}(f, \tau) = P_{\mathrm{mix}, s}(f, \tau) \cdot \exp(-j 2\pi f\,\delta t_s / N_{\mathrm{FFT}})$, decoupling morphology from continuous temporal placement;
+  \item \textbf{Peak Renormalization:} $\tilde{P}_s = \frac{a_s \cdot \mathrm{act}_s}{\max |\mathcal{S}^{-1}(0, P_{\mathrm{rot}, s})|} P_{\mathrm{rot}, s}$, where $a_s$ is the target prominence, bounded in $[\theta_{\mathrm{vis}}, \theta_{\mathrm{ext}})$ for sub-threshold events and $a_s \ge \theta_{\mathrm{ext}}$ for extreme events.
+\end{enumerate}
+
+\begin{proposition}[Peak Deficit of Nonnegative Prototype Mixtures]
+\label[proposition]{prop:prototype}
+Let $g_k=\mathcal{S}^{-1}(0,P_k)$ be real-valued prototypes with $\|g_k\|_\infty=1$, and let $w_k\ge 0$. Then
+\begin{equation}
+  \begin{aligned}
+    \left\|\mathcal{S}^{-1}\!\left(0,\sum_{k=1}^{K} w_k P_k\right)\right\|_\infty
+    &= \left\|\sum_{k=1}^{K} w_k g_k\right\|_\infty\\
+    &\le \sum_{k=1}^{K} w_k \|g_k\|_\infty
+    = \sum_{k=1}^{K} w_k.
+  \end{aligned}
+\end{equation}
+If $\sum_k w_k=1$, equality holds only if all active kernels attain their unit peak at a common time with the same sign (or phase); kernels with different peak locations or polarities give a strict deficit.
+\end{proposition}
+
+Thus polar filtering removes the worst cancellation, but a convex softmax mixture still loses peak amplitude unless all kernels align; Step~3's renormalization is what restores the requested $a_s\cdot\mathrm{act}_s$ for both sub-threshold compliance and extreme reachability. Because truncating a transient spectrum to $f\ge2$ introduces Gibbs-like opposite-sign sidelobes, we also apply a polarity-consistent main-lobe projection $\mathcal{P}^+_{\boldsymbol\sigma}$ after inverse STFT inside active event windows, suppressing opposite-polarity ringing; its geometry is analyzed in \cref{sec:injector}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\linewidth]{../docs/assets/fig_injector_compact.pdf}
+  \caption{Compact structure of the lightweight $\Pi_\psi$ injector.}
+  \label{fig:arch}
+\end{figure}
+
+\subsection{2D Complex-Affine Spectral Injector ($\Pi_\psi$)}
+\label{sec:injector}
+As shown in \cref{fig:arch}, $\Pi_\psi$ normalizes $S_{\mathrm{ev}} = \mathcal{S}(\hat{x}_0)_{2:16,:}$ per frequency bin, concatenates low-frequency context $S_{\mathrm{bg}}$ with $M_{\mathrm{spec}}$, and processes the 2D tensor through $3$ interleaved blocks. Each block combines $5\times 3$ and $3\times 3$ 2D convolutions, step-conditioned AdaGN, and full-resolution $15\times 33$-to-text cross-attention. Three heads predict the bounded erasure gate $\rho(f,\tau) \in [0,1]$, kernel synthesis parameters $(w_{s,k}, \delta t_s, a_s)$ yielding $\tilde{P}$, and a zero-initialized complex residual $\delta_{\mathrm{res}}$:
+\begin{equation}
+  \begin{aligned}
+    Y_{\mathrm{ev}} &= \big(1 - M_{\mathrm{spec}} \odot \rho\big) \odot S_{\mathrm{ev}} + M_{\mathrm{spec}} \odot \big(\tilde{P} + \delta_{\mathrm{res}}\big), \\
+    \tilde{x}_0 &= x_{\mathrm{bg}} + \mathcal{P}^+_{\boldsymbol\sigma}\big(\mathcal{S}^{-1}(0, Y_{\mathrm{ev}})\big).
+  \end{aligned}
+\end{equation}
+Here $x_{\mathrm{bg}}=\mathcal{S}^{-1}(\mathcal{S}(\hat{x}_0)_{f\le1},0)$, and $\boldsymbol\sigma\in\{\pm1\}^L$ is the predicted polarity pattern (constant on each active region). The signed unipolar projection is defined coordinatewise by
+\begin{equation}
+  \mathcal{P}^+_{\boldsymbol\sigma}(u)
+  = \boldsymbol\sigma \odot \big(\boldsymbol\sigma \odot u\big)_+,
+  \qquad (z)_+ = \max(z,0),
+  \label{eq:mainlobe_def}
+\end{equation}
+and $K_{\boldsymbol\sigma}=\{u\in\mathbb{R}^L:\boldsymbol\sigma\odot u\ge 0\}$ is the closed convex cone of vectors whose polarity agrees with $\boldsymbol\sigma$.
+
+\begin{proposition}[Main-Lobe Projection: Geometry and Leakage Bound]
+\label[proposition]{prop:mainlobe}
+For every sign pattern $\boldsymbol\sigma\in\{\pm1\}^L$: (i) $\mathcal{P}^+_{\boldsymbol\sigma}$ is the orthogonal projection onto $K_{\boldsymbol\sigma}$, hence unique, idempotent, and exact on $K_{\boldsymbol\sigma}$; (ii) for all $u,v\in\mathbb{R}^L$, $\|\mathcal{P}^+_{\boldsymbol\sigma}(u)-\mathcal{P}^+_{\boldsymbol\sigma}(v)\|_2 \le \|u-v\|_2$; (iii) with $P_{\le1}$ the orthogonal projector onto the $f\le1$ signal subspace and $\Delta^-:=r-\mathcal{P}^+_{\boldsymbol\sigma}(r)$ the removed opposite-polarity part,
+\begin{equation}
+  \left\|P_{\le1}\!\left(\mathcal{P}^+_{\boldsymbol\sigma}(r)-r\right)\right\|_2
+  = \left\|P_{\le1}\Delta^-\right\|_2
+  \le \left\|\Delta^-\right\|_2.
+\end{equation}
+Leakage is zero whenever $r\in K_{\boldsymbol\sigma}$, and otherwise is bounded by the energy of the removed component.
+\end{proposition}
+
+This projection is 1-Lipschitz (non-expansive), preventing amplification of small perturbations in the edited transient. Its removed component $\Delta^-$ is the opposite-polarity ringing; removing it suppresses Gibbs sidelobes while introducing a low-frequency projection residual bounded a priori by $\|\Delta^-\|_2$. Combined with untouched $f\le 1$ synthesis coefficients, this yields a clean two-layer control structure whose empirical tightness is measured in \cref{fig:app_mech_val}(c).
+
+\subsection{Band-Decoupled Stabilization and Adaptive Write-Back (AWFG)}
+\label{sec:awfg}
+During late sampling steps $t \le t_{\mathrm{lock}}$, we freeze the stabilized event band $E_{\mathrm{ev}}^{(t)} = \mathrm{lock}_t \odot E_{\mathrm{prev}} + (1 - \mathrm{lock}_t) \odot E_{\mathrm{cur}}$, while keeping $S_{\mathrm{bg}}$ ($f \le 1$) governed by the frozen host's closed-loop endpoint $\hat{x}_0^{(t)}$. Finally, inspired by adaptive endpoint feedback in training-free editing~\cite{ast2027}, AWFG blends the host step with the effective step implied by $\tilde{x}_0^{(t)}$ using weight $\alpha_{\mathrm{fb}} \in (0, 1]$:
+\begin{equation}
+  \hat{\epsilon}_{\mathrm{eff}} = (1 - \alpha_{\mathrm{fb}})\hat{\epsilon}_\phi + \alpha_{\mathrm{fb}}\tilde{\epsilon}, \qquad
+  v_{\mathrm{eff}} = (1 - \alpha_{\mathrm{fb}})v_\phi + \alpha_{\mathrm{fb}}\tilde{v},
+\end{equation}
+where $\tilde{\epsilon} = (x_t - \sqrt{\bar{\alpha}_t}\tilde{x}_0)/\sqrt{1-\bar{\alpha}_t}$ (Diffusion) and
+\begin{equation}
+  \tilde{v} = \frac{\mathcal{E}(\tilde{x}_0^{(t)}) - z_t}{1 - \gamma_t}
+  \qquad\text{(Flow Matching)}.
+  \label{eq:awfg_flow}
+\end{equation}
+Here $\mathcal{E}$ is the frozen encoder mapping $\tilde{x}_0^{(t)}$ into the host latent space and $\gamma_t$ is the Flow Matching time, mirroring the data-space effective noise in the Diffusion branch.
+
+\subsection{Training Objective}
+\label{sec:loss}
+With the host parameters $\phi$ frozen, we train only the lightweight plug-in $\psi$ on cached host endpoint estimates $\hat{x}_0^{(t)}$ ($t \le t_{\mathrm{on}}$) by minimizing:
+\begin{equation}
+  \mathcal{L}(\psi) = \mathcal{L}_{\mathrm{ev}} + \lambda_{\mathrm{bg}}\mathcal{L}_{\mathrm{bg}} + \lambda_{\mathrm{int}}\big(\mathcal{L}_{\mathrm{LSIH}} + \mathcal{L}_{\mathrm{topo}}\big).
+\end{equation}
+Specifically, $\mathcal{L}_{\mathrm{ev}}$ supervises event-window waveform accuracy via $L_1$ and first-order temporal difference losses over the event mask $m$, extreme-peak prominence via $L_1$ error on $\max_{t \in m} |\tilde{x}_0 - b_{gt}|$, and $f \ge 2$ STFT complex and magnitude reconstruction. The background term $\mathcal{L}_{\mathrm{bg}} = \|(1-m) \odot (\tilde{x}_0 - \hat{x}_0)\|_2^2 / \|1-m\|_1$ penalizes unintended drift outside event windows. Finally, $\mathcal{L}_{\mathrm{LSIH}}$ combines cross-entropy supervision for regional activity, severity regime, and polarity, while $\mathcal{L}_{\mathrm{topo}}$ applies group cross-entropy to align prototype kernel weights with the target morphology; we set $\lambda_{\mathrm{bg}} = \lambda_{\mathrm{int}} = 0.5$.

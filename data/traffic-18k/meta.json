@@ -1,0 +1,34 @@
+{
+  "source": "Caltrans PeMS SF Bay Area traffic.csv (Time-Series-Library)",
+  "length": 128,
+  "raw_threshold": 0.097,
+  "target_ext_rate": 0.7,
+  "mu": 0.05258708447217941,
+  "sd": 0.05033998191356659,
+  "splits": {
+    "train": {
+      "n_samples": 18000,
+      "n_events": 33512,
+      "ext_seq_rate": 0.7,
+      "has_event_rate": 0.6948888888888889,
+      "raw_max_p50": 0.17599999904632568,
+      "raw_max_p95": 0.3874000012874603
+    },
+    "val": {
+      "n_samples": 1500,
+      "n_events": 2809,
+      "ext_seq_rate": 0.7,
+      "has_event_rate": 0.6953333333333334,
+      "raw_max_p50": 0.18469999730587006,
+      "raw_max_p95": 0.3897149860858917
+    },
+    "test": {
+      "n_samples": 1000,
+      "n_events": 1910,
+      "ext_seq_rate": 0.7,
+      "has_event_rate": 0.701,
+      "raw_max_p50": 0.19550000131130219,
+      "raw_max_p95": 0.4158250093460083
+    }
+  }
+}

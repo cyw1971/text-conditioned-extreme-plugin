@@ -42,7 +42,7 @@ def sample_t2s_precip_aligned(
     host, ae, plugin, pooled, qf_all, qm_all, device,
     t_on: int, gate_space: str, lam: float, k_scale: float,
     cfg_scale: float = 1.0, kappa_g: float = 1.3, tau_ext: float = 0.35,
-    t_ext: int = 2, t_sub: int = 1, temp_k: float = 0.5, steps: int = 50, seed: int = 0,
+    t_ext: int = 2, t_sub: int = 1, temp_k: float = 0.5, steps: int = 50, seed: int = 0, use_mainlobe: bool = True,
 ) -> tuple[np.ndarray, float]:
     torch.manual_seed(seed)
     rf = RectifiedFlow()
@@ -100,7 +100,8 @@ def sample_t2s_precip_aligned(
                         torch.cat([S_bg[:, :2, :].real, Y_ev.real], dim=1),
                         zero_edge_imag(torch.cat([S_bg[:, :2, :].imag, Y_ev.imag], dim=1)),
                     )
-                    x0_tilde = _mainlobe_proj(istft_1d(Y_full, win), x0_hat)
+                    x_istft = istft_1d(Y_full, win)
+                    x0_tilde = _mainlobe_proj(x_istft, x0_hat) if use_mainlobe else x_istft
                     E_prev = Y_ev
                     x_final = x0_tilde
 

@@ -1,0 +1,81 @@
+\section{Preliminaries and Problem Formulation}
+\label{sec:prelim}
+
+\subsection{COLA-STFT Spectral Decomposition}
+Let $x \in \mathbb{R}^L$ denote a univariate time series of length $L=128$. Using a periodic Hann window of length $N_{\mathrm{FFT}}=32$, hop size $H=4$, and centered reflection padding (\texttt{center=True}) satisfying the Constant Overlap-Add condition, the normalized one-sided STFT $\mathcal{S}: \mathbb{R}^L \to \mathbb{C}^{F \times T}$ maps $x$ to $F = 17$ frequency bins $f \in \{0, 1, \dots, 16\}$ and $T = 1 + L/H = 33$ frames:
+\begin{equation}
+  S = \mathcal{S}(x) \in \mathbb{C}^{17 \times 33}, \qquad x = \mathcal{S}^{-1}(S).
+\end{equation}
+Because $x$ is real-valued, the zero-frequency (DC, $f=0$) and Nyquist ($f=16$) bins have zero imaginary part. We partition the spectrum at cutoff $f_{\mathrm{cut}} = 1$ into:
+\begin{equation}
+  \begin{aligned}
+    S_{\mathrm{bg}} &= S_{0:1, :}, & S_{\mathrm{ev}} &= S_{2:16, :}, \\
+    x_{\mathrm{bg}} &= \mathcal{S}^{-1}(S_{\mathrm{bg}}, 0), & r_{\mathrm{ev}} &= \mathcal{S}^{-1}(0, S_{\mathrm{ev}}),
+  \end{aligned}
+\end{equation}
+so that $x = x_{\mathrm{bg}} + r_{\mathrm{ev}}$ by linearity of $\mathcal{S}^{-1}$. Here $x_{\mathrm{bg}}$ captures the DC offset ($f=0$) and slow trend/cycle ($f=1$, period $\ge 32$ steps), while $r_{\mathrm{ev}}$ isolates mid-to-high-frequency transient structure ($f \ge 2$).
+
+\subsection{Scale-Separated Local Morphology and Extreme Events}
+A central pitfall in extreme-aware time-series generation is conflating \emph{global level elevation} with \emph{localized extreme morphology}. Grounded in EVT clustering theory~\cite{leadbetter1983,ferro2003} and domain evidence across freeway traffic~\cite{zheng2011wavelet}, precipitation intermittency~\cite{covey2018intermittency,fowler2021shortduration}, and residential power spikes~\cite{anvari2022loaddynamics,e4gen}, we adopt the structural assumption formalized as \cref{assump:local_extreme} (Appendix~\ref{app:aux}) and validate it empirically in \cref{fig:diag_sep}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{../docs/assets/fig_scale_sep_bars.pdf}
+  \caption{Empirical verification of \cref{assump:local_extreme} ($N_{\mathrm{FFT}}=32, f_{\mathrm{cut}}=1$): \textbf{(a)} global backgrounds concentrate in $f \le 1$ ($98.0\%$), whereas local event waveforms are preserved in $f \ge 2$ ($r=0.984$); \textbf{(b)} across four real-world datasets, $f \ge 2$ drives $64.8\%\text{--}86.1\%$ of extreme peak height while flat all-above-$\theta_{\mathrm{ext}}$ sequences are rare ($0.0\%\text{--}4.9\%$).}
+  \label{fig:diag_sep}
+\end{figure}
+
+As shown in \cref{fig:diag_sep}, flat all-above-threshold sequences are negligible at $0.0\%\text{--}4.9\%$, whereas $f \ge 2$ contributes $64.8\%\text{--}86.1\%$ of extreme peak height and enables $41.7\%\text{--}95.0\%$ of peaks to cross $\theta_{\mathrm{ext}}$, reaching $76.4\%$ and $95.0\%$ on Grid-Freq. Meanwhile, $98.0\%$ of global background energy lies in $f \le 1$, and $f \ge 2$ alone preserves local event morphology at $r = 0.984$. Because host collapse selectively hits $f \ge 2$ while leaving $f \le 1$ intact (\cref{prop:phase_cancel}), SpecEX intervenes solely on the collapsed $f \ge 2$ band and leaves $f \le 1$ governed by the frozen host (\cref{sec:awfg})---improving high-frequency-dominated transients while preserving (and empirically lifting whenever a non-trivial $f \ge 2$ component is present) low-frequency-coupled extremes. Under \cref{assump:local_extreme}, \cref{fig:extreme_def} summarizes the scale-separated event model; formal event and severity definitions appear in Appendix~\ref{app:aux}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{../docs/assets/fig_extreme_definition.pdf}
+  \caption{Scale-separated extreme-event formulation: \textbf{(a)} decomposing an extreme series into its frozen low-frequency background $x_{\mathrm{bg}}$ ($f \le 1$) and edited transient morphology $r_{\mathrm{ev}}$ ($f \ge 2$) over full event support $[t_s, t_e]$; \textbf{(b)} distinguishing sub-threshold morphologies, true local extremes, and elevated flat baselines.}
+  \label{fig:extreme_def}
+\end{figure}
+
+Formally, a localized event is supported on $[t_s,t_e]$ with polarity $\sigma$, morphology $\kappa$, and peak prominence $a_e$. Its single-lobe half-cycle base duration satisfies $d_{\mathrm{ev}} \le N_{\mathrm{FFT}}/[2(f_{\mathrm{cut}}+1)] = 8$ steps at $N_{\mathrm{FFT}}=32$ (\cref{def:local_event}), corresponding to measured single-lobe HWHMs of $2.50$ steps (median) on SynthExt and $0.98\text{--}2.38$ steps (mean) across the four real-world benchmarks.\footnote{A wide quasi-DC plateau diagnostic places $96.7\%$ of its energy in $f\le1$ and lies in the wide-$\tau$ regime of \cref{lem:time_bandwidth}.} A Gaussian time--bandwidth calculation (\cref{lem:time_bandwidth}) shows that low-band energy increases monotonically with pulse width $\tau$, with $\tau \lesssim 2.4$ steps (HWHM $\lesssim 2.8$ steps) marking the transition where narrow transients retain strong $f \ge 2$ content ($51\%\text{--}86\%$ of peak height and $r=0.984$ shape correlation) while wide plateaus collapse into $f \le 1$. Severity is partitioned into none, sub-threshold, and extreme by thresholds $\theta_{\mathrm{vis}}<\theta_{\mathrm{ext}}$ (\cref{def:dual_threshold}). On SynthExt prominence is measured relative to $b_{gt}$; on real-world data flat physical thresholds are used (\cref{rem:physical}). The leading attenuation factors at $N_{\mathrm{FFT}}=32$ are summarized in \cref{cor:attenuation}.
+
+\subsection{Theoretical Origin of Mid-to-High-Frequency Collapse}
+\label{sec:theory_collapse}
+To ground the two bottlenecks identified in \cref{sec:intro}, we formalize how conditional averaging and spectral bias jointly degrade $f \ge 2$ local waveforms.
+
+\begin{proposition}[Bayes-Optimal Phase Cancellation under Timing Jitter]
+\label[proposition]{prop:phase_cancel}
+Let $w$ be the periodic Hann analysis window with Lipschitz constant $L_w=\pi/N_{\mathrm{FFT}}$, and let $\mathcal{S}$ be the associated STFT. For an $L_2$-trained frozen host, the Bayes-optimal clean-endpoint predictor is
+\begin{equation}
+  \begin{aligned}
+    \hat{x}_0^*(x_t,c) &= \mathbb{E}[x_0 \mid x_t, c],\\
+    \mathcal{S}(\hat{x}_0^*) &= \mathbb{E}[\mathcal{S}(x_0)\mid x_t,c],
+  \end{aligned}
+\end{equation}
+by linearity of $\mathcal{S}$. If, conditionally on $(x_t,c)$, a localized event is a random time shift $x_\delta(t)=x_0(t-\delta)$ with $\delta\sim\mathcal{N}(0,\sigma_t^2)$, then for every frame $m$ and frequency bin $f$,
+\begin{equation}
+  \begin{aligned}
+    &\left|\mathbb{E}[\mathcal{S}_f(x_\delta;m)\mid x_t,c]
+    - e^{-\frac12\left(\frac{2\pi f\sigma_t}{N_{\mathrm{FFT}}}\right)^2}
+    \mathcal{S}_f(x_0;m)\right|\\
+    &\hspace{1.2em}\le\; L_w\,\|x_0\|_1\,\mathbb{E}|\delta|,\\
+    &\left|\mathbb{E}[\mathcal{S}_f(x_\delta)\mid x_t,c]\right|\\
+    &\quad\le |\mathcal{S}_f(x_0;m)|\,e^{-\frac12\left(\frac{2\pi f\sigma_t}{N_{\mathrm{FFT}}}\right)^2}
+    + L_w\,\|x_0\|_1\sqrt{\frac{2}{\pi}}\,\sigma_t.
+  \end{aligned}
+\end{equation}
+\end{proposition}
+
+The first term is the Gaussian characteristic-function attenuation; the second bounds the finite-window residual ignored by a direct Fourier-shift argument. With periodic Hann, the residual scales as $L_w\|x_0\|_1\sigma_t$ and vanishes relative to the leading term when the event support and jitter are small compared with $N_{\mathrm{FFT}}$.
+
+At $N_{\mathrm{FFT}}=32$ and $\sigma_t=1$ step, the leading factors are $\alpha_1=0.981$, $\alpha_2=0.926$, $\alpha_4=0.735$, and $\alpha_8=0.291$ (\cref{cor:attenuation}): $f=1$ retains $98.1\%$ of its amplitude, whereas $f=2,4,8$ retain $92.6\%,73.5\%$, and $29.1\%$. Directly sampling frozen VerbalTS $16$ times per extreme prompt confirms substantial host timing dispersion (median local $\hat{\sigma}_t = 5.50$ steps), driving conditional-mean phase coherence from $0.919$ at $f=1$ down to $0.451, 0.365$, and $0.329$ at $f=2,4,8$ (\cref{fig:app_mech_val}a).
+
+Compounding this objective-level cancellation, \textbf{spectral bias} in neural networks~\cite{rahaman2019spectral} and diffusion learning dynamics~\cite{wang2025spectralbiasdiffusion} causes gradient-based training to prioritize low-frequency modes while underfitting sparse high-frequency components. Together, both mechanisms explain why frozen hosts preserve $f\le1$ trends yet collapse in $f\ge2$.
+
+\subsection{Frozen-Host Intervention Problem}
+Given a frozen generator $\mathcal{G}_\phi$ using Diffusion or Flow Matching conditioned on text embeddings $E_c \in \mathbb{R}^{L_c \times d_{\mathrm{txt}}}$, each sampling step $t$ induces a clean endpoint estimate $\hat{x}_0^{(t)} \in \mathbb{R}^L$:
+\begin{equation}
+  \begin{aligned}
+    \hat{x}_0^{(t)} &= \frac{x_t - \sqrt{1-\bar{\alpha}_t}\,\hat{\epsilon}_\phi(x_t, t, c)}{\sqrt{\bar{\alpha}_t}} && \text{(Diffusion)}, \\
+    \hat{z}_1^{(t)} &= z_t + (1 - \gamma_t)\,v_\phi(z_t, \gamma_t, c) && \text{(Flow)},\\
+    \hat{x}_0^{(t)} &= \mathcal{D}(\hat{z}_1^{(t)}) && \text{(Flow)},
+  \end{aligned}
+\end{equation}
+where $z_t$ is the latent state and $\gamma_t\in[0,1]$ is the Flow Matching time. We learn a lightweight plug-in $\mathcal{T}_\psi(\hat{x}_0^{(t)}, t, E_c)$ ($\psi \ll \phi$, $\phi$ frozen) for $t \le t_{\mathrm{on}}$. Let $x_{\mathrm{bg}}^{(t)}=\mathcal{S}^{-1}(\mathcal{S}(\hat{x}_0^{(t)})_{f\le1},0)$ and $r_{\mathrm{ev}}^{(t)}=\mathcal{S}^{-1}(0,Y_{\mathrm{ev}}^{(t)})$. In the \emph{linear synthesis layer} $\bar{x}_0^{(t)}=x_{\mathrm{bg}}^{(t)}+r_{\mathrm{ev}}^{(t)}$, the $f\le 1$ synthesis coefficients are left untouched; because the redundant COLA-STFT frame is not an orthogonal basis, resynthesis from masked $Y_{\mathrm{ev}}^{(t)}$ introduces only minor cross-band overlap (empirically $r_{f\le1}^{\mathrm{lin}}=0.993$ on SynthExt). The subsequent \emph{polarity projection} $\tilde{x}_0^{(t)}=x_{\mathrm{bg}}^{(t)}+\mathcal{P}^+_{\boldsymbol\sigma}(r_{\mathrm{ev}}^{(t)})$ is nonlinear, with an a priori low-frequency leakage bound (\cref{prop:mainlobe}). We require: (1) untouched $f\le1$ synthesis coefficients with bounded projection leakage; (2) $\tilde{x}_0^{(0)}$ satisfies the requested location, polarity, topology, and severity regime; and (3) closed-loop write-back preserves global text--series alignment. \cref{tab:interp} and \cref{fig:app_mech_val}(c) report the measured low-frequency correlation and leakage ratio.

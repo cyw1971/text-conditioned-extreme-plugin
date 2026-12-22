@@ -1,0 +1,159 @@
+\section{Experiments}
+\label{sec:exp}
+
+\begin{table*}[t]
+  \centering
+  \caption{Main results on SynthExt under TCEP-Bench v1.0 ($\mathrm{mean}\pm\mathrm{std}$ over seeds $0,7,42$). Best results per host--split are bolded.}
+  \label{tab:synthex_main}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \renewcommand{\arraystretch}{0.82}
+  \setlength{\aboverulesep}{0.25ex}
+  \setlength{\belowrulesep}{0.25ex}
+  \begin{tabular}{llcccccc}
+    \toprule
+    \multirow{2}{*}{Split} & \multirow{2}{*}{Method} & \multicolumn{3}{c}{\textbf{Axis I $\cdot$ Joint Alignment}} & \multicolumn{3}{c}{\textbf{Axis II $\cdot$ Extrinsic Fidelity}} \\
+    \cmidrule(lr){3-5} \cmidrule(lr){6-8}
+    & & CTTP$\uparrow$ & J-FTSD$\downarrow$ & ACCR-All$\uparrow$ & Ext-Hit$\uparrow$ & Seg-Acc$\uparrow$ & Amp-MAE$\downarrow$ \\
+    \midrule
+    \multirow{4}{*}{\emph{test-id}}
+      & VerbalTS & 33.40$\pm$0.56 & 0.741$\pm$0.011 & 0.4356$\pm$0.0049 & 0.209$\pm$0.030 & 0.259$\pm$0.005 & 0.887$\pm$0.011 \\
+      & VerbalTS + SIST & 29.31$\pm$0.04 & 0.876$\pm$0.003 & 0.3880$\pm$0.0032 & 0.479$\pm$0.012 & 0.218$\pm$0.000 & 0.926$\pm$0.015 \\
+      & VerbalTS + TD-Conv & 33.71$\pm$0.55 & 0.730$\pm$0.011 & 0.4398$\pm$0.0053 & 0.210$\pm$0.031 & 0.267$\pm$0.007 & 0.891$\pm$0.010 \\
+      & VerbalTS + \textbf{SpecEX} & \textbf{40.20}$\pm$0.68 & \textbf{0.681}$\pm$0.013 & \textbf{0.4759}$\pm$0.0032 & \textbf{0.828}$\pm$0.009 & \textbf{0.319}$\pm$0.007 & \textbf{0.827}$\pm$0.028 \\
+    \midrule
+    \multirow{4}{*}{\emph{test-extreme}}
+      & VerbalTS & 28.33$\pm$0.39 & 1.001$\pm$0.008 & 0.3625$\pm$0.0038 & 0.231$\pm$0.012 & 0.179$\pm$0.004 & 1.425$\pm$0.009 \\
+      & VerbalTS + SIST & 28.55$\pm$0.58 & 1.235$\pm$0.009 & 0.3640$\pm$0.0090 & 0.497$\pm$0.008 & 0.161$\pm$0.009 & 1.319$\pm$0.024 \\
+      & VerbalTS + TD-Conv & 28.76$\pm$0.42 & \textbf{0.987}$\pm$0.009 & 0.3643$\pm$0.0036 & 0.230$\pm$0.013 & 0.183$\pm$0.006 & 1.428$\pm$0.008 \\
+      & VerbalTS + \textbf{SpecEX} & \textbf{42.85}$\pm$0.60 & 1.068$\pm$0.012 & \textbf{0.4613}$\pm$0.0055 & \textbf{0.799}$\pm$0.013 & \textbf{0.245}$\pm$0.006 & \textbf{1.228}$\pm$0.008 \\
+    \midrule
+    \multirow{4}{*}{\emph{test-morph-sub}}
+      & VerbalTS & 28.70$\pm$0.81 & 0.888$\pm$0.016 & 0.4462$\pm$0.0059 & --- & 0.239$\pm$0.007 & 0.574$\pm$0.005 \\
+      & VerbalTS + SIST & 21.70$\pm$0.56 & 1.019$\pm$0.010 & 0.3939$\pm$0.0066 & --- & 0.194$\pm$0.011 & 0.622$\pm$0.022 \\
+      & VerbalTS + TD-Conv & 28.99$\pm$0.84 & 0.878$\pm$0.016 & 0.4498$\pm$0.0063 & --- & 0.247$\pm$0.007 & 0.578$\pm$0.006 \\
+      & VerbalTS + \textbf{SpecEX} & \textbf{35.95}$\pm$0.53 & \textbf{0.835}$\pm$0.011 & \textbf{0.4886}$\pm$0.0038 & --- & \textbf{0.331}$\pm$0.005 & \textbf{0.532}$\pm$0.007 \\
+    \midrule
+    \multirow{4}{*}{\emph{test-cf}}
+      & VerbalTS & 23.78$\pm$0.79 & 0.910$\pm$0.011 & 0.4450$\pm$0.0090 & 0.220$\pm$0.039 & 0.307$\pm$0.011 & 0.994$\pm$0.021 \\
+      & VerbalTS + SIST & 17.97$\pm$0.66 & 1.012$\pm$0.009 & 0.4033$\pm$0.0051 & 0.469$\pm$0.028 & 0.261$\pm$0.006 & 0.922$\pm$0.044 \\
+      & VerbalTS + TD-Conv & 24.33$\pm$0.77 & 0.901$\pm$0.011 & 0.4521$\pm$0.0089 & 0.228$\pm$0.030 & 0.317$\pm$0.011 & 0.996$\pm$0.020 \\
+      & VerbalTS + \textbf{SpecEX} & \textbf{33.64}$\pm$0.33 & \textbf{0.812}$\pm$0.006 & \textbf{0.5186}$\pm$0.0051 & \textbf{0.988}$\pm$0.003 & \textbf{0.407}$\pm$0.006 & \textbf{0.645}$\pm$0.005 \\
+    \midrule
+    \midrule
+    \multirow{3}{*}{\emph{test-id}}
+      & T2S & 49.35$\pm$0.28 & 0.518$\pm$0.004 & 0.6593$\pm$0.0018 & 0.224$\pm$0.011 & 0.573$\pm$0.007 & 0.799$\pm$0.009 \\
+      & T2S + TD-Conv & 49.80$\pm$0.19 & 0.509$\pm$0.003 & 0.6590$\pm$0.0007 & 0.194$\pm$0.002 & 0.572$\pm$0.007 & 0.817$\pm$0.008 \\
+      & T2S + \textbf{SpecEX} & \textbf{52.64}$\pm$0.40 & \textbf{0.463}$\pm$0.005 & \textbf{0.6767}$\pm$0.0007 & \textbf{0.406}$\pm$0.005 & \textbf{0.596}$\pm$0.006 & \textbf{0.780}$\pm$0.009 \\
+    \midrule
+    \multirow{3}{*}{\emph{test-extreme}}
+      & T2S & 34.66$\pm$0.15 & 0.873$\pm$0.002 & 0.4695$\pm$0.0022 & 0.240$\pm$0.004 & 0.364$\pm$0.004 & 1.201$\pm$0.004 \\
+      & T2S + TD-Conv & 35.50$\pm$0.13 & 0.837$\pm$0.002 & 0.4756$\pm$0.0025 & 0.219$\pm$0.009 & 0.374$\pm$0.003 & 1.231$\pm$0.004 \\
+      & T2S + \textbf{SpecEX} & \textbf{41.78}$\pm$0.32 & \textbf{0.811}$\pm$0.005 & \textbf{0.5152}$\pm$0.0041 & \textbf{0.423}$\pm$0.005 & \textbf{0.408}$\pm$0.005 & \textbf{1.145}$\pm$0.002 \\
+    \midrule
+    \multirow{3}{*}{\emph{test-morph-sub}}
+      & T2S & 53.36$\pm$0.18 & 0.676$\pm$0.001 & 0.7155$\pm$0.0035 & --- & 0.622$\pm$0.003 & 0.511$\pm$0.001 \\
+      & T2S + TD-Conv & 53.18$\pm$0.19 & 0.671$\pm$0.002 & 0.7121$\pm$0.0008 & --- & 0.620$\pm$0.003 & 0.524$\pm$0.001 \\
+      & T2S + \textbf{SpecEX} & \textbf{55.83}$\pm$0.24 & \textbf{0.651}$\pm$0.002 & \textbf{0.7368}$\pm$0.0046 & --- & \textbf{0.647}$\pm$0.005 & \textbf{0.496}$\pm$0.002 \\
+    \midrule
+    \multirow{3}{*}{\emph{test-cf}}
+      & T2S & 54.87$\pm$0.14 & 0.741$\pm$0.002 & 0.7668$\pm$0.0022 & 0.387$\pm$0.041 & 0.774$\pm$0.002 & 0.750$\pm$0.004 \\
+      & T2S + TD-Conv & 55.46$\pm$0.18 & 0.734$\pm$0.001 & 0.7673$\pm$0.0012 & 0.327$\pm$0.036 & 0.774$\pm$0.002 & 0.777$\pm$0.004 \\
+      & T2S + \textbf{SpecEX} & \textbf{57.79}$\pm$0.26 & \textbf{0.698}$\pm$0.001 & \textbf{0.7865}$\pm$0.0016 & \textbf{0.503}$\pm$0.027 & \textbf{0.787}$\pm$0.002 & \textbf{0.704}$\pm$0.008 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+In this section, we evaluate \textbf{SpecEX} around four research questions (RQs) aligned with the two bottlenecks in \cref{sec:intro} and our formulation in \cref{sec:prelim}:
+\textbf{RQ1} (\emph{Main Performance \& Generalization}): Can SpecEX restore mid-to-high-frequency ($f\ge 2$) extreme severity and localized morphology while improving overall text--series alignment across both Diffusion and Flow Matching hosts on synthetic and real-world benchmarks?
+\textbf{RQ2} (\emph{Component Necessity}): Are $f\le 1$ freezing, adaptive write-back (AWFG), and LSIH intent gating each necessary?
+\textbf{RQ3} (\emph{Mechanistic Interpretability}): Does SpecEX mitigate $f\ge 2$ collapse with position--morphology decoupling while preserving $f\le 1$ background via text-grounded intent gating?
+\textbf{RQ4} (\emph{Downstream Utility}): Do SpecEX-generated series improve downstream time-series anomaly detection (TSAD) on real-world domains?
+
+\subsection{Experimental Setup and Benchmarks}
+We evaluate \textbf{SpecEX} at sequence length $L=128$ across two complementary tiers. First, \textbf{SynthExt} ($20\mathrm{k}$ series, $\theta_{\mathrm{ext}}=1.80$) provides a controlled stress-test with known baselines $b_{gt}$, strong trends, bipolar peaks and sags, sub-threshold vs.\ extreme regimes, and counterfactual pairs (\emph{test-cf}). Second, four \textbf{real-world benchmarks}---Traffic ($\theta_{\mathrm{ext}}=0.097$), Precipitation ($\theta_{\mathrm{ext}}=2.0\,\mathrm{mm/hr}$), HH-Power ($\theta_{\mathrm{ext}}=2.4905\,\mathrm{kW}$), and Grid-Freq ($\pm\theta_{\mathrm{ext}}=\pm 0.150\,\mathrm{Hz}$)---test generalization under physical thresholds. Both frozen hosts, VerbalTS and T2S, condition on frozen text-encoder embeddings, and we train a Contrastive Text--Time-Series Pretraining (CTTP) evaluator per dataset following ConTSG-Bench~\cite{contsgbench}. TCEP-Bench v1.0 is organized into two evaluation axes:
+\begin{itemize}
+  \item \textbf{Axis I $\cdot$ Joint Alignment (Overall):} CTTP similarity ($\uparrow$), Joint Fr\'echet Time-Series Distance (J-FTSD, $\downarrow$), and Attribute-Conditioned Classification Recall (ACCR-All, $\uparrow$).
+  \item \textbf{Axis II $\cdot$ Extrinsic Fidelity (Event-Window):} Extreme Hit Rate (Ext-Hit, $\uparrow$), Segment Accuracy (Seg-Acc, $\uparrow$), and Peak Amplitude Mean Absolute Error (Amp-MAE, $\downarrow$).
+\end{itemize}
+
+\subsection{Main Results}
+\cref{tab:synthex_main} and \cref{tab:real_main} report main results across SynthExt and the four real-world benchmarks, addressing \textbf{RQ1}.
+
+\noindent\textbf{Finding 1: SpecEX restores localized extreme fidelity while improving overall text--series alignment on SynthExt.}
+As shown in \cref{tab:synthex_main}, \textbf{SpecEX} raises CTTP by up to $+14.52$ (VerbalTS) and $+7.12$ (T2S) and ACCR-All by up to $+9.88\text{ pp}$ and $+4.57\text{ pp}$, outperforming both SIST and a parameter-matched 1D time-domain residual conv plug-in (\textbf{TD-Conv}, trained with waveform regression without STFT decoupling or AWFG). Under timing ambiguity (\cref{prop:phase_cancel}), TD-Conv collapses toward near-identity residuals on extremes (Ext-Hit $0.230$ / $0.219$ on \emph{test-extreme}), whereas SpecEX lifts Ext-Hit by $+0.568\text{--}+0.768$ (VerbalTS) and $+0.116\text{--}+0.183$ (T2S) while lowering Amp-MAE across every split (qualitative examples in Appendix \cref{fig:spike_rescue,fig:spike_rescue_t2s}).
+
+\begin{table*}[t]
+  \centering
+  \caption{Main results on real-world benchmarks under TCEP-Bench v1.0 ($\mathrm{mean}\pm\mathrm{std}$ over seeds $0,7,42$). Best results per host--dataset are bolded.}
+  \label{tab:real_main}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \renewcommand{\arraystretch}{0.82}
+  \setlength{\aboverulesep}{0.25ex}
+  \setlength{\belowrulesep}{0.25ex}
+  \begin{tabular}{llcccccc}
+    \toprule
+    \multirow{2}{*}{Dataset} & \multirow{2}{*}{Method} & \multicolumn{3}{c}{\textbf{Axis I $\cdot$ Joint Alignment}} & \multicolumn{3}{c}{\textbf{Axis II $\cdot$ Extrinsic Fidelity}} \\
+    \cmidrule(lr){3-5} \cmidrule(lr){6-8}
+    & & CTTP$\uparrow$ & J-FTSD$\downarrow$ & ACCR-All$\uparrow$ & Ext-Hit$\uparrow$ & Seg-Acc$\uparrow$ & Amp-MAE$\downarrow$ \\
+    \midrule
+    \multirow{6}{*}{Traffic}
+      & VerbalTS & 43.01$\pm$0.50 & 0.268$\pm$0.004 & 0.5777$\pm$0.0047 & 0.491$\pm$0.004 & 0.342$\pm$0.013 & 0.1284$\pm$0.0007 \\
+      & VerbalTS + TD-Conv & 41.96$\pm$0.55 & 0.267$\pm$0.004 & 0.5781$\pm$0.0048 & 0.492$\pm$0.004 & 0.339$\pm$0.012 & 0.1284$\pm$0.0007 \\
+      & VerbalTS + \textbf{SpecEX} & \textbf{56.89}$\pm$0.22 & \textbf{0.169}$\pm$0.002 & \textbf{0.6881}$\pm$0.0034 & \textbf{0.562}$\pm$0.007 & \textbf{0.496}$\pm$0.006 & \textbf{0.1209}$\pm$0.0013 \\
+      & T2S & 48.61$\pm$0.47 & 0.291$\pm$0.003 & 0.6566$\pm$0.0023 & 0.654$\pm$0.010 & 0.506$\pm$0.016 & 0.1050$\pm$0.0009 \\
+      & T2S + TD-Conv & 46.45$\pm$0.41 & 0.294$\pm$0.005 & 0.6564$\pm$0.0037 & 0.645$\pm$0.011 & 0.506$\pm$0.022 & 0.1051$\pm$0.0010 \\
+      & T2S + \textbf{SpecEX} & \textbf{56.51}$\pm$0.43 & \textbf{0.230}$\pm$0.003 & \textbf{0.6994}$\pm$0.0073 & \textbf{0.710}$\pm$0.011 & \textbf{0.617}$\pm$0.004 & \textbf{0.0995}$\pm$0.0008 \\
+    \midrule
+    \multirow{6}{*}{Precipitation}
+      & VerbalTS & 39.33$\pm$0.34 & 0.293$\pm$0.004 & 0.7181$\pm$0.0050 & \textbf{0.251}$\pm$0.007 & \textbf{0.358}$\pm$0.009 & 4.6499$\pm$0.0616 \\
+      & VerbalTS + TD-Conv & 29.50$\pm$0.40 & 0.508$\pm$0.002 & \textbf{0.7242}$\pm$0.0055 & \textbf{0.251}$\pm$0.010 & 0.353$\pm$0.015 & \textbf{4.6434}$\pm$0.0584 \\
+      & VerbalTS + \textbf{SpecEX} & \textbf{41.11}$\pm$0.38 & \textbf{0.256}$\pm$0.005 & 0.7180$\pm$0.0061 & \textbf{0.251}$\pm$0.007 & \textbf{0.358}$\pm$0.008 & 4.6486$\pm$0.0627 \\
+      & T2S & 15.84$\pm$0.32 & 1.059$\pm$0.012 & 0.7407$\pm$0.0015 & 0.091$\pm$0.010 & 0.403$\pm$0.002 & \textbf{5.1345}$\pm$0.0243 \\
+      & T2S + TD-Conv & 16.60$\pm$0.14 & 1.060$\pm$0.008 & 0.7407$\pm$0.0009 & 0.091$\pm$0.010 & 0.373$\pm$0.015 & 5.1639$\pm$0.0263 \\
+      & T2S + \textbf{SpecEX} & \textbf{16.82}$\pm$0.27 & \textbf{0.968}$\pm$0.010 & \textbf{0.7408}$\pm$0.0016 & \textbf{0.097}$\pm$0.010 & \textbf{0.412}$\pm$0.004 & 5.1358$\pm$0.0294 \\
+    \midrule
+    \multirow{6}{*}{HH-Power}
+      & VerbalTS & 41.19$\pm$0.63 & 0.501$\pm$0.007 & 0.6773$\pm$0.0088 & 0.171$\pm$0.011 & 0.328$\pm$0.022 & 2.1835$\pm$0.0156 \\
+      & VerbalTS + TD-Conv & 40.09$\pm$0.54 & 0.498$\pm$0.007 & 0.6771$\pm$0.0090 & 0.171$\pm$0.011 & 0.331$\pm$0.024 & 2.1856$\pm$0.0149 \\
+      & VerbalTS + \textbf{SpecEX} & \textbf{42.94}$\pm$0.70 & \textbf{0.461}$\pm$0.008 & \textbf{0.7144}$\pm$0.0061 & \textbf{0.208}$\pm$0.010 & \textbf{0.358}$\pm$0.010 & \textbf{2.1353}$\pm$0.0067 \\
+      & T2S & 48.11$\pm$0.52 & 0.742$\pm$0.014 & 0.7293$\pm$0.0061 & 0.140$\pm$0.008 & 0.622$\pm$0.010 & 2.0844$\pm$0.0306 \\
+      & T2S + TD-Conv & 48.72$\pm$0.57 & 0.728$\pm$0.015 & 0.7195$\pm$0.0050 & 0.135$\pm$0.009 & \textbf{0.624}$\pm$0.013 & 2.0887$\pm$0.0301 \\
+      & T2S + \textbf{SpecEX} & \textbf{64.09}$\pm$0.42 & \textbf{0.421}$\pm$0.012 & \textbf{0.8611}$\pm$0.0007 & \textbf{0.206}$\pm$0.008 & 0.598$\pm$0.011 & \textbf{1.9466}$\pm$0.0271 \\
+    \midrule
+    \multirow{6}{*}{Grid-Freq}
+      & VerbalTS & 33.25$\pm$0.76 & 0.313$\pm$0.012 & 0.6257$\pm$0.0065 & 0.675$\pm$0.031 & 0.341$\pm$0.008 & \textbf{0.0185}$\pm$0.0011 \\
+      & VerbalTS + TD-Conv & 34.46$\pm$0.85 & 0.322$\pm$0.010 & 0.6288$\pm$0.0044 & 0.673$\pm$0.031 & 0.345$\pm$0.007 & 0.0186$\pm$0.0011 \\
+      & VerbalTS + \textbf{SpecEX} & \textbf{35.76}$\pm$0.58 & \textbf{0.309}$\pm$0.005 & \textbf{0.6588}$\pm$0.0049 & \textbf{0.894}$\pm$0.002 & \textbf{0.613}$\pm$0.023 & 0.0251$\pm$0.0011 \\
+      & T2S & 43.67$\pm$0.25 & 0.584$\pm$0.009 & 0.7218$\pm$0.0004 & 0.047$\pm$0.010 & 0.474$\pm$0.016 & 0.0446$\pm$0.0004 \\
+      & T2S + TD-Conv & 44.00$\pm$0.32 & 0.660$\pm$0.012 & 0.7217$\pm$0.0007 & 0.036$\pm$0.007 & 0.480$\pm$0.018 & 0.0466$\pm$0.0004 \\
+      & T2S + \textbf{SpecEX} & \textbf{48.63}$\pm$0.32 & \textbf{0.339}$\pm$0.003 & \textbf{0.7612}$\pm$0.0014 & \textbf{0.482}$\pm$0.005 & \textbf{0.626}$\pm$0.006 & \textbf{0.0366}$\pm$0.0001 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\noindent\textbf{Finding 2: SpecEX generalizes across real-world physical-threshold domains and heterogeneous hosts.}
+Across Traffic, Precipitation, HH-Power, and Grid-Freq (\cref{tab:real_main}), \textbf{SpecEX} delivers consistent gains on both Diffusion (VerbalTS) and Flow Matching (T2S) hosts, lifting CTTP by up to $+13.88$ on VerbalTS (Traffic) and $+15.98$ on T2S (HH-Power), ACCR-All by up to $+11.04\text{ pp}$ and $+13.18\text{ pp}$, and Ext-Hit by up to $+0.219$ and $+0.435$.
+
+\subsection{Ablation Study}
+\label{sec:ablation}
+\cref{tab:ablation_full} and \cref{fig:stratified_hf_lf} (Appendix~\ref{app:interp}) report 3-seed ablations on SynthExt and a spectral-regime breakdown across all four real-world benchmarks (\textbf{RQ2}). \textbf{Finding 3:} Removing $f \le 1$ band isolation (editing all $17$ bins in the same 2D injector) weakens extreme recovery: Ext-Hit drops on \emph{test-id} ($0.828 \to 0.723$) and \emph{test-extreme} ($0.799 \to 0.669$), \emph{test-extreme} CTTP drops ($42.85 \to 40.46$), and \emph{test-cf} Seg-Acc drops ($0.407 \to 0.347$) while $f\ge 2$ energy overshoots to $2.15\times$ GT. Removing AWFG or LSIH similarly hurts CTTP, Ext-Hit, and J-FTSD. Stratifying real-world extremes by $f \ge 2$ peak contribution $\eta_{\mathrm{HF}}$ (\cref{fig:stratified_hf_lf}) confirms strong gains on HF-dominated transients (Seg-Acc $+23.2\mathrm{pp}$ on Traffic, $+31.0\mathrm{pp}$ on Grid-Freq) while preserving---and empirically lifting---LF-coupled extremes.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.86\textwidth]{../docs/assets/fig_peak_rescue_real_traffic.pdf}
+  \vspace{-1.5mm}
+  \caption{Mechanistic walkthrough of SpecEX rescuing a sub-threshold host peak on Traffic (VerbalTS, $\theta_{\mathrm{ext}}=0.097$): \textbf{(a)} frozen host tracks the diurnal $f\le 1$ cycle but flattens the target peak ($0.076<\theta_{\mathrm{ext}}$); \textbf{(b)} STFT edit $|\Delta Y_{\mathrm{ev}}|$ is localized in $f\ge 2$ inside the target window; \textbf{(c)} MainLobe projection $\mathcal{P}^+$ removes opposite-polarity Gibbs sidelobes ($\Delta^-$); \textbf{(d)} closed-loop AWFG write-back elevates the peak across $t=20\to 0$ to $0.218$ (GT $0.247$) while preserving the diurnal cycle.}
+  \label{fig:peak_rescue_process}
+\end{figure*}
+
+\subsection{Interpretability and Downstream Utility}
+\label{sec:interp}
+To address \textbf{RQ3}, \cref{fig:peak_rescue_process} illustrates a step-by-step real-world peak rescue on Traffic, while \cref{tab:interp}, \cref{fig:app_mech_val}, and \cref{fig:app_real_morph} (Appendix~\ref{app:interp}) quantify spectral band separation, verify \cref{prop:phase_cancel,prop:mainlobe}, amplitude dose-response, and real-world morphological alignment.
+
+\noindent\textbf{Finding 4: SpecEX mitigates $f\ge 2$ collapse with position--morphology decoupling while preserving the $f\le 1$ background.}
+Consistent with \cref{prop:phase_cancel}, both frozen hosts retain only $0.569\times$ (VerbalTS) and $0.547\times$ (T2S) of ground-truth $f\ge 2$ energy (with main event-band $f=2$ RMS ratios of $0.753$ and $0.635$ restored to $0.924$ and $0.970$ by SpecEX), and repeated host sampling ($64\times 16$ draws) measures $\hat{\sigma}_t = 5.50$ steps and conditional-mean phase coherence dropping from $0.919$ ($f=1$) to $0.451\text{--}0.329$ ($f=2\text{--}8$, \cref{fig:app_mech_val}a). \textbf{SpecEX} restores $f\ge 2$ energy to $1.168\times$ and $1.041\times$, raising overall morphological topology recall from $23.2\% \to 34.3\%$ on VerbalTS and $26.6\% \to 55.9\%$ on T2S while preserving natural within-window placement diversity ($\sigma_{\mathrm{pos}} = 10.76$ and $8.16$ steps vs.\ $7.93$ GT). Scaling the injected amplitude $\gamma \in [0, 2.0]$ yields strictly monotonic prominence and threshold-crossing gains (\cref{fig:app_mech_val}b). The linear synthesis layer leaves $f\le 1$ coefficients untouched (measured pre-projection $r_{f\le 1}^{\mathrm{lin}}=0.993$); after $\mathcal{P}^+$, post-projection correlation with Host is $r_{f\le 1}=0.978$ (VerbalTS) vs.\ $0.968$ (T2S), while $E_{f\le 1}/\mathrm{GT}$ shifts only from $0.829$ to $0.861$ (VerbalTS) and $1.555$ to $1.548$ (T2S). Empirical leakage measurement (\cref{fig:app_mech_val}c) gives mean leakage $1.713$ vs.\ a priori bound $2.570$ (ratio $0.672$, $16.8\%$ of $f\le 1$ background norm), while LSIH achieves $93.1\%$ / $89.6\%$ segment activity accuracy, $92.0\%$ / $91.3\%$ active polarity accuracy, and $88.7\%$ / $78.0\%$ severity regime accuracy across \emph{test-id} / \emph{test-extreme}.
+
+\noindent\textbf{Downstream Utility: Extreme Anomaly Detection (RQ4).}
+We test transfer to real-world Time-Series Anomaly Detection (TSAD) via Normal-Anchored Synthetic Anomaly Augmentation: a lightweight 1D-CNN segment detector is trained with real normal segments plus synthetic extreme segments (Zero-Real-Anomaly) or with $50$ real anomalies plus synthetic extremes (Few-Shot), and evaluated on held-out real test segments using AUPRC, AUROC, and optimal-threshold $\mathrm{F1}^*$ (\cref{tab:downstream}). \textbf{SpecEX} improves $29$ of the $32$ host--metric entries; the largest gains are for the T2S host under Zero-Real-Anomaly, where $\mathrm{AUROC}_0$ rises by $+0.204$, $+0.397$, and $+0.338$ on Traffic ($0.637\to0.841$), Precipitation ($0.579\to0.976$), and HH-Power ($0.417\to0.755$). Restored extremes thus transfer to anomaly detectors trained with scarce real anomalies, not only to intrinsic generation metrics.

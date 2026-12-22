@@ -16,3 +16,15 @@ Thumbs.db
 # local caches
 .ipynb_checkpoints/
 outputs/**/cttp_cache/
+
+# raw datasets & LaTeX build artifacts
+data/raw/
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz

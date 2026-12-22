@@ -1,0 +1,28 @@
+\section{Introduction}
+\label{sec:intro}
+
+Text-conditioned time-series generation (T2TS) enables controllable synthesis of temporal dynamics from natural-language prompts across traffic management~\cite{li2024flashst}, hydrology~\cite{gong2024cascast}, and energy systems~\cite{narasimhan2024timeweaver,verbalts,t2s,contsgbench}. In these high-stakes domains, capturing \emph{rare localized extremes and transient waveforms} is particularly critical: extreme bursts govern operational risk, stress-testing, and counterfactual planning~\cite{tadiff}; meanwhile, synthetic extreme trajectories are urgently needed to alleviate data scarcity in downstream extreme-event forecasting and anomaly detection~\cite{fide2024,heavytail2025,e4gen}. However, frozen Diffusion and Flow Matching hosts, VerbalTS and T2S, systematically \textbf{flatten localized extreme events} and blur transient morphologies (\cref{fig:teaser}), even though they reliably synthesize coarse global trends and seasonal cycles.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../docs/assets/fig1_teaser.pdf}
+  \caption{Overview of the two core challenges in text-conditioned local morphology and extreme control: \textbf{(1)} conditioned averaging over valid timing variations smooths out local peaks; and \textbf{(2)} achieving crisp local extreme editing without inducing global background drift.}
+  \label{fig:teaser}
+\end{figure}
+
+\paragraph{Two Core Challenges.}
+Although frozen hosts can generate coarse local shapes, two fundamental bottlenecks remain (\cref{fig:teaser}):
+\begin{enumerate}
+  \item \textbf{Inaccurate Extreme Morphologies \& Regime Confusion:} Natural-language prompts leave fine-grained event timing underspecified. Under standard $L_2$ training, frozen hosts average across valid timing variations, causing destructive phase cancellation in mid-to-high frequencies (\cref{prop:phase_cancel}) alongside compounding neural--diffusion spectral bias~\cite{rahaman2019spectral,wang2025spectralbiasdiffusion,zhdanov2026attention}. Consequently, as noted in recent extreme-aware and frequency-domain studies~\cite{fide2024,heavytail2025,tailannealing2026,crabbe2024,qin2026}, hosts fail to synthesize sharp extreme waveforms, merging double peaks and flattening skewed surges, and fail to separate extreme from sub-threshold local morphologies.
+  \item \textbf{Local--Global Coupling in Non-Spectral Interventions:} Existing time-domain or latent-space interventions~\cite{e4gen,gu2026sist} operate without explicit spectral scale separation, coupling localized transients with slow global trends and risking background distortion. Grounded in Extreme Value Theory clustering~\cite{leadbetter1983,ferro2003} and physical burst dynamics~\cite{zheng2011wavelet,covey2018intermittency,anvari2022loaddynamics}, our spectral analysis shows that global backgrounds reside in $f \le 1$, whereas most local morphologies carry substantial $f \ge 2$ content alongside a non-negligible subset of low-frequency-coupled extremes. Targeting only the collapsed $f \ge 2$ band while leaving $f \le 1$ to closed-loop host co-adaptation restores local transients without perturbing global semantics.
+\end{enumerate}
+
+\paragraph{Our Approach: SpecEX.}
+To bridge these gaps, we formalize \emph{scale-separated localized events} under dual-threshold severity regimes, construct the \textbf{SynthExt} benchmark with the \textbf{TCEP-Bench} protocol, and propose \textbf{SpecEX}—a lightweight plug-and-play spectral affine control framework for frozen Diffusion and Flow Matching hosts. SpecEX leaves $f \le 1$ synthesis coefficients untouched and intervenes solely in $f \ge 2$ through coarse semantic intent grounding, phase-aligned spectral prototype composition, and band-decoupled closed-loop write-back; the subsequent polarity projection has an explicit a priori low-frequency leakage bound. Across synthetic and real-world benchmarks, SpecEX delivers consistent improvements across both evaluation axes: overall text--series semantic alignment and event-window extreme/morphological fidelity.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item \textbf{Scale-Separated Formulation \& Dedicated Benchmark:} We establish an assumption-grounded formulation unifying non-extreme with extreme local morphologies, constructing \textbf{SynthExt} alongside the two-axis \textbf{TCEP-Bench} protocol to jointly evaluate text--series alignment and event-window fidelity.
+  \item \textbf{Targeted Spectral Affine Control (SpecEX):} Targeting the collapsed $f \ge 2$ band while letting the frozen host govern $f \le 1$ in closed loop, we design a plug-and-play complex-affine framework for frozen Diffusion and Flow Matching hosts that decouples morphology, timing, and severity, improves high-frequency transients, preserves (and empirically lifts) low-frequency-coupled extremes, and provides an a priori leakage bound for $f \le 1$ preservation under polarity projection.
+  \item \textbf{Consistent Empirical Gains:} Across SynthExt and real-world benchmarks spanning traffic, hydrology, and energy, SpecEX achieves strong gains in both overall semantic alignment and extreme/morphological preservation.
+\end{itemize}

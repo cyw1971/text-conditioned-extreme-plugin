@@ -1,0 +1,14 @@
+{
+  "split": "test_extreme",
+  "CTTP": 46.09482955932617,
+  "FID": 0.6206612163658796,
+  "J-FTSD": 1.0815958891031796,
+  "ACCR-All": 0.54675,
+  "ACCR-Seg": 0.287,
+  "ACCR-Regime": 0.6246666666666667,
+  "ACCR-Bg": 0.8195,
+  "Extreme-Hit": 0.943207981580967,
+  "Sub-Compliance": 0.39622641509433965,
+  "Double-Peak-Recall": 0.6063432835820896,
+  "False-Trigger-Rate": 0.6186803770351328
+}

@@ -1,0 +1,78 @@
+\section{Downstream TSAD Results}
+\label{app:tsad}
+\Cref{tab:downstream} reports the full per-dataset downstream results summarized in \cref{sec:interp}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Downstream TSAD utility across all four real-world benchmarks under Zero-Real-Anomaly (real normal + synthetic extreme) and Few-Shot (50 real anomalies + synthetic extreme) training, reporting AUPRC, AUROC, and optimal-threshold $\mathrm{F1}^*$ ($\mathrm{mean}\pm\mathrm{std}$ over 3 seeds).}
+  \label{tab:downstream}
+  \scriptsize
+  \setlength{\tabcolsep}{2.2pt}
+  \renewcommand{\arraystretch}{0.92}
+  \begin{tabular}{llcccccccc}
+    \toprule
+    \multirow{2}{*}{Dataset} & \multirow{2}{*}{Method} & \multicolumn{4}{c}{VerbalTS} & \multicolumn{4}{c}{T2S} \\
+    \cmidrule(lr){3-6} \cmidrule(lr){7-10}
+    & & $\mathrm{AUPRC}_0\uparrow$ & $\mathrm{AUROC}_0\uparrow$ & $\mathrm{F1}^*_{50}\uparrow$ & $\mathrm{AUPRC}_{50}\uparrow$ & $\mathrm{AUPRC}_0\uparrow$ & $\mathrm{AUROC}_0\uparrow$ & $\mathrm{F1}^*_{50}\uparrow$ & $\mathrm{AUPRC}_{50}\uparrow$ \\
+    \midrule
+    \multirow{2}{*}{Traffic}
+      & Host & 0.892$\pm$0.003 & 0.933$\pm$0.002 & 0.891$\pm$0.002 & 0.900$\pm$0.006 & 0.622$\pm$0.022 & 0.637$\pm$0.030 & 0.783$\pm$0.011 & 0.797$\pm$0.028 \\
+      & + \textbf{SpecEX} & \textbf{0.900}$\pm$0.007 & \textbf{0.935}$\pm$0.004 & \textbf{0.893}$\pm$0.002 & \textbf{0.901}$\pm$0.008 & \textbf{0.785}$\pm$0.014 & \textbf{0.841}$\pm$0.014 & \textbf{0.843}$\pm$0.005 & \textbf{0.851}$\pm$0.008 \\
+    \midrule
+    \multirow{2}{*}{Precipitation}
+      & Host & 0.933$\pm$0.004 & 0.985$\pm$0.001 & 0.895$\pm$0.007 & 0.924$\pm$0.002 & 0.559$\pm$0.024 & 0.579$\pm$0.028 & 0.779$\pm$0.012 & 0.792$\pm$0.019 \\
+      & + \textbf{SpecEX} & \textbf{0.939}$\pm$0.005 & \textbf{0.986}$\pm$0.001 & \textbf{0.919}$\pm$0.004 & \textbf{0.925}$\pm$0.000 & \textbf{0.925}$\pm$0.005 & \textbf{0.976}$\pm$0.004 & \textbf{0.886}$\pm$0.013 & \textbf{0.922}$\pm$0.004 \\
+    \midrule
+    \multirow{2}{*}{HH-Power}
+      & Host & \textbf{0.903}$\pm$0.009 & \textbf{0.940}$\pm$0.007 & 0.813$\pm$0.008 & \textbf{0.902}$\pm$0.004 & 0.313$\pm$0.028 & 0.417$\pm$0.042 & 0.585$\pm$0.015 & 0.565$\pm$0.026 \\
+      & + \textbf{SpecEX} & 0.891$\pm$0.013 & 0.934$\pm$0.009 & \textbf{0.827}$\pm$0.007 & 0.896$\pm$0.005 & \textbf{0.613}$\pm$0.019 & \textbf{0.755}$\pm$0.013 & \textbf{0.696}$\pm$0.013 & \textbf{0.712}$\pm$0.020 \\
+    \midrule
+    \multirow{2}{*}{Grid-Freq}
+      & Host & 0.747$\pm$0.014 & 0.848$\pm$0.008 & 0.706$\pm$0.024 & 0.778$\pm$0.022 & 0.227$\pm$0.010 & 0.376$\pm$0.018 & 0.346$\pm$0.017 & 0.282$\pm$0.019 \\
+      & + \textbf{SpecEX} & \textbf{0.768}$\pm$0.005 & \textbf{0.894}$\pm$0.004 & \textbf{0.718}$\pm$0.007 & \textbf{0.793}$\pm$0.008 & \textbf{0.253}$\pm$0.011 & \textbf{0.438}$\pm$0.027 & \textbf{0.450}$\pm$0.019 & \textbf{0.424}$\pm$0.017 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{Auxiliary Definitions and Time--Bandwidth Results}
+\label{app:aux}
+This appendix collects the formal statements referenced in \cref{sec:prelim}. The three principal results of the paper remain the propositions in the main text; the auxiliary statements below provide the problem formulation, the time--bandwidth model, and the detailed attenuation calculation.
+
+\begin{assumption}[Local-Prominence-Driven Extremes]
+\label[assumption]{assump:local_extreme}
+In transient time-series domains, global backgrounds concentrate in $f \le 1$, while localized extreme events typically carry substantial mid-to-high-frequency excursions ($f \ge 2$) overlaid on that background (including low-frequency-coupled extremes with non-trivial $f \ge 2$ components), rather than flat, whole-series baseline shifts.
+\end{assumption}
+
+\begin{definition}[Localized Transient Event \& Scale Separation]
+\label[definition]{def:local_event}
+A \emph{localized transient event} $e = ([t_s, t_e],\, \sigma,\, \kappa,\, a_e)$ is delineated by the full morphological support interval $[t_s, t_e]$ of the transient waveform (encompassing its onset, peak/trough core, and decay tail), rather than only the sub-interval strictly above a threshold. It satisfies:
+(1)~\textbf{Scale Separation:} its single-lobe half-cycle base duration $d_{\mathrm{ev}}$ satisfies $d_{\mathrm{ev}} \le \frac{N_{\mathrm{FFT}}}{2(f_{\mathrm{cut}} + 1)} \ll \tau_{\mathrm{bg}}$ ($8$ steps at $N_{\mathrm{FFT}}=32, f_{\mathrm{cut}}=1$), corresponding to a Gaussian width scale $\tau \lesssim 0.477\,N_{\mathrm{FFT}}/(2\pi f_{\mathrm{cut}}) \approx 2.4$ steps (single-lobe HWHM $\lesssim 2.8$ steps, per \cref{lem:time_bandwidth}), which retains substantial $f \ge 2$ content driving local morphology and peak prominence while excluding slow, whole-series level shifts;
+(2)~\textbf{Polarity \& Morphology:} $\sigma \in \{+1, -1\}$ denotes upward peak vs.\ downward sag/drop, and $\kappa \in \mathcal{K}$ denotes any localized transient shape (e.g., impulses, asymmetric surges, multi-peak bursts, or rapid drops, learned directly from data via spectral clustering on real benchmarks); and
+(3)~\textbf{Peak Prominence:} relative to local background $b_t$, $a_e = \max_{t \in [t_s, t_e]} \sigma \cdot (x_t - b_t) \ge 0$.
+\end{definition}
+
+\begin{lemma}[Time--Bandwidth Monotonicity of a Unipolar Pulse]
+\label[lemma]{lem:time_bandwidth}
+Let $g_\tau(t)=A\exp(-t^2/(2\tau^2))$ be a unipolar Gaussian pulse of width scale $\tau>0$, and let $R_{\le f_c}(\tau)$ be the fraction of its spectral energy in $|f|\le f_c$ when frequencies are measured in bins of an $N_{\mathrm{FFT}}$-point DFT. Then
+\begin{equation}
+  R_{\le f_c}(\tau)
+  = \operatorname{erf}\!\left(\frac{2\pi f_c \tau}{N_{\mathrm{FFT}}}\right),
+\end{equation}
+which is strictly increasing in $\tau/N_{\mathrm{FFT}}$; the out-of-band fraction is $\operatorname{erfc}(2\pi f_c\tau/N_{\mathrm{FFT}})$ and decreases with width.
+\end{lemma}
+
+\begin{definition}[Dual-Threshold Severity Regimes]
+\label[definition]{def:dual_threshold}
+Given ordered thresholds $0 < \theta_{\mathrm{vis}} < \theta_{\mathrm{ext}}$, each localized event $[t_s, t_e]$ is classified by its peak prominence $a_e$ as \emph{none} ($a_e < \theta_{\mathrm{vis}}$), \emph{sub-threshold} ($\theta_{\mathrm{vis}} \le a_e < \theta_{\mathrm{ext}}$), or \emph{extreme} ($a_e \ge \theta_{\mathrm{ext}}$). Whenever $a_e \ge \theta_{\mathrm{ext}}$, the entire morphological interval $[t_s, t_e]$ is designated as an extreme event.
+\end{definition}
+
+\begin{remark}[Diagnostic Stress-Test under Strong Trends vs.\ Real-World Physical Exceedance]
+\label[remark]{rem:physical}
+In SynthExt, we inject strong non-stationary trends $b_{gt}$ to stress-test \emph{position--trend decoupling}---requiring a generator to produce consistent local prominence $a_e$ anywhere along steep upward or downward slopes---and therefore evaluate prominence relative to $b_{gt}$ via $b_{gt} + \sigma\,\theta_{\mathrm{ext}}$. On real-world benchmarks where $b_t$ is unobserved, extreme events are evaluated directly against flat domain-specific physical thresholds~\cite{leadbetter1983,ferro2003,e4gen}: $x_t \ge \theta_{\mathrm{ext}}$ for non-negative domains and $|x_t| \ge \theta_{\mathrm{ext}}$ for bipolar domains. Consistent with scale-separated physical burst studies~\cite{zheng2011wavelet,covey2018intermittency,anvari2022loaddynamics} and \cref{fig:diag_sep}, editing solely $f \ge 2$ while leaving $S_{\mathrm{bg}}$ ($f \le 1$) governed by the frozen host ensures that real-world exceedance gains stem from restoring transient prominence $a_e$ in $f \ge 2$.
+\end{remark}
+
+\begin{corollary}[Band-Wise Attenuation at $N_{\mathrm{FFT}}=32$]
+\label[corollary]{cor:attenuation}
+For $N_{\mathrm{FFT}}=32$ and timing jitter $\sigma_t=1$ step, the leading factors $\alpha_f=\exp(-\frac12(2\pi f\sigma_t/N_{\mathrm{FFT}})^2)$ are $\alpha_1=0.981$, $\alpha_2=0.926$, $\alpha_4=0.735$, and $\alpha_8=0.291$; relative to $f=1$, they are $1.000, 0.944, 0.749$, and $0.297$. Low-frequency component $f=1$ thus retains $98.1\%$ of its amplitude, whereas $f=2,4,8$ retain $92.6\%,73.5\%$, and $29.1\%$; the quadratic exponent in $f$ is the mechanism behind the selective collapse of $f\ge2$ morphology.
+\end{corollary}
