@@ -77,7 +77,7 @@ We evaluate \textbf{SpecEX} at sequence length $L=128$ across two complementary 
 \cref{tab:synthex_main} and \cref{tab:real_main} report main results across SynthExt and the four real-world benchmarks, addressing \textbf{RQ1}.
 
 \noindent\textbf{Finding 1: SpecEX restores localized extreme fidelity while improving overall text--series alignment on SynthExt.}
-As shown in \cref{tab:synthex_main}, \textbf{SpecEX} raises CTTP by up to $+14.52$ (VerbalTS) and $+7.12$ (T2S) and ACCR-All by up to $+9.88\text{ pp}$ and $+4.57\text{ pp}$, outperforming a parameter-matched 1D time-domain residual conv plug-in (\textbf{TD-Conv}, trained with waveform regression without STFT decoupling or AWFG). Under timing ambiguity (\cref{prop:phase_cancel}), TD-Conv collapses toward near-identity residuals on extremes (Ext-Hit $0.230$ / $0.219$ on \emph{test-extreme}), whereas SpecEX lifts Ext-Hit by $+0.568\text{--}+0.768$ (VerbalTS) and $+0.116\text{--}+0.183$ (T2S) while lowering Amp-MAE across every split (qualitative examples in Appendix \cref{fig:spike_rescue,fig:spike_rescue_t2s}).
+As shown in \cref{tab:synthex_main}, \textbf{SpecEX} raises CTTP by up to $+14.52$ (VerbalTS) and $+7.12$ (T2S) and ACCR-All by up to $+9.88\text{ pp}$ and $+4.57\text{ pp}$, outperforming a parameter-matched 1D time-domain residual conv plug-in (\textbf{TD-Conv}). Under timing ambiguity (\cref{prop:phase_cancel}), TD-Conv collapses toward near-identity residuals on extremes (Ext-Hit $0.230$ / $0.219$ on \emph{test-extreme}), whereas SpecEX lifts Ext-Hit by $+0.568\text{--}+0.768$ (VerbalTS) and $+0.116\text{--}+0.183$ (T2S) while lowering Amp-MAE across every split (qualitative examples in Appendix \cref{fig:spike_rescue,fig:spike_rescue_t2s}).
 
 \begin{table*}[t]
   \centering
