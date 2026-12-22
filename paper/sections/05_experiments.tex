@@ -3,7 +3,7 @@
 
 \begin{table*}[t]
   \centering
-  \caption{Main results on SynthExt under TCEP-Bench v1.0 ($\mathrm{mean}\pm\mathrm{std}$ over seeds $0,7,42$). Best results per host--split are bolded.}
+  \caption{Main results on SynthExt under the two-axis protocol ($\mathrm{mean}\pm\mathrm{std}$, seeds $0,7,42$). Best per host--split bolded.}
   \label{tab:synthex_main}
   \scriptsize
   \setlength{\tabcolsep}{2.5pt}
@@ -70,8 +70,8 @@ In this section, we evaluate \textbf{SpecEX} around four research questions (RQs
 \textbf{RQ3} (\emph{Mechanistic Interpretability}): Does SpecEX mitigate $f\ge 2$ collapse with position--morphology decoupling while preserving $f\le 1$ background via text-grounded intent gating?
 \textbf{RQ4} (\emph{Downstream Utility}): Do SpecEX-generated series improve downstream time-series anomaly detection (TSAD) on real-world domains?
 
-\subsection{Experimental Setup and Benchmarks}
-We evaluate \textbf{SpecEX} at sequence length $L=128$ across two complementary tiers. First, \textbf{SynthExt} ($20\mathrm{k}$ series, $\theta_{\mathrm{ext}}=1.80$) provides a controlled stress-test with known baselines $b_{gt}$, strong trends, bipolar peaks and sags, sub-threshold vs.\ extreme regimes, and counterfactual pairs (\emph{test-cf}). Second, four \textbf{real-world benchmarks}---Traffic ($\theta_{\mathrm{ext}}=0.097$), Precipitation ($\theta_{\mathrm{ext}}=2.0\,\mathrm{mm/hr}$), HH-Power ($\theta_{\mathrm{ext}}=2.4905\,\mathrm{kW}$), and Grid-Freq ($\pm\theta_{\mathrm{ext}}=\pm 0.150\,\mathrm{Hz}$)---test generalization under physical thresholds. Both frozen hosts, VerbalTS and T2S, condition on frozen text-encoder embeddings, and we train a Contrastive Text--Time-Series Pretraining (CTTP) evaluator per dataset following ConTSG-Bench~\cite{contsgbench}. TCEP-Bench v1.0 is organized into two evaluation axes:
+\subsection{Experimental Setup and Protocol}
+We evaluate \textbf{SpecEX} at sequence length $L=128$ across two complementary tiers. First, \textbf{SynthExt} ($20\mathrm{k}$ series, $\theta_{\mathrm{ext}}=1.80$) provides a controlled stress-test with known baselines $b_{gt}$, strong trends, bipolar peaks and sags, sub-threshold vs.\ extreme regimes, and counterfactual pairs (\emph{test-cf}). Second, four \textbf{real-world benchmarks}---Traffic ($\theta_{\mathrm{ext}}=0.097$), Precipitation ($\theta_{\mathrm{ext}}=2.0\,\mathrm{mm/hr}$), HH-Power ($\theta_{\mathrm{ext}}=2.4905\,\mathrm{kW}$), and Grid-Freq ($\pm\theta_{\mathrm{ext}}=\pm 0.150\,\mathrm{Hz}$)---test generalization under physical thresholds. Both frozen hosts, VerbalTS and T2S, condition on frozen text-encoder embeddings, and we train a Contrastive Text--Time-Series Pretraining (CTTP) evaluator per dataset following ConTSG-Bench~\cite{contsgbench}. Our evaluation protocol is organized into two axes:
 \begin{itemize}
   \item \textbf{Axis I $\cdot$ Joint Alignment (Overall):} CTTP similarity ($\uparrow$), Joint Fr\'echet Time-Series Distance (J-FTSD, $\downarrow$), and Attribute-Conditioned Classification Recall (ACCR-All, $\uparrow$).
   \item \textbf{Axis II $\cdot$ Extrinsic Fidelity (Event-Window):} Extreme Hit Rate (Ext-Hit, $\uparrow$), Segment Accuracy (Seg-Acc, $\uparrow$), and Peak Amplitude Mean Absolute Error (Amp-MAE, $\downarrow$).
@@ -85,7 +85,7 @@ As shown in \cref{tab:synthex_main}, \textbf{SpecEX} raises CTTP by up to $+14.5
 
 \begin{table*}[t]
   \centering
-  \caption{Main results on real-world benchmarks under TCEP-Bench v1.0 ($\mathrm{mean}\pm\mathrm{std}$ over seeds $0,7,42$). Best results per host--dataset are bolded.}
+  \caption{Main results on four real-world datasets under the two-axis protocol ($\mathrm{mean}\pm\mathrm{std}$, seeds $0,7,42$). Best per host--dataset bolded.}
   \label{tab:real_main}
   \scriptsize
   \setlength{\tabcolsep}{2.5pt}

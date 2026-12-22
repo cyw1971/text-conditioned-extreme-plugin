@@ -1,7 +1,7 @@
 \section{Datasets}
 \label{app:dataset_cases}
 
-Our experimental evaluation spans two categories of benchmarks: a controllable synthetic benchmark (\textbf{SynthExt}) and four real-world benchmarks covering both unimodal time-series archives augmented with structured attribute captions (\textbf{Traffic}, \textbf{HH-Power}, \textbf{Grid-Freq}) and natively multimodal time-series--text pairs (\textbf{Precipitation}). All sequences have length $L=128$ partitioned into three equal temporal segments ($[0,42)$, $[42,85)$, $[85,128)$). \cref{tab:dataset_summary} summarizes the dataset statistics and splits.
+Our experimental evaluation spans two categories of datasets: a controllable synthetic diagnostic suite (\textbf{SynthExt}) and four real-world datasets covering both unimodal time-series archives augmented with structured attribute captions (\textbf{Traffic}, \textbf{HH-Power}, \textbf{Grid-Freq}) and natively multimodal time-series--text pairs (\textbf{Precipitation}). All sequences have length $L=128$ partitioned into three equal temporal segments ($[0,42)$, $[42,85)$, $[85,128)$). \cref{tab:dataset_summary} summarizes the dataset statistics and splits.
 
 \begin{table}[htbp]
   \centering
@@ -114,7 +114,7 @@ Both frozen Diffusion (VerbalTS) and Flow Matching (T2S) hosts operate on sequen
 \end{table}
 
 \paragraph{CTTP and Attribute Evaluators.}
-Following ConTSG-Bench~\cite{contsgbench}, we train a Contrastive Text--Time-Series Pretraining (CTTP) dual-encoder evaluator (a 4-block dilated 1D-ResNet time-series encoder with mean--max pooling and a 2-layer Transformer text encoder projecting into $128$-dimensional normalized embeddings $z_x, z_c \in \mathbb{R}^{128}$) and a 3-segment 1D-ResNet Attribute Evaluator (predicting topology and severity regime) independently on each dataset's training split, fully decoupled from the frozen Qwen3 host text encoder. On held-out SynthExt validation data, the Attribute Evaluator achieves near-ceiling reliability ($\mathrm{dir}=1.0000$, $\mathrm{cyc}=0.9960$, $\mathrm{seg\_topo}=0.9987$, $\mathrm{seg\_reg}=1.0000$), ensuring that `ACCR-All` and `Topo. Rec.` reflect true morphological fidelity rather than evaluator noise. Moreover, the `TCEP-Bench` evaluation pipeline operates on generic $(N, L)$ prediction arrays with scale-normalized spectral windowing, allowing future models to be benchmarked across multiple sequence lengths beyond $L=128$.
+Following ConTSG-Bench~\cite{contsgbench}, we train a Contrastive Text--Time-Series Pretraining (CTTP) dual-encoder evaluator (a 4-block dilated 1D-ResNet time-series encoder with mean--max pooling and a 2-layer Transformer text encoder projecting into $128$-dimensional normalized embeddings $z_x, z_c \in \mathbb{R}^{128}$) and a 3-segment 1D-ResNet Attribute Evaluator (predicting topology and severity regime) independently on each dataset's training split, fully decoupled from the frozen Qwen3 host text encoder. On held-out SynthExt validation data, the Attribute Evaluator achieves near-ceiling reliability ($\mathrm{dir}=1.0000$, $\mathrm{cyc}=0.9960$, $\mathrm{seg\_topo}=0.9987$, $\mathrm{seg\_reg}=1.0000$), ensuring that `ACCR-All` and `Topo. Rec.` reflect true morphological fidelity rather than evaluator noise. Moreover, our evaluation pipeline operates on generic $(N, L)$ prediction arrays with scale-normalized spectral windowing, enabling consistent assessment across sequence lengths beyond $L=128$.
 
 \paragraph{Evaluation Metric Definitions.}
 Let $\mathcal{D}_{\mathrm{test}} = \{(x_i, c_i)\}_{i=1}^{N}$ denote the test set and $\tilde{x}_i$ denote the generated realization for prompt $c_i$.
@@ -138,15 +138,15 @@ Let $\mathcal{D}_{\mathrm{test}} = \{(x_i, c_i)\}_{i=1}^{N}$ denote the test set
     (iv) $\sigma_{\mathrm{pos}}$ is the standard deviation (in steps) of the relative peak offset $\arg\max_{t\in\mathrm{seg}} |\tilde{x}_t - b_{gt,t}| - c_{\mathrm{seg}}$ from the segment midpoint $c_{\mathrm{seg}}$, measuring within-window placement diversity.
 \end{itemize}
 
-\paragraph{TCEP-Bench Validation (Reliability, Sensitivity, and Anti-Reward-Hacking).}
-Following ConTSG-Bench~\cite{contsgbench}, we validate TCEP-Bench v1.0 along three criteria (\cref{tab:bench_validation}):
+\paragraph{Evaluation Protocol Validation (Reliability, Sensitivity, and Anti-Reward-Hacking).}
+Following ConTSG-Bench~\cite{contsgbench}, we validate our two-axis evaluation protocol along three criteria (\cref{tab:bench_validation}):
 (1) \emph{Evaluator Reliability}: on held-out SynthExt \emph{test-id} ground truth, the Attribute Evaluator achieves $99.80\%\text{--}100.00\%$ atomic accuracy (oracle $\mathrm{ACCR\text{-}All}=0.9992$), and the CTTP dual-encoder achieves $76.1\%$ R@1, $96.5\%$ R@5, and $100.0\%$ R@10 in 1,000-way text--series retrieval (matched similarity $93.15\pm 3.07$ vs.\ mismatched $0.04\pm 25.63$).
 (2) \emph{Controlled Perturbation Monotonicity}: attenuating local event amplitude ($\alpha: 1.0 \to 0.0$), shifting event timing ($\Delta t: 0 \to 32$ steps), or inverting event polarity produces strictly monotonic degradation in CTTP, ACCR-All, Ext-Hit, Seg-Acc, and Amp-MAE.
 (3) \emph{Anti-Reward-Hacking}: naive exploits on VerbalTS Host---a global $+2.0$ DC shift (Hack A) or unconditional random spikes across all segments (Hack B)---are immediately exposed by Axis I and localization metrics (J-FTSD explodes from $1.012 \to 1.666 / 1.475$; Seg-Acc drops to $0.097$ under random spikes), confirming that both axes are required to prevent gaming.
 
 \begin{table}[htbp]
   \centering
-  \caption{ConTSG-style benchmark validation of TCEP-Bench v1.0 on SynthExt \emph{test-extreme}: monotonic sensitivity to controlled ground-truth perturbations (amplitude attenuation $\alpha$, timing shift $\Delta t$, polarity flip) and anti-reward-hacking resistance against naive host exploits.}
+  \caption{ConTSG-style validation of our two-axis evaluation protocol on SynthExt \emph{test-extreme}: monotonic sensitivity to controlled ground-truth perturbations (amplitude attenuation $\alpha$, timing shift $\Delta t$, polarity flip) and anti-reward-hacking resistance against naive host exploits.}
   \label{tab:bench_validation}
   \scriptsize
   \setlength{\tabcolsep}{4.5pt}
