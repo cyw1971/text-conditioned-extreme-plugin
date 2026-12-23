@@ -54,7 +54,7 @@ Across all real-world datasets, ground-truth extreme events are defined strictly
 
 \begin{table}[htbp]
   \centering
-  \caption{Annotated event intervals, severities, and text captions for representative cases across the five benchmarks.}
+  \caption{Annotated event intervals, severities, and verbatim text captions for representative cases across the five datasets.}
   \label{tab:app_cases}
   \scriptsize
   \setlength{\tabcolsep}{4pt}
@@ -67,19 +67,19 @@ Across all real-world datasets, ground-truth extreme events are defined strictly
       & \#0 (sub) & [28,38] sharp(+), [91,99] sharp(+) & ``The underlying trend is logistic and moves down, superimposed on periodic oscillation of 2 cycles. There is a visible yet sub-threshold sharp spike during the initial phase. There is a moderate single peak in the final stage.'' \\
     \midrule
     \multirow{2}{*}{Traffic}
-      & \#0 & [20,26], [34,51], [68,74] (max 0.251) & ``Hourly traffic density evolves along a calm background. It exhibits a severe narrow congestion surge at the beginning...'' \\
+      & \#0 & [20,26], [34,51], [68,74] (max 0.251) & ``Hourly traffic density evolves along a calm background. It exhibits a severe narrow congestion surge at the beginning. It exhibits a moderate double-peak congestion wave in the early stage. It exhibits an abruptly large sharp traffic spike in the middle.'' \\
       & \#988 & No event (max 0.090 occ.) & ``Hourly traffic density evolves along a calm background. No localized peaks appear and traffic stays in the normal regime.'' \\
     \midrule
     \multirow{2}{*}{Precipitation}
-      & \#3 & [40,49], [66,73], [90,97] (max 8.64) & ``Precipitation was minimal at the beginning of the week, with a few significant rainfall events occurring mid-week, including a peak of 8.53 mm...'' \\
-      & \#490 & No event (max 1.800 mm/hr) & ``Precipitation was minimal, with most hours recording no rain, but there were a few instances of light rain... Overall, no local spikes appear.'' \\
+      & \#3 & [40,49], [66,73], [90,97] (max 8.64) & ``Precipitation was minimal at the beginning of the week, with a few significant rainfall events occurring mid-week, including a peak of 8.53 mm. It has an extreme rainfall spike in the middle. It has an extreme rainfall spike in the middle. It has a moderate rainfall spike at the end.'' \\
+      & \#490 & No event (max 1.800 mm/hr) & ``Precipitation was minimal, with most hours recording no rain, but there were a few instances of light rain totaling around 5.0 mm, primarily concentrated on May 9 and May 10. Overall, no local spikes appear.'' \\
     \midrule
     \multirow{2}{*}{HH-Power}
-      & \#0 & [67,68], [79,80], [87,89] (max 3.937) & ``Household electricity power consumption with steady baseline demand, featuring a high sharp spike in the middle period and a severe sharp spike in the late period.'' \\
+      & \#0 & [67,68], [79,80], [87,89] (max 3.937) & ``Household electricity power consumption with steady baseline demand, featuring a high sharp spike in the middle period and a high sharp spike in the middle period and a severe sharp spike in the late period.'' \\
       & \#520 & No event (max 2.378 kW) & ``Household electricity power consumption with falling baseline demand and normal usage below extreme threshold.'' \\
     \midrule
     \multirow{2}{*}{Grid-Freq}
-      & \#0 & [19,20] (-), [97,98] (+), [115,117] (+) & ``Power grid frequency deviation with rising baseline frequency, featuring a high sharp negative under-frequency drop in the early period and a high sharp positive over-frequency spike in the late period.'' \\
+      & \#0 & [19,20] (-), [97,98] (+), [115,117] (+) & ``Power grid frequency deviation with rising baseline frequency, featuring a high sharp negative under-frequency drop in the early period and a high sharp positive over-frequency spike in the late period and a high sharp positive over-frequency spike in the late period.'' \\
       & \#15 & No event (max $|\Delta f|$ 0.118 Hz) & ``Power grid frequency deviation with steady baseline frequency and normal fluctuations within operational bounds.'' \\
     \bottomrule
   \end{tabular}
